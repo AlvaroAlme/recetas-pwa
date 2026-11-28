@@ -9,7 +9,7 @@
  * sale la caducidad de lo que caduca pronto y los básicos de despensa que no
  * tengo (sal, aceite…) van aparte y no cuentan como "te falta".
  */
-import { buscarProductos, convertir, esBasico, escalarIngredientes, esPronto, estadoIngrediente } from '/compartido/cocina.js';
+import { buscarProductos, convertir, esBasico, escalarIngredientes, esPronto, estadoIngrediente, ingredientesQueFaltan } from '/compartido/cocina.js';
 import { MAX_RACIONES, MIN_RACIONES } from '/compartido/constantes.js';
 import { avisoCaducidad, formatearCantidad } from '/compartido/formato.js';
 import { el } from '../dom.js';
@@ -111,9 +111,8 @@ export function crearVistaReceta({
     const basicos = filas.filter(({ ingrediente, estado }) => estado.tipo === 'falta' && esBasico(ingrediente.nombre));
     const resto = filas.filter((fila) => !basicos.includes(fila));
 
-    // "Te faltan" cuenta lo que no tengo y lo que no me llega. "Otra unidad"
-    // no: sí lo tengo, y "La he cocinado" preguntará cuánto he gastado.
-    const faltan = resto.filter(({ estado }) => estado.tipo === 'falta' || estado.tipo === 'poco').length;
+    // "Te faltan": la misma cuenta que Inicio (P-32), sin básicos ni "otra unidad".
+    const faltan = ingredientesQueFaltan(escalados, productos, tuppers).length;
     let textoFaltan = 'Tienes todo';
     if (faltan === 1) textoFaltan = 'Te falta 1 ingrediente';
     else if (faltan > 1) textoFaltan = `Te faltan ${faltan} ingredientes`;

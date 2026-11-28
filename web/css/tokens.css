@@ -126,7 +126,7 @@
   --tactil: 44px;          /* mínimo de cualquier zona pulsable */
   --ancho-maximo: 640px;   /* el contenido no se estira */
   --ancho-barra-lateral: 88px;
-  --alto-barra: 60px;       /* la barra flotante de pestañas y el botón del Ayudante (D-59) */
+  --alto-barra: 60px;       /* la barra flotante de pestañas (D-59, D-62) */
   /* Lo que ocupa la navegación del móvil: la barra y su margen de arriba
      (el de abajo lo suma .app, con la zona segura del iPhone). */
   --alto-navegacion: calc(var(--alto-barra) + var(--espacio-s));

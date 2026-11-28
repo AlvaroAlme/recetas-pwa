@@ -251,7 +251,7 @@ export function pantallaTicket() {
     try {
       const { creados } = await api.post('/productos/lote', { clave, productos });
       const cuantos = creados === 1 ? '1 producto' : `${creados} productos`;
-      navegar('/', {
+      navegar('/inventario', {
         reemplazar: true,
         mensaje: { tick: true, texto: `Ticket guardado. Se han añadido ${cuantos} al inventario.`, detalle: cuantos },
       });
@@ -267,5 +267,5 @@ export function pantallaTicket() {
 
   cargar();
 
-  return { titulo: 'Escanear ticket', atras: '/', contenido: zona, pie: [aceptar, elegir, guardar] };
+  return { titulo: 'Escanear ticket', atras: '/inventario', contenido: zona, pie: [aceptar, elegir, guardar] };
 }

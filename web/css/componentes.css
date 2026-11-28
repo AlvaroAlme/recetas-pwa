@@ -188,9 +188,9 @@
   display: none;
 }
 
-/* ============ Navegación: barra flotante abajo en el móvil (D-59) ============ */
-/* El <nav> es solo el hueco de abajo, transparente: dentro flotan la barra
-   (el <ul>) y, a su derecha, el botón redondo del Ayudante. */
+/* ============ Navegación: barra flotante abajo en el móvil (D-59, D-62) ============ */
+/* El <nav> es solo el hueco de abajo, transparente: dentro flota la barra
+   (el <ul>) con las seis pestañas, el Ayudante la última (D-62). */
 .navegacion {
   position: fixed;
   inset-inline: 0;
@@ -202,8 +202,8 @@
   padding-top: var(--espacio-s);
   padding-bottom: max(var(--espacio-m), env(safe-area-inset-bottom, 0px));
   padding-inline: max(var(--espacio-m), env(safe-area-inset-left, 0px)) max(var(--espacio-m), env(safe-area-inset-right, 0px));
-  /* Los toques en el hueco transparente llegan a la página; en la barra y
-     en el botón, no (pointer-events: auto). */
+  /* Los toques en el hueco transparente llegan a la página; en la barra,
+     no (pointer-events: auto). */
   pointer-events: none;
 }
 .navegacion ul {
@@ -277,38 +277,17 @@
   }
 }
 
-/* El Ayudante: redondo, azul polvo con el icono marino. Su nombre no se ve,
-   pero el lector lo lee (como .solo-lector). Cuando es la página actual,
-   un aro de 3 px (por dentro, para que no cambie de tamaño). */
-.navegacion__ayudante {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: var(--alto-barra);
-  height: var(--alto-barra);
-  border-radius: 50%;
-  background: var(--color-tinte);
-  color: var(--color-sobre-tinte);
-  box-shadow: var(--sombra-flotante);
-  pointer-events: auto;
-  transition: box-shadow var(--duracion-rapida);
-}
-.navegacion__ayudante[aria-current='page'] {
-  box-shadow: inset 0 0 0 3px var(--color-sobre-tinte), var(--sombra-flotante);
-}
-.navegacion__ayudante span {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/* Muy estrecho (un móvil pequeño o con zoom): el nombre de la activa no cabe
-   y empujaría las otras pestañas fuera de la barra. Se oculta a la vista,
-   pero el lector lo sigue leyendo; la activa se sigue viendo por la pastilla. */
-@media (max-width: 21.99em) {
+/* Por debajo de 390 px (24.375em; también un iPhone de 375 o con el texto
+   grande), con seis pestañas el nombre de la activa no cabe (D-62): las seis
+   son iconos del mismo ancho (unos 55 px a 375) y la activa se ve por la
+   pastilla. El nombre se oculta a la vista, pero el lector lo sigue leyendo. */
+@media (max-width: 24.365em) {
+  .navegacion ul li {
+    flex: 1;
+  }
+  .navegacion ul a {
+    justify-content: center;
+  }
   .navegacion ul span {
     position: absolute;
     width: 1px;
@@ -364,7 +343,7 @@
     grid-template-columns: var(--ancho-barra-lateral) 1fr;
   }
   /* D-27 sigue: barra lateral, con el icono y el nombre siempre a la vista;
-     la activa, una pastilla marino; el Ayudante, el botón redondo debajo. */
+     la activa, una pastilla marino; el Ayudante, una pestaña más (D-62). */
   .navegacion {
     position: sticky;
     top: 0;
@@ -401,12 +380,6 @@
   .navegacion ul span {
     opacity: 1;
     transform: none;
-  }
-  .navegacion__ayudante {
-    box-shadow: none;
-  }
-  .navegacion__ayudante[aria-current='page'] {
-    box-shadow: inset 0 0 0 3px var(--color-sobre-tinte);
   }
     /* En escritorio, la barra lateral se ve siempre. */
   .app--secundaria .navegacion {
@@ -1322,6 +1295,79 @@ input:focus-visible + .chip {
 .tarjeta-cocinar__enlace .icono {
   width: 18px;
   height: 18px;
+}
+
+/* ============ Inicio (P-32, D-62) ============ */
+/* La fecha bajo el saludo de la cabecera; los cuatro bloques, más juntos
+   que las secciones de otras pantallas (es un resumen, no una lista). */
+.inicio__fecha {
+  margin: 0;
+}
+.inicio__bloque {
+  margin-block: var(--espacio-xl) 0;
+  gap: var(--espacio-s);
+}
+/* El título y, a la derecha, el "+" del Inventario. */
+.inicio__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-s);
+  min-height: var(--tactil);
+}
+/* Las tres cifras del Inventario: tres casillas iguales. */
+.inicio__cifras {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--espacio-s);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.inicio__cifra {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 76px;
+  padding: var(--espacio-s);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-m);
+  box-shadow: var(--sombra-1);
+  color: var(--color-texto);
+  text-decoration: none;
+  transition: background-color var(--duracion-rapida) ease-out;
+}
+.inicio__numero {
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-titulo);
+  line-height: var(--linea-titulo);
+  font-weight: var(--peso-titulo);
+  font-variant-numeric: tabular-nums;
+}
+.inicio__ubicacion {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-secundario);
+  line-height: var(--linea-secundario);
+}
+@media (hover: hover) {
+  .inicio__cifra:hover {
+    background: var(--color-superficie-2);
+  }
+}
+.inicio__cifra:focus-visible {
+  outline: var(--foco);
+  outline-offset: var(--foco-separacion);
+}
+/* "Ver las 5", "Ver todo el inventario", "5 cosas por comprar": el texto y la flecha. */
+.inicio__ver {
+  min-height: var(--tactil);
+  justify-content: space-between;
+}
+.inicio__ver .icono {
+  flex: none;
+  color: var(--color-texto-secundario);
 }
 
 /* ============ Ficha del tupper (P-07) ============ */

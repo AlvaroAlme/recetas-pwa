@@ -15,6 +15,7 @@ import { pantallaCocinar } from './pantallas/cocinar.js';
 import { pantallaConfirmarEmail } from './pantallas/confirmarEmail.js';
 import { pantallaEditarReceta } from './pantallas/editarReceta.js';
 import { pantallaEntrar } from './pantallas/entrar.js';
+import { pantallaInicio } from './pantallas/inicio.js';
 import { pantallaInventario } from './pantallas/inventario.js';
 import { pantallaInvitar } from './pantallas/invitar.js';
 import { pantallaLista } from './pantallas/lista.js';
@@ -57,7 +58,9 @@ iniciarRouter({
     // "Cambiar email" (D-53): la abre el enlace que llega al email nuevo.
     { patron: '/confirmar-email', publica: true, pantalla: pantallaConfirmarEmail },
     // Privadas: si no hay sesión, la API da 401 y api.js lleva a /entrar.
-    { patron: '/', pestana: '/', pantalla: pantallaInventario },
+    // Inicio (P-32, D-62): la portada "Hoy". El inventario completo, en su pestaña.
+    { patron: '/', pestana: '/', pantalla: pantallaInicio },
+    { patron: '/inventario', pestana: '/inventario', pantalla: pantallaInventario },
     // La lista de la compra del hogar (P-30, D-54): quinta pestaña.
     { patron: '/lista', pestana: '/lista', pantalla: pantallaLista },
     // Perfil (P-16) y sus apartados (D-52): se abren con el avatar de la cabecera.

@@ -20,6 +20,8 @@ import { olvidarUsuario, usuarioActual, usuarioSabido } from './yo.js';
 /**
  * @typedef {Object} Vista
  * @property {string} titulo Va en la cabecera y en la pestaña del navegador.
+ * @property {string} [tituloVisible] Lo que se VE en la cabecera en vez del
+ *  título ("Hola, Ana" en Inicio, P-32). El lector sigue leyendo el título.
  * @property {Node} contenido Lo que va dentro de <main>.
  * @property {Node[]} [pie] Botones del pie. Si no hay, el pie se oculta.
  * @property {Node} [accion] Botón de la cabecera, a la derecha del título.
@@ -290,8 +292,7 @@ function ponerVista(ruta, vista, { esPrimera, volviendo }) {
   // La pantalla que se va, antes de quitarla.
   vistaPuesta?.alSalir?.();
   vistaPuesta = vista;
-  $('titulo').textContent = vista.titulo;
-  document.title = `${vista.titulo} · Stockpot`;
+  ponerTitulo(vista.titulo, vista.tituloVisible);
   $('pantalla').replaceChildren(vista.contenido);
   $('accion-cabecera').replaceChildren(
     ...(vista.accion ? [vista.accion] : []),
@@ -385,9 +386,15 @@ export function repintar() {
  * Cambio el título de la cabecera y de la pestaña cuando la pantalla ya lo
  * sabe (una receta: hasta que llega no sé cómo se llama).
  * @param {string} titulo
+ * @param {string} [visible] Si lo que se ve es otra cosa ("Hola, Ana"): el
+ *  título queda solo para el lector y lo visible se lo salta (aria-hidden).
  */
-export function ponerTitulo(titulo) {
-  $('titulo').textContent = titulo;
+export function ponerTitulo(titulo, visible) {
+  if (visible) {
+    $('titulo').replaceChildren(el('span', { class: 'solo-lector' }, titulo), el('span', { 'aria-hidden': 'true' }, visible));
+  } else {
+    $('titulo').textContent = titulo;
+  }
   document.title = `${titulo} · Stockpot`;
 }
 

@@ -4,7 +4,8 @@
  * producto o un tupper, vuelvo a la vista de la que venía y no a otra.
  *
  * Vive en memoria: si recargo la app, se olvida y vuelvo a "Todo" sin
- * filtro, donde lo último que entró sale arriba.
+ * filtro, donde lo último que entró sale arriba. Lo usa también Inicio
+ * (P-32) para que sus cifras abran el inventario filtrado.
  */
 import { UBICACIONES } from '/compartido/constantes.js';
 
@@ -27,9 +28,10 @@ export function recordarVistaInventario(ubicaciones, filtro) {
 }
 
 /**
- * La URL de una vista del Inventario. Lo que es por defecto (Todo, sin
- * filtro) no lo escribo: '/' es Todo, '/?filtro=pronto' es "Usar pronto" y
- * '/?ubicacion=nevera&ubicacion=congelador' es Todo con dos ubicaciones.
+ * La URL de una vista del Inventario (en /inventario desde la fase 15, D-62:
+ * '/' es Inicio). Lo que es por defecto (Todo, sin filtro) no lo escribo:
+ * '/inventario' es Todo, '/inventario?filtro=pronto' es "Usar pronto" y
+ * '/inventario?ubicacion=nevera&ubicacion=congelador' es Todo con dos ubicaciones.
  * @param {Ubicacion[]} ubicaciones
  * @param {FiltroVista} filtro
  * @returns {string}
@@ -39,7 +41,7 @@ export function urlInventario(ubicaciones, filtro) {
   for (const ubicacion of ubicaciones) consulta.append('ubicacion', ubicacion);
   if (filtro !== 'todo') consulta.set('filtro', filtro);
   const texto = consulta.toString();
-  return texto ? `/?${texto}` : '/';
+  return texto ? `/inventario?${texto}` : '/inventario';
 }
 
 /**
@@ -61,7 +63,7 @@ export function leerUbicaciones(consulta) {
  * @returns {string}
  */
 export function urlVuelta(ubicacionDelProducto) {
-  if (!ultima) return '/';
+  if (!ultima) return '/inventario';
   const { ubicaciones, filtro } = ultima;
   const seVe = ubicaciones.length === 0 || ubicaciones.includes(ubicacionDelProducto);
   const conLaSuya = seVe

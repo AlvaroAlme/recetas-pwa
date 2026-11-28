@@ -203,7 +203,7 @@ function pantallaNuevo(consulta) {
     avisoDispositivo
   );
   actualizarVistaPrevia();
-  return { titulo: 'Nuevo tupper', contenido: formulario, pie: [boton], atras: '/' };
+  return { titulo: 'Nuevo tupper', contenido: formulario, pie: [boton], atras: '/inventario' };
 }
 
 /**
@@ -286,7 +286,7 @@ function pantallaFicha(id) {
     return crearVacio({
       titulo: 'Este tupper ya no existe',
       descripcion: 'Puede que ya no esté en tu casa.',
-      accion: el('a', { class: 'boton boton--secundario boton--ajustado', href: '/' }, 'Volver al inventario'),
+      accion: el('a', { class: 'boton boton--secundario boton--ajustado', href: '/inventario' }, 'Volver al inventario'),
     });
   }
 
@@ -300,5 +300,5 @@ function pantallaFicha(id) {
   }
 
   cargar();
-  return { titulo: 'Tupper', contenido: zona, pie: [ranuraBoton], atras: '/' };
+  return { titulo: 'Tupper', contenido: zona, pie: [ranuraBoton], atras: '/inventario' };
 }

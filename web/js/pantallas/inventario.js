@@ -7,9 +7,10 @@
  * - "Usar pronto · N": lo caducado y lo que caduca pronto de toda la casa,
  *   lo más urgente primero.
  *
- * La vista y el filtro van en la URL (/?filtro=pronto,
- * /?ubicacion=nevera&ubicacion=congelador): así, al volver de un producto con
- * "Atrás", sigues en la misma vista.
+ * Desde la fase 15 (D-62) vive en /inventario: '/' es Inicio (P-32). La
+ * vista y el filtro van en la URL (/inventario?filtro=pronto,
+ * /inventario?ubicacion=nevera&ubicacion=congelador): así, al volver de un
+ * producto con "Atrás", sigues en la misma vista.
  */
 import { usarPronto } from '/compartido/cocina.js';
 import { UBICACIONES } from '/compartido/constantes.js';

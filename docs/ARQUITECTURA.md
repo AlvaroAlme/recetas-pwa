@@ -1379,8 +1379,14 @@ Reglas para todas las fases de la Versión 2 (D-60):
 - Pasos: 1 documentación (D-62, P-32, la barra y las rutas en DISENO_UI;
   hecho el 2026-11-26); 2 router y rutas (`/` → Inicio, `/inventario`, la
   pestaña marcada, `urlVuelta()`) y la barra de seis pestañas con su CSS; 3
-  pantalla Inicio con sus bloques; 4 el botón grande y quitar la tarjeta del
-  Inventario; 5 `sw.js`, desplegar e iPhone.
+  pantalla Inicio con sus bloques (2 y 3 juntos, a petición del autor;
+  hechos el 2026-11-28: `pantallas/inicio.js`, `tituloVisible` en la Vista
+  del router para "Hola, Ana" con el h1 "Inicio" para el lector,
+  `ingredientesQueFaltan()` en `compartido/cocina.js`, que usan también la
+  receta y Plan del día, y los enlaces de producto, tupper y ticket a
+  `/inventario`; axe con 0 fallos en Inicio e Inventario, claro y oscuro, a
+  375 px); 4 el botón grande y quitar la tarjeta del Inventario; 5 `sw.js`,
+  desplegar e iPhone.
 
 **Hecho cuando:**
 - al abrir la app sale Inicio con la comida y la cena de hoy, lo que caduca

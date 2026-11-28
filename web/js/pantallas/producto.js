@@ -60,7 +60,7 @@ function pantallaNuevo(consulta) {
     el('p', { class: 'tono--tenue' }, '¿Vienes de la compra? Añade todo de una vez:'),
     el('a', { class: 'boton boton--secundario', href: '/ticket' }, 'Escanear ticket')
   );
-  return { titulo: 'Nuevo producto', contenido: el('div', {}, ticket, formulario), pie: [boton], atras: '/' };
+  return { titulo: 'Nuevo producto', contenido: el('div', {}, ticket, formulario), pie: [boton], atras: '/inventario' };
 }
 
 /**
@@ -183,7 +183,7 @@ function pantallaEditar(id) {
     return crearVacio({
       titulo: 'Este producto ya no existe',
       descripcion: 'Puede que se haya borrado o agotado.',
-      accion: el('a', { class: 'boton boton--secundario boton--ajustado', href: '/' }, 'Volver al inventario'),
+      accion: el('a', { class: 'boton boton--secundario boton--ajustado', href: '/inventario' }, 'Volver al inventario'),
     });
   }
 
@@ -197,5 +197,5 @@ function pantallaEditar(id) {
   }
 
   cargar();
-  return { titulo: 'Editar producto', contenido: zona, pie: [ranuraBoton], atras: '/' };
+  return { titulo: 'Editar producto', contenido: zona, pie: [ranuraBoton], atras: '/inventario' };
 }

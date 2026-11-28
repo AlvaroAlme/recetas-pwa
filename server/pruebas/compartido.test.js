@@ -17,6 +17,7 @@ import {
   escalarIngredientes,
   esPronto,
   estadoIngrediente,
+  ingredientesQueFaltan,
   productosDelPlato,
   usarPronto,
 } from '../../compartido/cocina.js';
@@ -196,5 +197,31 @@ describe('cocina: básicos de despensa (D-61)', () => {
   it('compara el nombre entero: "Aceitunas" y "Pimiento" no son básicos', () => {
     assert.equal(esBasico('Aceitunas'), false);
     assert.equal(esBasico('Pimiento'), false);
+  });
+});
+
+describe('cocina: lo que falta de una receta (P-32)', () => {
+  const productos = [
+    { id: 1, nombre: 'Tomate', cantidad: 2, unidad: 'unidades', fechaCaducidad: null },
+    { id: 2, nombre: 'Arroz', cantidad: 100, unidad: 'g', fechaCaducidad: null },
+    { id: 3, nombre: 'Leche', cantidad: 1, unidad: 'l', fechaCaducidad: null },
+  ];
+
+  it('cuenta lo que no tengo y lo que no me llega, pero no lo que tengo', () => {
+    const ingredientes = [
+      { nombre: 'Tomate', cantidad: 2, unidad: 'unidades' },
+      { nombre: 'Arroz', cantidad: 300, unidad: 'g' },
+      { nombre: 'Cebolla', cantidad: 1, unidad: 'unidades' },
+    ];
+    const faltan = ingredientesQueFaltan(ingredientes, productos, []).map((ingrediente) => ingrediente.nombre);
+    assert.deepEqual(faltan, ['Arroz', 'Cebolla']);
+  });
+
+  it('no cuenta los básicos que no tengo ni lo que está en otra unidad', () => {
+    const ingredientes = [
+      { nombre: 'Sal', cantidad: 5, unidad: 'g' },
+      { nombre: 'Leche', cantidad: 2, unidad: 'unidades' },
+    ];
+    assert.deepEqual(ingredientesQueFaltan(ingredientes, productos, []), []);
   });
 });

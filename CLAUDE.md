@@ -91,12 +91,26 @@ tocar el texto de una casilla: el foco subía a `<main tabindex="-1">` y
   permiso para `browser_run_code_unsafe`.
 - Al probar con el panel: el SW de la versión anterior sirve el código
   viejo; borrar registros y cachés antes de recargar.
-**Fase 15 (portada "Hoy", D-62, P-32): paso 1 hecho** (la
-documentación, 2026-11-26). **Siguiente:** paso 2, router y rutas (`/` →
-Inicio, `/inventario`, la pestaña marcada, `urlVuelta()`) y la barra de
-seis pestañas. Apuntados: el `<legend>` del menú del filtro queda sobre
-el borde y la URL de Entrar se anida (`/entrar?volver=/entrar?volver=…`
-al abrir `/` sin sesión).
+**Fase 15 (portada "Hoy", D-62, P-32): pasos 1 a 3 hechos** (1, la
+documentación, 2026-11-26; 2 y 3 juntos, 2026-11-28, lo escribió Claude a
+petición del autor). Lo que conviene recordar:
+- `/` es Inicio (`pantallas/inicio.js`) y el inventario vive en
+  `/inventario` (`urlInventario()` y `urlVuelta()` ya lo usan); producto,
+  tupper y ticket vuelven ahí. Seis pestañas en la píldora (el Ayudante
+  dentro, sin botón redondo); por debajo de 390 px (24.365em), iconos
+  iguales sin nombre.
+- La Vista del router tiene `tituloVisible` ("Hola, Ana"): el h1 dice
+  "Inicio" para el lector (`ponerTitulo(titulo, visible)`).
+- Inicio pide inventario, plan de hoy y lista con `Promise.allSettled`:
+  si uno falla, solo su bloque dice "No se ha podido cargar".
+- `ingredientesQueFaltan()` (`compartido/cocina.js`, 2 pruebas; 278 en
+  total): la cuenta de "Te faltan" de la receta y el "Te falta: …" de Inicio.
+- Arreglado antes (2026-11-28): la URL de Entrar se anidaba con varios 401
+  a la vez (`api.js` apunta la URL antes del `await`) y el `<legend>` del
+  menú del filtro, que iba sobre el borde (`float`).
+**Siguiente:** paso 4, el botón grande "Cocina con lo que caduca · N"
+solo en Inicio y quitar la tarjeta del Inventario; después, paso 5
+(`sw.js` ya en `app-v60`, desplegar e iPhone).
 
 **Rebranding a Stockpot (D-59): hecho, desplegado y probado en el
 iPhone** (2026-11-25, lo escribió Claude a petición del autor; fases 0 a 7

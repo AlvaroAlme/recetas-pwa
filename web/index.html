@@ -28,9 +28,17 @@
           <img class="marca__icono" src="/iconos/icono.svg" alt="" width="40" height="40">
           <span class="marca__nombre">Stockpot</span>
         </p>
+        <!-- Seis pestañas dentro de la píldora (D-62): Inicio la primera y el
+             Ayudante la última, ya sin botón redondo aparte. -->
         <ul>
           <li>
             <a href="/">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6h-6v6H5.5A1.5 1.5 0 0 1 4 19z"/></svg>
+              <span>Inicio</span>
+            </a>
+          </li>
+          <li>
+            <a href="/inventario">
               <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M5 9.5h14M8.5 5.5v1.5M8.5 12.5v3"/></svg>
               <span>Inventario</span>
             </a>
@@ -53,13 +61,13 @@
               <span>Semana</span>
             </a>
           </li>
+          <li>
+            <a href="/ayudante">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h14a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-8l-4.5 3.5V17H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01" stroke-width="2.6"/></svg>
+              <span>Ayudante</span>
+            </a>
+          </li>
         </ul>
-        <!-- El Ayudante, fuera de la barra: botón redondo a la derecha (D-59).
-             Sigue dentro de .navegacion: el router le pone aria-current igual. -->
-        <a class="navegacion__ayudante" href="/ayudante">
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h14a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-8l-4.5 3.5V17H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01" stroke-width="2.6"/></svg>
-          <span>Ayudante</span>
-        </a>
       </nav>
 
       <div class="pagina">

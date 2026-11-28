@@ -271,3 +271,22 @@ const BASICOS = new Set(BASICOS_DESPENSA.map(normalizar));
 export function esBasico(nombre) {
   return BASICOS.has(normalizar(nombre));
 }
+
+/**
+ * Los ingredientes de una receta que me faltan: los que no tengo y los que
+ * no me llegan. Sin los básicos que no tengo (D-61) y sin los de "otra
+ * unidad" (sí los tengo; "La he cocinado" preguntará cuánto he gastado). Es
+ * lo que cuenta "Te faltan 2 ingredientes" en la receta y lo que dice
+ * "Te falta: tomate y cebolla" en Inicio (P-32).
+ * @param {Ingrediente[]} ingredientes
+ * @param {Producto[]} productos
+ * @param {Tupper[]} tuppers
+ * @returns {Ingrediente[]}
+ */
+export function ingredientesQueFaltan(ingredientes, productos, tuppers) {
+  return ingredientes.filter((ingrediente) => {
+    const { tipo } = estadoIngrediente(ingrediente, productos, tuppers);
+    if (tipo === 'falta') return !esBasico(ingrediente.nombre);
+    return tipo === 'poco';
+  });
+}
