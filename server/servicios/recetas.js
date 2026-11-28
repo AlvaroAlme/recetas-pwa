@@ -15,29 +15,62 @@ import * as lista from './lista.js';
 import { conClave } from './operaciones.js';
 
 /** @typedef {import('../../compartido/validacion.js').DatosReceta} DatosReceta */
+/** @typedef {import('../../compartido/constantes.js').Dificultad} Dificultad */
 
 /**
- * Las recetas del hogar, de la más nueva a la más antigua.
+ * Lo que tiene cada receta además de sus ingredientes y pasos (D-63).
+ * @typedef {Object} DatosExtraReceta
+ * @property {number | null} minutos
+ * @property {Dificultad | null} dificultad
+ * @property {'manual' | 'ayudante'} origen
+ * @property {boolean} favorita
+ */
+
+/**
+ * Los datos de D-63 de una fila de `recetas`, para la API.
+ * @param {Record<string, any>} fila
+ * @returns {DatosExtraReceta}
+ */
+const datosExtra = (fila) => ({ minutos: fila.minutos, dificultad: fila.dificultad, origen: fila.origen, favorita: fila.favorita });
+
+/**
+ * Las recetas del hogar, de la más nueva a la más antigua, CON sus
+ * ingredientes (sin los pasos): la lista (P-09) calcula con ellos "Puedo
+ * hacerla ya" y "Falta: …" (D-63). Todo en UNA consulta: json_agg junta los
+ * ingredientes de cada receta en una lista, como en leer_recetas del chat.
  * @param {number} hogarId
- * @returns {Promise<{ id: number, nombre: string, raciones: number | null, createdAt: Date }[]>}
+ * @returns {Promise<({ id: number, nombre: string, raciones: number | null, createdAt: Date, ingredientes: DatosReceta['ingredientes'] } & DatosExtraReceta)[]>}
  */
 export async function listarRecetas(hogarId) {
   const { rows } = await pool.query(
-    'SELECT id, nombre, raciones, created_at FROM recetas WHERE hogar_id = $1 ORDER BY created_at DESC',
+    `SELECT r.id, r.nombre, r.raciones, r.minutos, r.dificultad, r.origen, r.favorita, r.created_at,
+            (SELECT json_agg(json_build_object('nombre', i.nombre, 'cantidad', i.cantidad, 'unidad', i.unidad) ORDER BY i.id)
+               FROM receta_ingredientes i WHERE i.receta_id = r.id) AS ingredientes
+       FROM recetas r
+      WHERE r.hogar_id = $1
+      ORDER BY r.created_at DESC`,
     [hogarId]
   );
-  return rows.map((fila) => ({ id: Number(fila.id), nombre: fila.nombre, raciones: fila.raciones, createdAt: fila.created_at }));
+  return rows.map((fila) => ({
+    id: Number(fila.id),
+    nombre: fila.nombre,
+    raciones: fila.raciones,
+    ...datosExtra(fila),
+    createdAt: fila.created_at,
+    // En JSON, NUMERIC llega como número; lo paso por Number() por si acaso.
+    ingredientes: (fila.ingredientes ?? []).map((i) => ({ nombre: i.nombre, cantidad: Number(i.cantidad), unidad: i.unidad })),
+  }));
 }
 
 /**
  * Una receta con sus ingredientes y sus pasos, o null si no existe o es de otro hogar.
  * @param {number} hogarId
  * @param {number} id
- * @returns {Promise<(DatosReceta & { id: number }) | null>}
+ * @returns {Promise<(DatosReceta & DatosExtraReceta & { id: number }) | null>}
  */
 export async function obtenerReceta(hogarId, id) {
   const { rows } = await pool.query(
-    'SELECT id, nombre, raciones, instrucciones FROM recetas WHERE hogar_id = $1 AND id = $2',
+    'SELECT id, nombre, raciones, minutos, dificultad, origen, favorita, instrucciones FROM recetas WHERE hogar_id = $1 AND id = $2',
     [hogarId, id]
   );
   if (rows.length === 0) return null;
@@ -52,6 +85,7 @@ export async function obtenerReceta(hogarId, id) {
     id: Number(receta.id),
     nombre: receta.nombre,
     raciones: receta.raciones,
+    ...datosExtra(receta),
     ingredientes: ingredientes.map((fila) => ({ nombre: fila.nombre, cantidad: Number(fila.cantidad), unidad: fila.unidad })),
     pasos: receta.instrucciones.split('\n'),
   };
@@ -142,12 +176,15 @@ export async function crearReceta(hogarId, datos) {
  * @param {import('pg').PoolClient} cliente
  * @param {number} hogarId
  * @param {DatosReceta} datos
+ * @param {'manual' | 'ayudante'} [origen] 'ayudante' si la guarda una tarjeta
+ *   del chat (D-63). Lo decide el servidor, nunca el navegador.
  * @returns {Promise<number>} El id de la receta nueva.
  */
-export async function insertarReceta(cliente, hogarId, { nombre, raciones, ingredientes, pasos }) {
+export async function insertarReceta(cliente, hogarId, { nombre, raciones, minutos, dificultad, ingredientes, pasos }, origen = 'manual') {
   const { rows } = await cliente.query(
-    'INSERT INTO recetas (hogar_id, nombre, raciones, instrucciones) VALUES ($1, $2, $3, $4) RETURNING id',
-    [hogarId, nombre, raciones, pasos.join('\n')]
+    `INSERT INTO recetas (hogar_id, nombre, raciones, minutos, dificultad, origen, instrucciones)
+     VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
+    [hogarId, nombre, raciones, minutos, dificultad, origen, pasos.join('\n')]
   );
   const id = Number(rows[0].id);
   await insertarIngredientes(cliente, id, ingredientes);
@@ -162,17 +199,32 @@ export async function insertarReceta(cliente, hogarId, { nombre, raciones, ingre
  * @param {DatosReceta} datos
  * @returns {Promise<boolean>} false si no existe o es de otro hogar.
  */
-export async function actualizarReceta(hogarId, id, { nombre, raciones, ingredientes, pasos }) {
+export async function actualizarReceta(hogarId, id, { nombre, raciones, minutos, dificultad, ingredientes, pasos }) {
   return conTransaccion(async (cliente) => {
+    // El origen y la estrella no se tocan al editar: no vienen del formulario.
     const { rowCount } = await cliente.query(
-      'UPDATE recetas SET nombre = $3, raciones = $4, instrucciones = $5 WHERE hogar_id = $1 AND id = $2',
-      [hogarId, id, nombre, raciones, pasos.join('\n')]
+      `UPDATE recetas SET nombre = $3, raciones = $4, minutos = $5, dificultad = $6, instrucciones = $7
+        WHERE hogar_id = $1 AND id = $2`,
+      [hogarId, id, nombre, raciones, minutos, dificultad, pasos.join('\n')]
     );
     if (rowCount === 0) return false;
     await cliente.query('DELETE FROM receta_ingredientes WHERE receta_id = $1', [id]);
     await insertarIngredientes(cliente, id, ingredientes);
     return true;
   });
+}
+
+/**
+ * Pongo o quito la estrella de una receta (D-63). Es de la casa: la ven
+ * igual todos sus miembros.
+ * @param {number} hogarId
+ * @param {number} id
+ * @param {boolean} favorita
+ * @returns {Promise<boolean>} false si no existe o es de otro hogar.
+ */
+export async function marcarFavorita(hogarId, id, favorita) {
+  const { rowCount } = await pool.query('UPDATE recetas SET favorita = $3 WHERE hogar_id = $1 AND id = $2', [hogarId, id, favorita]);
+  return rowCount > 0;
 }
 
 /**

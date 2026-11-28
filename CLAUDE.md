@@ -128,8 +128,14 @@ Paso 2 hecho (2026-11-28, lo escribió Claude a petición del autor):
 SOLO en desarrollo (el servidor de `npm.cmd run dev` migra al reiniciarse) y
 comprobada; `validarReceta()` con `minutos` y `dificultad`,
 `textoMinutos()`; 282 pruebas.
-**Siguiente:** paso 3, la API (`GET /api/recetas` con ingredientes y datos
-nuevos, `PATCH /api/recetas/:id/favorita`, guardar tarjeta con `origen`).
+Paso 3 hecho (2026-11-28, lo escribió Claude a petición del autor):
+`GET /api/recetas` con ingredientes y `minutos`, `dificultad`, `origen` y
+`favorita` (una consulta con `json_agg`); `PATCH /api/recetas/:id/favorita`
+(`leerFavorita()`: solo booleanos); `insertarReceta(…, origen)`, y el chat
+guarda con 'ayudante'; `PUT` no toca origen ni estrella. Probado contra el
+servidor con Ana y Dani (404 en otra casa) y recetas de prueba borradas.
+**Siguiente:** paso 4, formulario (tiempo y dificultad), lista (chips con
+scroll lateral, orden, "Falta: …") y detalle (estrella y "40 min · Fácil").
 
 **Rebranding a Stockpot (D-59): hecho, desplegado y probado en el
 iPhone** (2026-11-25, lo escribió Claude a petición del autor; fases 0 a 7

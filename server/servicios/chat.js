@@ -272,7 +272,8 @@ export async function guardarTarjeta(usuarioId, hogarId, toolUseId, cuerpo) {
       const propuesta = validarPropuestaReceta(tarjeta.entrada);
       if (!propuesta.ok) throw tarjetaNoExiste(); // no pasa: se validó al proponerla
       await conversaciones.reclamarTarjeta(bd, tarjeta.conversacionId, toolUseId, 'guardada');
-      const resultado = { recetaId: await insertarReceta(bd, hogarId, propuesta.datos) };
+      // origen 'ayudante': así sale en "Del Ayudante" (D-63), sin cambiar las herramientas.
+      const resultado = { recetaId: await insertarReceta(bd, hogarId, propuesta.datos, 'ayudante') };
       await conversaciones.apuntarResultado(bd, tarjeta.conversacionId, toolUseId, resultado);
       return { tipo: 'receta', resultado };
     }

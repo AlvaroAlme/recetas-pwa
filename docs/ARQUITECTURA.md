@@ -618,10 +618,11 @@ La llamada se cuenta **antes** de llamar a Claude. Si Claude falla con un error 
 
 | Método y ruta | Cuerpo | Respuesta | Errores | Validación / TX |
 |---|---|---|---|---|
-| `GET /api/recetas` 🔑 | — | 200 `{ recetas: [{ id, nombre, createdAt }] }` | — | — |
-| `GET /api/recetas/:id` 🔑 | — | 200 `{ receta: { id, nombre, pasos, ingredientes } }` | 404 | — |
-| `POST /api/recetas` 🔑 | `{ nombre, raciones?, pasos, ingredientes }` | 201 `{ id }` | 400 | `validarReceta()`. **TX:** receta + ingredientes |
-| `PUT /api/recetas/:id` 🔑 | `{ nombre, raciones?, pasos, ingredientes }` | 204 | 400, 404 | `validarReceta()`. **TX:** actualiza la receta, borra sus ingredientes y mete los nuevos en el orden del formulario (D-49) |
+| `GET /api/recetas` 🔑 | — | 200 `{ recetas: [{ id, nombre, raciones, minutos, dificultad, origen, favorita, createdAt, ingredientes }] }` | — | Las más nuevas primero. Con los ingredientes (sin los pasos) en una consulta con `json_agg`, para "Puedo hacerla ya" (D-63) |
+| `GET /api/recetas/:id` 🔑 | — | 200 `{ receta: { id, nombre, raciones, minutos, dificultad, origen, favorita, pasos, ingredientes } }` | 404 | — |
+| `POST /api/recetas` 🔑 | `{ nombre, raciones?, minutos?, dificultad?, pasos, ingredientes }` | 201 `{ id }` | 400 | `validarReceta()`. **TX:** receta + ingredientes. `origen = 'manual'`; `origen` y `favorita` del cuerpo se ignoran (D-63) |
+| `PUT /api/recetas/:id` 🔑 | `{ nombre, raciones?, minutos?, dificultad?, pasos, ingredientes }` | 204 | 400, 404 | `validarReceta()`. **TX:** actualiza la receta, borra sus ingredientes y mete los nuevos en el orden del formulario (D-49). No toca `origen` ni `favorita` |
+| `PATCH /api/recetas/:id/favorita` 🔑 | `{ favorita: true \| false }` | 204 | 400, 404 | La estrella de la casa (D-63). Solo un booleano de verdad |
 | `DELETE /api/recetas/:id` 🔑 | — | 204 | 404 | `CASCADE` borra los ingredientes y `SET NULL (receta_id)` vacía los huecos del plan. Recalcula la agenda |
 | `POST /api/cocinar` 🔑 | `{ clave, descuentos: [{ productoId, cantidad }], tuppersConsumidos: [id] }` | 200 `{ agotados: [nombre] }` | 400, 404, **409 `INVENTARIO_CAMBIADO`** | **TX**, ver abajo. Idempotente por `clave` |
 
@@ -1442,7 +1443,11 @@ Reglas para todas las fases de la Versión 2 (D-60):
   `MIN_MINUTOS`/`MAX_MINUTOS`, `DIFICULTADES` y `ETIQUETAS_DIFICULTAD` en
   constantes, `validarReceta()` con `minutos` y `dificultad`,
   `textoMinutos()` en `formato.js`; 282 pruebas; la migración, aplicada solo
-  en desarrollo y comprobada en una transacción deshecha); 3 API (`/api/recetas` con los datos nuevos
+  en desarrollo y comprobada en una transacción deshecha); 3 API (hecho el
+  2026-11-28: `listarRecetas()` con ingredientes y datos nuevos,
+  `marcarFavorita()` y su `PATCH`, `insertarReceta(…, origen)` con
+  'ayudante' al guardar una tarjeta; probado contra el servidor con Ana y
+  Dani); 3 API (`/api/recetas` con los datos nuevos
   y los ingredientes, `PATCH /api/recetas/:id/favorita` y guardar tarjeta);
   4 formulario, lista y detalle; 5 `sw.js`, desplegar e iPhone.
 

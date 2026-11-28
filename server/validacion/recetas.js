@@ -21,6 +21,20 @@ export function leerReceta(cuerpo) {
 }
 
 /**
+ * Comprueba lo que llega a PATCH /api/recetas/:id/favorita (D-63).
+ * @param {unknown} cuerpo { favorita: true | false }
+ * @returns {boolean}
+ * @throws {ErrorApi} 400 VALIDACION si no es un booleano de verdad.
+ */
+export function leerFavorita(cuerpo) {
+  const favorita = cuerpo?.favorita;
+  if (typeof favorita !== 'boolean') {
+    throw new ErrorApi(400, 'VALIDACION', 'Falta decir si es favorita (true o false).');
+  }
+  return favorita;
+}
+
+/**
  * ¿Es un id válido (entero positivo)?
  * @param {unknown} valor
  */

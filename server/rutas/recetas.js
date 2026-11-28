@@ -7,7 +7,7 @@ import { ErrorApi } from '../errores.js';
 import * as recetas from '../servicios/recetas.js';
 import { leerId } from '../validacion/productos.js';
 import * as agenda from '../agenda.js';
-import { leerCocinar, leerReceta } from '../validacion/recetas.js';
+import { leerCocinar, leerFavorita, leerReceta } from '../validacion/recetas.js';
 
 export const rutasRecetas = Router();
 
@@ -35,7 +35,7 @@ rutasRecetas.get('/:id', async (req, res) => {
   res.json({ receta: comprobarQueExiste(await recetas.obtenerReceta(req.hogarId, id)) });
 });
 
-// POST /api/recetas: { nombre, raciones?, ingredientes, pasos }
+// POST /api/recetas: { nombre, raciones?, minutos?, dificultad?, ingredientes, pasos }
 rutasRecetas.post('/', async (req, res) => {
   const datos = leerReceta(req.body);
   const id = await recetas.crearReceta(req.hogarId, datos);
@@ -56,6 +56,14 @@ rutasRecetas.put('/:id', async (req, res) => {
   const id = leerId(req.params.id, NO_EXISTE);
   const datos = leerReceta(req.body);
   comprobarQueExiste(await recetas.actualizarReceta(req.hogarId, id, datos));
+  res.status(204).end();
+});
+
+// PATCH /api/recetas/3/favorita: { favorita: true } pone la estrella; false la quita (D-63)
+rutasRecetas.patch('/:id/favorita', async (req, res) => {
+  const id = leerId(req.params.id, NO_EXISTE);
+  const favorita = leerFavorita(req.body);
+  comprobarQueExiste(await recetas.marcarFavorita(req.hogarId, id, favorita));
   res.status(204).end();
 });
 
