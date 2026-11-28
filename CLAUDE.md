@@ -122,7 +122,14 @@ autor tras probar `app-v61` en el iPhone; 1, la documentación, 2026-11-26;
 favoritas de la casa (columna `favorita`, chip "Favoritas"), sin
 etiquetas, tiempo de 1 a 600 minutos, selector de orden (Recientes, Más
 rápidas, A-Z) y los chips en una fila con scroll lateral.
-**Siguiente:** paso 2, `012_recetas_datos.sql` y `compartido/` con pruebas.
+Paso 2 hecho (2026-11-28, lo escribió Claude a petición del autor):
+`012_recetas_datos.sql` (`minutos` 1 a 600, `dificultad`, `origen`
+'manual'/'ayudante' rellenado desde `tarjetas_chat`, `favorita`), aplicada
+SOLO en desarrollo (el servidor de `npm.cmd run dev` migra al reiniciarse) y
+comprobada; `validarReceta()` con `minutos` y `dificultad`,
+`textoMinutos()`; 282 pruebas.
+**Siguiente:** paso 3, la API (`GET /api/recetas` con ingredientes y datos
+nuevos, `PATCH /api/recetas/:id/favorita`, guardar tarjeta con `origen`).
 
 **Rebranding a Stockpot (D-59): hecho, desplegado y probado en el
 iPhone** (2026-11-25, lo escribió Claude a petición del autor; fases 0 a 7

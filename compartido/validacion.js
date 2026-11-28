@@ -8,6 +8,7 @@
  */
 import {
   ALFABETO_CODIGO,
+  DIFICULTADES,
   GRUPOS_ALIMENTOS,
   LONGITUD_CODIGO,
   MAX_CANTIDAD,
@@ -17,10 +18,12 @@ import {
   MAX_LONGITUD_EMAIL,
   MAX_LONGITUD_NOMBRE,
   MAX_LONGITUD_PASO,
+  MAX_MINUTOS,
   MIN_DIAS_TUPPER,
   MIN_LONGITUD_CONTRASENA,
   MAX_PASOS_RECETA,
   MAX_RACIONES,
+  MIN_MINUTOS,
   MIN_RACIONES,
   UBICACIONES,
   UNIDADES,
@@ -459,6 +462,8 @@ export function validarCodigoInvitacion(valor) {
  * @typedef {Object} DatosReceta
  * @property {string} nombre Sin espacios a los lados.
  * @property {number | null} raciones Entero de 1 a 20, o null si no lo sé.
+ * @property {number | null} minutos Entero de 1 a 600, o null si no lo sé (D-63).
+ * @property {import('./constantes.js').Dificultad | null} dificultad null = sin indicar (D-63).
  * @property {DatosIngrediente[]} ingredientes De 1 a 30, en el orden del formulario.
  * @property {string[]} pasos De 1 a 30, sin líneas vacías.
  */
@@ -476,7 +481,7 @@ export function validarReceta(entrada) {
     return { ok: false, errores: { general: 'Los datos de la receta no son válidos.' } };
   }
 
-  const { nombre, raciones = null, ingredientes, pasos } = entrada;
+  const { nombre, raciones = null, minutos = null, dificultad = null, ingredientes, pasos } = entrada;
   /** @type {Record<string, string>} */
   const errores = {};
 
@@ -489,6 +494,14 @@ export function validarReceta(entrada) {
 
   if (raciones !== null && !(Number.isInteger(raciones) && raciones >= MIN_RACIONES && raciones <= MAX_RACIONES)) {
     errores.raciones = `Escribe un número entero de ${MIN_RACIONES} a ${MAX_RACIONES}, o déjalo vacío.`;
+  }
+
+  // El tiempo y la dificultad (D-63), opcionales como las raciones.
+  if (minutos !== null && !(Number.isInteger(minutos) && minutos >= MIN_MINUTOS && minutos <= MAX_MINUTOS)) {
+    errores.minutos = `Escribe los minutos, de ${MIN_MINUTOS} a ${MAX_MINUTOS}, o déjalo vacío.`;
+  }
+  if (dificultad !== null && !DIFICULTADES.includes(dificultad)) {
+    errores.dificultad = 'Elige Fácil, Media o Difícil, o déjalo sin indicar.';
   }
 
   /** @type {DatosIngrediente[]} */
@@ -533,7 +546,10 @@ export function validarReceta(entrada) {
   if (Object.keys(errores).length > 0) {
     return { ok: false, errores };
   }
-  return { ok: true, datos: { nombre: nombreLimpio, raciones, ingredientes: ingredientesLimpios, pasos: pasosLimpios } };
+  return {
+    ok: true,
+    datos: { nombre: nombreLimpio, raciones, minutos, dificultad, ingredientes: ingredientesLimpios, pasos: pasosLimpios },
+  };
 }
 
 /**

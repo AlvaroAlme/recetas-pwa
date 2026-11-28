@@ -273,6 +273,11 @@ CREATE TABLE recetas (
   raciones       SMALLINT CHECK (raciones BETWEEN 1 AND 20),   -- opcional (D-49)
   instrucciones  TEXT NOT NULL CHECK (char_length(instrucciones) BETWEEN 1 AND 15029),
   created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+  -- 012 (D-63): tiempo y dificultad opcionales, de dónde viene y la estrella de la casa.
+  minutos        SMALLINT CHECK (minutos BETWEEN 1 AND 600),
+  dificultad     TEXT CHECK (dificultad IN ('facil', 'media', 'dificil')),
+  origen         TEXT NOT NULL DEFAULT 'manual' CHECK (origen IN ('manual', 'ayudante')),
+  favorita       BOOLEAN NOT NULL DEFAULT false,
   UNIQUE (id, hogar_id)
 );
 CREATE INDEX recetas_hogar_idx ON recetas (hogar_id, created_at DESC);
@@ -475,6 +480,9 @@ Nada sensible va a `localStorage`.
 | `007_chat.sql` | 8 | `conversaciones`, `mensajes_chat`, `tarjetas_chat`, `ALTER TABLE usuarios ADD COLUMN aviso_chat_aceptado_en …`, `ALTER TABLE uso_ia ADD COLUMN mensajes_chat …` |
 | `008_perfil.sql` | 9 | `ALTER TABLE usuarios ADD COLUMN avatar_semilla …` (con `DEFAULT`: cada usuario que ya existe recibe su propia semilla al azar) |
 | `009_correo.sql` | 10 | `enlaces_correo` (D-53) |
+| `010_lista.sql` | 12 | `lista_compra`, `ALTER TABLE productos ADD COLUMN cantidad_inicial …` (D-54) |
+| `011_lista_clave.sql` | 12 | Recalcula `lista_compra.nombre_normalizado` con `claveNombre()` (D-54) |
+| `012_recetas_datos.sql` | 16 | `ALTER TABLE recetas ADD COLUMN minutos, dificultad, origen, favorita` y `origen = 'ayudante'` en las que `tarjetas_chat` guardó (D-63) |
 
 ---
 
@@ -1429,8 +1437,12 @@ Reglas para todas las fases de la Versión 2 (D-60):
   herramientas (el tiempo y la dificultad que proponga la IA llegan en la
   fase 17).
 - Preguntas para el paso 1: contestadas por el autor el 2026-11-28 (D-63).
-- Pasos: 1 documentación (D-63, P-09, P-11 y P-20); 2 `012_recetas_datos.sql`
-  y `compartido/` con pruebas; 3 API (`/api/recetas` con los datos nuevos
+- Pasos: 1 documentación (D-63, P-09, P-11 y P-20; hecho el 2026-11-28); 2
+  `012_recetas_datos.sql` y `compartido/` con pruebas (hecho el 2026-11-28:
+  `MIN_MINUTOS`/`MAX_MINUTOS`, `DIFICULTADES` y `ETIQUETAS_DIFICULTAD` en
+  constantes, `validarReceta()` con `minutos` y `dificultad`,
+  `textoMinutos()` en `formato.js`; 282 pruebas; la migración, aplicada solo
+  en desarrollo y comprobada en una transacción deshecha); 3 API (`/api/recetas` con los datos nuevos
   y los ingredientes, `PATCH /api/recetas/:id/favorita` y guardar tarjeta);
   4 formulario, lista y detalle; 5 `sw.js`, desplegar e iPhone.
 

@@ -79,6 +79,24 @@ export const MIN_RACIONES = 1;
 export const MAX_RACIONES = 20;
 
 /**
+ * Cuánto se tarda en hacer una receta, en minutos: opcional, de 1 a 600
+ * (10 horas: cabe un cocido largo o una olla lenta; D-63).
+ */
+export const MIN_MINUTOS = 1;
+export const MAX_MINUTOS = 600;
+
+/**
+ * Dificultad de una receta, opcional (D-63). La clave va sin tilde (es lo
+ * que se guarda); lo que se ve, en ETIQUETAS_DIFICULTAD.
+ * @typedef {'facil' | 'media' | 'dificil'} Dificultad
+ * @type {readonly Dificultad[]}
+ */
+export const DIFICULTADES = Object.freeze(['facil', 'media', 'dificil']);
+
+/** @type {Readonly<Record<Dificultad, string>>} */
+export const ETIQUETAS_DIFICULTAD = Object.freeze({ facil: 'Fácil', media: 'Media', dificil: 'Difícil' });
+
+/**
  * Días hasta la caducidad que cuentan como "usar pronto": lo caducado, lo
  * que caduca hoy y lo que caduca en 1 a 3 días, que es el naranja de
  * avisoCaducidad() (D-61).

@@ -14,7 +14,7 @@ import {
   validarReceta,
 } from '../../compartido/validacion.js';
 import { leerCambioContrasena, leerCambioNombre } from '../validacion/auth.js';
-import { MAX_INGREDIENTES_RECETA, MAX_LONGITUD_PASO, MAX_PASOS_RECETA } from '../../compartido/constantes.js';
+import { MAX_INGREDIENTES_RECETA, MAX_LONGITUD_PASO, MAX_MINUTOS, MAX_PASOS_RECETA } from '../../compartido/constantes.js';
 
 /** Un producto válido del que parten las pruebas. */
 const BUENO = {
@@ -153,7 +153,29 @@ describe('validarReceta', () => {
 
   it('acepta una receta válida, limpia textos y quita líneas vacías', () => {
     const resultado = validarReceta({ ...RECETA, nombre: '  Tortilla ', pasos: [' Bate los huevos. ', '', 'Cuájalos.'] });
-    assert.deepEqual(resultado, { ok: true, datos: RECETA });
+    assert.deepEqual(resultado, { ok: true, datos: { ...RECETA, minutos: null, dificultad: null } });
+  });
+
+  it(`el tiempo es opcional, pero si viene es un entero de 1 a ${MAX_MINUTOS} (D-63)`, () => {
+    assert.equal(validarReceta({ ...RECETA, minutos: 20 }).datos.minutos, 20);
+    assert.equal(validarReceta({ ...RECETA, minutos: MAX_MINUTOS }).datos.minutos, MAX_MINUTOS);
+    for (const mal of [0, MAX_MINUTOS + 1, 12.5, '20']) {
+      assert.ok(validarReceta({ ...RECETA, minutos: mal }).errores.minutos);
+    }
+  });
+
+  it('la dificultad es opcional, pero si viene es facil, media o dificil (D-63)', () => {
+    assert.equal(validarReceta({ ...RECETA, dificultad: 'facil' }).datos.dificultad, 'facil');
+    assert.equal(validarReceta(RECETA).datos.dificultad, null);
+    for (const mal of ['Fácil', 'muy dificil', '', 3]) {
+      assert.ok(validarReceta({ ...RECETA, dificultad: mal }).errores.dificultad);
+    }
+  });
+
+  it('el origen y la favorita no los manda el navegador: se ignoran (D-63)', () => {
+    const { datos } = validarReceta({ ...RECETA, origen: 'ayudante', favorita: true });
+    assert.equal('origen' in datos, false);
+    assert.equal('favorita' in datos, false);
   });
 
   it('las raciones son opcionales, pero si vienen son un entero de 1 a 20', () => {

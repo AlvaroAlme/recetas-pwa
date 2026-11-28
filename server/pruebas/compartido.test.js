@@ -7,7 +7,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatearCantidad } from '../../compartido/formato.js';
+import { formatearCantidad, textoMinutos } from '../../compartido/formato.js';
 import { normalizar } from '../../compartido/texto.js';
 import { ubicacionesPosibles } from '../../compartido/ubicaciones.js';
 import {
@@ -80,6 +80,16 @@ describe('formatearCantidad', () => {
   it('redondea a 2 decimales y no pone ceros de más', () => {
     assert.equal(formatearCantidad(0.333, 'l'), '0,33 l');
     assert.equal(formatearCantidad(0.1 + 0.2, 'kg'), '0,3 kg');
+  });
+});
+
+describe('textoMinutos (D-63)', () => {
+  it('enseña los minutos solos, las horas justas o las dos cosas', () => {
+    assert.equal(textoMinutos(1), '1 min');
+    assert.equal(textoMinutos(45), '45 min');
+    assert.equal(textoMinutos(60), '1 h');
+    assert.equal(textoMinutos(90), '1 h 30 min');
+    assert.equal(textoMinutos(600), '10 h');
   });
 });
 

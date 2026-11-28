@@ -25,6 +25,19 @@ export function formatearCantidad(cantidad, unidad) {
 }
 
 /**
+ * El tiempo de una receta para enseñarlo (D-63): 45 -> "45 min",
+ * 60 -> "1 h", 90 -> "1 h 30 min".
+ * @param {number} minutos Entero de 1 a 600.
+ * @returns {string}
+ */
+export function textoMinutos(minutos) {
+  const horas = Math.floor(minutos / 60);
+  const resto = minutos % 60;
+  if (horas === 0) return `${resto} min`;
+  return resto === 0 ? `${horas} h` : `${horas} h ${resto} min`;
+}
+
+/**
  * Texto y tono del aviso de caducidad, como avisoCaducidad() de la app Expo:
  * rojo si caduca hoy o ya caducó, naranja de 1 a 3 días (DIAS_USAR_PRONTO,
  * el mismo corte que "Usar pronto") y tenue el resto.
