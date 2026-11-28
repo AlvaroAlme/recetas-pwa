@@ -176,6 +176,9 @@
 }
 .pie__interior > * {
   flex: 1;
+  /* Sin esto, una fila que se desliza dentro (las preguntas rápidas, D-64)
+     ensancharía el pie y la página entera. */
+  min-width: 0;
 }
 /* En horizontal (poca altura), un pie fijo taparía media pantalla. */
 @media (max-height: 30em) {
@@ -509,6 +512,57 @@ input:focus-visible + .chip {
 /* "· 12" en los chips del filtro: el número no salta de ancho al cambiar. */
 .chip__cuenta {
   font-variant-numeric: tabular-nums;
+}
+/* Un chip que es un botón (no la etiqueta de un radio): lo que caduca y las
+   preguntas rápidas del Ayudante (D-64). */
+.chip--boton {
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  font: inherit;
+}
+.chip--boton:focus-visible {
+  outline: var(--foco);
+  outline-offset: var(--foco-separacion);
+}
+.chip--boton:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.chip--rapida {
+  border-color: var(--color-primario);
+  color: var(--color-primario-texto);
+  font-weight: var(--peso-fuerte);
+}
+/* Lo que caduca, con el tono de su caducidad (nunca solo el color: el texto
+   dice "Caducado", "Hoy"…). */
+.chip--peligro {
+  background: var(--color-fondo-caducado);
+  border-color: var(--color-borde-caducado);
+  color: var(--color-caducado);
+}
+.chip--aviso {
+  background: var(--color-fondo-pronto);
+  border-color: var(--color-borde-pronto);
+  color: var(--color-pronto);
+}
+/* Una fila de chips que se desliza de lado (D-64; como la de Recetas, D-63):
+   sin barra, con hueco para el anillo del foco y desvanecida por la derecha. */
+.fila-chips {
+  display: flex;
+  gap: var(--espacio-s);
+  overflow-x: auto;
+  padding: 4px 24px 4px 4px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+}
+.fila-chips::-webkit-scrollbar {
+  display: none;
+}
+.fila-chips > * {
+  flex: none;
+  white-space: nowrap;
+  scroll-snap-align: start;
 }
 
 /* Inventario (P-04, D-61): "Todo · N" y "Usar pronto · N" a la izquierda y el
@@ -2075,11 +2129,26 @@ textarea.campo__entrada {
 .mensaje__tarjetas:empty {
   display: none;
 }
-.chat__ejemplos {
+/* Ayudante con contexto (P-21, D-64): arriba, "Cocinando con lo que
+   tienes" y lo que caduca; en el pie, las preguntas rápidas. */
+.chat__contexto {
   display: flex;
   flex-direction: column;
-  gap: var(--espacio-s);
-  width: 100%;
+  gap: var(--espacio-xs);
+  margin-bottom: var(--espacio-l);
+}
+.chat__contexto:empty {
+  display: none;
+}
+.chat__contexto-titulo {
+  margin: 0;
+  font-weight: var(--peso-fuerte);
+}
+.chat__contexto-titulo .tono--tenue {
+  font-weight: var(--peso-normal);
+}
+.chat__rapidas[hidden] {
+  display: none;
 }
 
 /* Tarjetas de las propuestas (TarjetaReceta, TarjetaHuecos) */
@@ -2150,6 +2219,7 @@ label.tarjeta-chat__hueco .casilla__entrada {
   display: flex;
   flex-direction: column;
   gap: var(--espacio-xs);
+  min-width: 0;
 }
 .chat__formulario {
   display: flex;

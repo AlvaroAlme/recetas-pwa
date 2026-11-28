@@ -3,15 +3,23 @@
  * conversación por persona. La respuesta llega a trozos (api.flujo) y las
  * propuestas salen como tarjetas que se guardan solo si las confirmo.
  *
- * Estados: la primera vez, el aviso de privacidad; vacía, con ejemplos; con
- * mensajes; respondiendo; llena (40 preguntas); sin mensajes hoy (cuota).
+ * Estados: la primera vez, el aviso de privacidad; vacía; con mensajes;
+ * respondiendo; llena (40 preguntas); sin mensajes hoy (cuota).
+ *
+ * Fase 17 (D-64): arriba, sin IA, "Cocinando con lo que tienes · N
+ * ingredientes" y chips con lo que caduca antes (tocarlos ESCRIBE la
+ * pregunta); en el pie, sobre el área de texto, las preguntas rápidas
+ * (tocarlas ENVÍA la pregunta y gasta un mensaje).
  */
+import { usarPronto } from '/compartido/cocina.js';
 import {
   CUOTA_CHAT_DIARIA,
   DIAS_CONVERSACION,
   MAX_CARACTERES_MENSAJE,
   MAX_PREGUNTAS_CONVERSACION,
 } from '/compartido/constantes.js';
+import { diasHasta } from '/compartido/fechas.js';
+import { avisoCaducidad } from '/compartido/formato.js';
 import { api, mensajeDeError } from '../api.js';
 import { pedirAvisoPrivacidad } from '../componentes/avisoPrivacidad.js';
 import { crearIcono } from '../componentes/iconos.js';
@@ -34,12 +42,31 @@ import { pensar } from '../reacciones.js';
 import { tomarMensaje } from '../router.js';
 import { cargarInventarioCompleto } from './receta.js';
 
-/** Los ejemplos del estado vacío: al pulsarlos se ESCRIBEN, no se envían. */
-const EJEMPLOS = Object.freeze([
-  '¿Qué ceno hoy con lo que tengo?',
-  'Rellena las cenas de esta semana',
-  '¿Cuánto dura el arroz cocido en la nevera?',
+/**
+ * Las preguntas rápidas (D-64): lo que dice el botón y lo que se envía, una
+ * frase entera para que el ayudante sepa qué le pido. Se ENVÍAN al tocarlas.
+ */
+const PREGUNTAS_RAPIDAS = Object.freeze([
+  { etiqueta: '¿Qué hago en 20 minutos?', texto: '¿Qué puedo cocinar en 20 minutos con lo que tengo en casa?' },
+  { etiqueta: 'Cocina con lo que caduca', texto: '¿Qué puedo cocinar con lo que me caduca pronto?' },
+  { etiqueta: 'Una cena ligera', texto: 'Propónme una cena ligera para hoy con lo que tengo.' },
+  { etiqueta: 'Planifica mi semana', texto: 'Planifica las comidas y cenas que tengo libres esta semana.' },
 ]);
+
+/** Cuántas cosas que caducan enseño en la cabecera (D-64). */
+const MAX_CHIPS_PRONTO = 5;
+
+/**
+ * "Caducado", "Hoy", "Mañana" o "En 3 días": corto, para un chip.
+ * @param {string} fecha
+ */
+function cuandoCaduca(fecha) {
+  const dias = diasHasta(fecha);
+  if (dias < 0) return 'Caducado';
+  if (dias === 0) return 'Hoy';
+  if (dias === 1) return 'Mañana';
+  return `En ${dias} días`;
+}
 
 /** El contador "1980 / 2000" sale a partir de aquí. */
 const AVISAR_DESDE = 1800;
@@ -106,18 +133,15 @@ export function pantallaAyudante() {
   // "Respuesta lista" para el lector. El texto que llega a trozos NO se
   // anuncia: lo leería palabra a palabra.
   const anuncio = el('p', { class: 'solo-lector', role: 'status' });
+  // Las preguntas rápidas (D-64) sustituyen a los ejemplos que había aquí.
   const vacio = crearVacio({
     titulo: 'Pregúntame lo que quieras de cocina',
     descripcion:
       'Puedo ver tu inventario, tus recetas y tu semana, y proponerte recetas y platos. Nada se guarda sin que lo confirmes.',
-    accion: el(
-      'div',
-      { class: 'chat__ejemplos' },
-      EJEMPLOS.map((ejemplo) =>
-        el('button', { class: 'boton boton--secundario', type: 'button', onclick: () => escribirEjemplo(ejemplo) }, ejemplo)
-      )
-    ),
   });
+  // La cabecera de contexto (D-64): la relleno cuando llega el inventario.
+  // Un div y no una región: si el inventario no carga se queda vacío.
+  const contexto = el('div', { class: 'chat__contexto' });
 
   // La cabecera: "Nueva conversación", solo si hay algo que borrar. Solo el
   // icono (D-55); el nombre va en aria-label y en title (al pasar el ratón).
@@ -154,9 +178,15 @@ export function pantallaAyudante() {
   );
   const cuota = el('p', { class: 'tono--tenue texto--pequeno' });
   const contador = el('p', { class: 'tono--tenue texto--pequeno', hidden: true });
+  // Las preguntas rápidas (D-64): una fila que se desliza, sobre el área de texto.
+  const botonesRapidos = PREGUNTAS_RAPIDAS.map(({ etiqueta, texto }) =>
+    el('button', { class: 'chip chip--boton chip--rapida', type: 'button', 'data-escribe': true, onclick: () => enviar(texto, { desdeArea: false }) }, etiqueta)
+  );
+  const rapidas = el('div', { class: 'fila-chips chat__rapidas', role: 'group', 'aria-label': 'Preguntas rápidas' }, botonesRapidos);
   const pieChat = el(
     'div',
     { class: 'chat__pie' },
+    rapidas,
     el('form', { class: 'chat__formulario', novalidate: true, onsubmit: alEnviar }, campo, botonEnviar),
     el('div', { class: 'chat__bajo' }, cuota, contador)
   );
@@ -209,8 +239,68 @@ export function pantallaAyudante() {
       )
     );
     zonaAviso.replaceChildren();
-    zona.replaceChildren(vacio, lista, zonaAviso, anuncio);
+    zona.replaceChildren(contexto, vacio, lista, zonaAviso, anuncio);
+    pintarContexto();
     actualizar();
+  }
+
+  /** El inventario de la casa, pedido una sola vez (la cabecera y las tarjetas). */
+  function pedirInventario() {
+    inventario ??= cargarInventarioCompleto().catch(() => null);
+    return inventario;
+  }
+
+  /**
+   * "Cocinando con lo que tienes · 10 ingredientes" y los chips de lo que
+   * caduca antes. Sin IA: es el inventario de siempre. Tocar un chip escribe
+   * "¿Qué puedo cocinar con espinacas?" en el área, sin enviarla.
+   */
+  async function pintarContexto() {
+    const datosCasa = await pedirInventario();
+    if (!datosCasa) {
+      contexto.replaceChildren();
+      return;
+    }
+    const cuantos = datosCasa.productos.filter((producto) => producto.cantidad > 0).length + datosCasa.tuppers.length;
+    if (cuantos === 0) {
+      contexto.replaceChildren(
+        el('p', { class: 'chat__contexto-titulo' }, 'Tu inventario está vacío: dime qué tienes y te ayudo.')
+      );
+      return;
+    }
+    // Sin repetir nombres: dos paquetes de "Pechuga de pollo" son un chip (el
+    // que antes caduca: usarPronto() ya los da por fecha).
+    const vistos = new Set();
+    const pronto = usarPronto(datosCasa.productos, datosCasa.tuppers)
+      .filter((cosa) => {
+        const clave = (cosa.tipo === 'producto' ? cosa.producto : cosa.tupper).nombre.toLocaleLowerCase('es');
+        if (vistos.has(clave)) return false;
+        vistos.add(clave);
+        return true;
+      })
+      .slice(0, MAX_CHIPS_PRONTO);
+    const chips = pronto.map((cosa) => {
+      const { nombre } = cosa.tipo === 'producto' ? cosa.producto : cosa.tupper;
+      const { tono } = avisoCaducidad(cosa.fecha);
+      return el(
+        'button',
+        {
+          class: `chip chip--boton chip--${tono}`,
+          type: 'button',
+          onclick: () => escribirPregunta(`¿Qué puedo cocinar con ${nombre.toLocaleLowerCase('es')}?`),
+        },
+        `${nombre} · ${cuandoCaduca(cosa.fecha)}`
+      );
+    });
+    contexto.replaceChildren(
+      el(
+        'p',
+        { class: 'chat__contexto-titulo' },
+        'Cocinando con lo que tienes ',
+        el('span', { class: 'tono--tenue' }, el('span', { 'aria-hidden': 'true' }, '·'), ` ${cuantos === 1 ? '1 ingrediente' : `${cuantos} ingredientes`}`)
+      ),
+      ...(chips.length > 0 ? [el('div', { class: 'fila-chips', role: 'group', 'aria-label': 'Lo que caduca antes' }, chips)] : [])
+    );
   }
 
   /** Lo que cambia con el estado: el vacío, "Nueva conversación" y el pie. */
@@ -239,6 +329,10 @@ export function pantallaAyudante() {
     }
     area.disabled = respondiendo;
     botonEnviar.disabled = respondiendo || datos.quedanHoy === 0;
+    // Las preguntas rápidas se envían: sin mensajes hoy no salen, y mientras
+    // responde, quietas.
+    rapidas.hidden = datos.quedanHoy === 0;
+    for (const boton of botonesRapidos) boton.disabled = respondiendo;
     botonEnviar.setAttribute('aria-label', respondiendo ? 'Respondiendo…' : 'Enviar');
     cuota.textContent = respondiendo ? 'Respondiendo…' : textoCuota(datos.quedanHoy);
   }
@@ -257,8 +351,7 @@ export function pantallaAyudante() {
     };
     if (tarjeta.tipo === 'huecos') return crearTarjetaHuecos({ tarjeta, ...acciones });
     if (!tarjeta.propuesta) return null;
-    inventario ??= cargarInventarioCompleto().catch(() => null);
-    return crearTarjetaReceta({ tarjeta, inventario, ...acciones });
+    return crearTarjetaReceta({ tarjeta, inventario: pedirInventario(), ...acciones });
   }
 
   /**
@@ -303,9 +396,13 @@ export function pantallaAyudante() {
     contador.textContent = `${largo} / ${MAX_CARACTERES_MENSAJE}`;
   }
 
-  /** @param {string} ejemplo */
-  function escribirEjemplo(ejemplo) {
-    area.value = ejemplo;
+  /**
+   * Escribo una pregunta en el área, sin enviarla (los chips de lo que
+   * caduca). El foco va al área: la persona la termina o la envía.
+   * @param {string} texto
+   */
+  function escribirPregunta(texto) {
+    area.value = texto;
     alEscribir();
     area.focus();
   }
@@ -324,8 +421,11 @@ export function pantallaAyudante() {
   /**
    * Envío la pregunta y pinto la respuesta según llega.
    * @param {string} texto
+   * @param {{ desdeArea?: boolean }} [opciones] desdeArea: false en las
+   *   preguntas rápidas. Entonces no borro el área: puede que estuvieras
+   *   escribiendo otra cosa.
    */
-  async function enviar(texto) {
+  async function enviar(texto, { desdeArea = true } = {}) {
     if (respondiendo) return;
     respondiendo = true;
     // Tu avatar de la cabecera "piensa" mientras el Ayudante responde (D-56).
@@ -338,8 +438,10 @@ export function pantallaAyudante() {
     suyo.ponerEstado('Pensando…');
     // Tu pregunta y el "Pensando…" entran con su animación (D-56).
     lista.append(entrar(mio.elemento), entrar(suyo.elemento));
-    area.value = '';
-    alEscribir();
+    if (desdeArea) {
+      area.value = '';
+      alEscribir();
+    }
     actualizar();
     bajar();
 

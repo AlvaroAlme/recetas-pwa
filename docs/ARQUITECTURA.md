@@ -1499,7 +1499,15 @@ Reglas para todas las fases de la Versión 2 (D-60):
   `proponer_receta` con `minutos` y `dificultad` como `oNulo()`,
   `leer_recetas` y `resumirRecetas()` con minutos, dificultad y favorita;
   `validarPropuestaReceta()` ya los validaba con `validarReceta()`, y una
-  tarjeta de antes del cambio, sin ellos, sigue valiendo; 287 pruebas); 3 cabecera, preguntas rápidas y tarjeta; 4 probar el "Hecho
+  tarjeta de antes del cambio, sin ellos, sigue valiendo; 287 pruebas); 3
+  cabecera, preguntas rápidas y tarjeta (hecho el 2026-11-28: en
+  `ayudante.js`, `pintarContexto()` con los chips sin repetir nombres y
+  `PREGUNTAS_RAPIDAS` en `.fila-chips` (`enviar(texto, { desdeArea: false
+  })`: no borra lo que estabas escribiendo); en `tarjetaReceta.js`, "40 min ·
+  Fácil" fuera del plegado, "Tienes los N ingredientes" y "Cocinar esta →",
+  que guarda y navega a `/receta/:id/cocinando`; `.pie__interior > *` con
+  `min-width: 0`; probado sin gastar IA interceptando
+  `/api/chat/mensajes`; axe 0 en claro y oscuro); 3 cabecera, preguntas rápidas y tarjeta; 4 probar el "Hecho
   cuando" en desarrollo (gasta IA, preguntando antes); 5 `sw.js`, desplegar
   e iPhone.
 

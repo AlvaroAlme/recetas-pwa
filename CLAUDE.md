@@ -155,8 +155,16 @@ Paso 2 hecho (2026-11-28, lo escribió Claude a petición del autor):
 siempre los manda, null si no sabe), `leer_recetas` con minutos, dificultad
 y favorita; las instrucciones NO cambian; 287 pruebas. Aún sin desplegar:
 las herramientas solo cambian en producción con el paso 5.
-**Siguiente:** paso 3, la cabecera de contexto, las preguntas rápidas y la
-tarjeta con "Cocinar esta".
+Paso 3 hecho (2026-11-28, lo escribió Claude a petición del autor):
+cabecera de contexto (`pintarContexto()`), preguntas rápidas sobre el área
+(`.fila-chips`, se envían sin borrar lo escrito), tarjeta con "40 min ·
+Fácil", "Tienes los N ingredientes" y "Cocinar esta →" (guarda y abre el
+modo cocina). `sw.js` en `app-v63`. Probado sin gastar IA: Playwright
+intercepta `POST /api/chat/mensajes` (`route.fulfill` con un 503) y las
+escrituras de tarjetas van con `route.fetch()` y Origin `localhost`. Ana
+quedó como estaba (tarjeta sin usar, receta borrada, aviso a NULL).
+**Siguiente:** paso 4, probar el "Hecho cuando" con IA en desarrollo (gasta
+cuota y céntimos: pedir permiso antes).
 
 **Rebranding a Stockpot (D-59): hecho, desplegado y probado en el
 iPhone** (2026-11-25, lo escribió Claude a petición del autor; fases 0 a 7

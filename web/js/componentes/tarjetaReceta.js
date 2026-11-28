@@ -4,11 +4,16 @@
  * pedido), los ingredientes y los pasos plegados, y "Guardar receta" o
  * "Descartar". Nada se guarda sin pulsar (D-48).
  *
+ * Fase 17 (D-64): "40 min · Fácil", "Tienes los 6 ingredientes" y "Cocinar
+ * esta →", que la guarda y abre el modo cocina (P-31).
+ *
  * No llamo a la API: la pantalla me pasa guardar() y descartar(). Aquí
  * solo cambio la tarjeta según lo que pase.
  */
+import { esBasico, estadoIngrediente, ingredientesQueFaltan } from '/compartido/cocina.js';
 import { formatearCantidad } from '/compartido/formato.js';
 import { mensajeDeError } from '../api.js';
+import { navegar } from '../router.js';
 import { conMarca, crearAviso, ponerCargando } from './ui/index.js';
 import { crearVistaReceta } from './vistaReceta.js';
 import { el } from '../dom.js';
@@ -108,12 +113,30 @@ export function crearTarjetaReceta({ tarjeta, inventario, guardar, descartar, al
       return;
     }
     const vista = crearVistaReceta({ receta, productos: datos.productos, tuppers: datos.tuppers, nivel: 'h4', sufijo });
-    // VistaReceta pone el resumen ("Para 2 personas · Te falta…") el primero:
-    // lo saco de ahí y lo pongo en su sitio, fuera de lo plegado.
+    // VistaReceta pone el resumen ("Para 2 personas · Te falta…") y, si los
+    // tiene, "40 min · Fácil" (D-64) los primeros: los saco de ahí y los
+    // pongo en su sitio, fuera de lo plegado.
     const suyo = vista.querySelector('.receta__resumen');
-    resumen.replaceWith(suyo);
+    const datosReceta = vista.querySelector('.receta__datos');
+    resumen.replaceWith(...(datosReceta ? [datosReceta] : []), suyo);
+    // "Tienes todo" → "Tienes los 6 ingredientes" (D-64). Cuento los que
+    // tienes: sin los básicos que no tienes, que ya no cuentan (D-61).
+    if (ingredientesQueFaltan(receta.ingredientes, datos.productos, datos.tuppers).length === 0) {
+      const tuyos = receta.ingredientes.filter(
+        (ingrediente) => !(esBasico(ingrediente.nombre) && estadoIngrediente(ingrediente, datos.productos, datos.tuppers).tipo === 'falta')
+      ).length;
+      const texto = suyo.querySelector('.tono--exito');
+      if (texto && tuyos > 1) texto.textContent = `Tienes los ${tuyos} ingredientes`;
+    }
     detalle.append(vista);
   });
+
+  /**
+   * "Cocinar esta →" ya guardada: un enlace al modo cocina (P-31).
+   * @param {number} recetaId
+   */
+  const enlaceCocinar = (recetaId) =>
+    el('a', { class: 'boton boton--primario boton--ajustado', href: `/receta/${recetaId}/cocinando` }, 'Cocinar esta →');
 
   /** Cómo queda la tarjeta según su estado. */
   function pintarPie(estado, resultado, conFoco = false) {
@@ -121,7 +144,9 @@ export function crearTarjetaReceta({ tarjeta, inventario, guardar, descartar, al
       const texto = el('p', { class: 'tono--exito', tabindex: '-1' }, conMarca('✓ Guardada en Recetas'));
       pie.replaceChildren(
         texto,
-        resultado?.recetaId && el('a', { class: 'boton boton--fantasma boton--ajustado', href: `/receta/${resultado.recetaId}` }, 'Ver receta')
+        ...(resultado?.recetaId
+          ? [enlaceCocinar(resultado.recetaId), el('a', { class: 'boton boton--fantasma boton--ajustado', href: `/receta/${resultado.recetaId}` }, 'Ver receta')]
+          : [])
       );
       if (conFoco) texto.focus();
       return;
@@ -132,9 +157,15 @@ export function crearTarjetaReceta({ tarjeta, inventario, guardar, descartar, al
       if (conFoco) texto.focus();
       return;
     }
+    // "Cocinar esta →" (D-64): la guarda, como Guardar, y abre el modo cocina.
+    const botonCocinar = el(
+      'button',
+      { class: 'boton boton--primario boton--ajustado', type: 'button', 'data-escribe': true, onclick: () => alGuardar(botonCocinar, true) },
+      'Cocinar esta →'
+    );
     const botonGuardar = el(
       'button',
-      { class: 'boton boton--primario boton--ajustado', type: 'button', 'data-escribe': true, onclick: alGuardar },
+      { class: 'boton boton--secundario boton--ajustado', type: 'button', 'data-escribe': true, onclick: () => alGuardar(botonGuardar, false) },
       'Guardar receta'
     );
     const botonDescartar = el(
@@ -142,17 +173,26 @@ export function crearTarjetaReceta({ tarjeta, inventario, guardar, descartar, al
       { class: 'boton boton--fantasma boton--ajustado', type: 'button', 'data-escribe': true, onclick: alDescartar },
       'Descartar'
     );
-    pie.replaceChildren(botonGuardar, botonDescartar);
+    pie.replaceChildren(botonCocinar, botonGuardar, botonDescartar);
 
-    async function alGuardar() {
+    /**
+     * Guardo la receta. Con "Cocinar esta", después voy al modo cocina; si
+     * no, la tarjeta pasa a "Guardada".
+     * @param {HTMLButtonElement} boton El que he pulsado (el que dice "Guardando…").
+     * @param {boolean} yCocinar
+     */
+    async function alGuardar(boton, yCocinar) {
       zonaError.replaceChildren();
-      ponerCargando(botonGuardar, true);
-      botonDescartar.disabled = true;
+      ponerCargando(boton, true);
+      const otros = [botonCocinar, botonGuardar, botonDescartar].filter((otro) => otro !== boton);
+      for (const otro of otros) otro.disabled = true;
       try {
-        pintarPie('guardada', await guardar(), true);
+        const resultado = await guardar();
+        pintarPie('guardada', resultado, !yCocinar);
+        if (yCocinar && resultado?.recetaId) navegar(`/receta/${resultado.recetaId}/cocinando`);
       } catch (error) {
-        ponerCargando(botonGuardar, false);
-        botonDescartar.disabled = false;
+        ponerCargando(boton, false);
+        for (const otro of otros) otro.disabled = false;
         falloEnTarjeta(error, zonaError, alCambiar, 'No se ha guardado. Inténtalo de nuevo.');
       }
     }
@@ -161,12 +201,14 @@ export function crearTarjetaReceta({ tarjeta, inventario, guardar, descartar, al
       zonaError.replaceChildren();
       ponerCargando(botonDescartar, true, 'Descartando…');
       botonGuardar.disabled = true;
+      botonCocinar.disabled = true;
       try {
         await descartar();
         pintarPie('descartada', null, true);
       } catch (error) {
         ponerCargando(botonDescartar, false);
         botonGuardar.disabled = false;
+        botonCocinar.disabled = false;
         falloEnTarjeta(error, zonaError, alCambiar, 'No se ha podido descartar. Inténtalo de nuevo.');
       }
     }
