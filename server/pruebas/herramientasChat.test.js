@@ -52,6 +52,12 @@ describe('DEFINICIONES', () => {
     }
   });
 
+  it('proponer_receta pide minutos y dificultad, que pueden ser null (D-64)', () => {
+    const { properties } = DEFINICIONES.find((d) => d.name === 'proponer_receta').input_schema;
+    assert.deepEqual(properties.minutos, { anyOf: [{ type: 'integer' }, { type: 'null' }] });
+    assert.deepEqual(properties.dificultad, { anyOf: [{ type: 'string', enum: ['facil', 'media', 'dificil'] }, { type: 'null' }] });
+  });
+
   it('sin los límites que strict no admite (minimum, maxLength…)', () => {
     const texto = JSON.stringify(DEFINICIONES);
     for (const prohibido of ['minimum', 'maximum', 'minLength', 'maxLength', 'minItems', 'maxItems']) {
@@ -103,10 +109,23 @@ describe('resumirInventario()', () => {
 });
 
 describe('resumirRecetas()', () => {
-  const receta = { id: 4, nombre: 'Tortilla', raciones: 2, ingredientes: [{ nombre: 'Huevos', cantidad: 4, unidad: 'unidades' }] };
+  const receta = {
+    id: 4,
+    nombre: 'Tortilla',
+    raciones: 2,
+    minutos: 20,
+    dificultad: 'facil',
+    favorita: true,
+    ingredientes: [{ nombre: 'Huevos', cantidad: 4, unidad: 'unidades' }],
+  };
 
   it('con el id para poder usarla en el cuadrante, y sin aviso si están todas', () => {
     assert.deepEqual(resumirRecetas([receta], 1), { recetas: [receta] });
+  });
+
+  it('con los minutos, la dificultad y la favorita, pero sin el origen ni la fecha (D-64)', () => {
+    const [resumida] = resumirRecetas([{ ...receta, origen: 'ayudante', createdAt: new Date() }], 1).recetas;
+    assert.deepEqual(Object.keys(resumida), ['id', 'nombre', 'raciones', 'minutos', 'dificultad', 'favorita', 'ingredientes']);
   });
 
   it('avisa si hay más de las que ve', () => {
@@ -192,6 +211,21 @@ describe('validarPropuestaReceta()', () => {
 
   it('raciones null vale', () => {
     assert.equal(validarPropuestaReceta({ ...buena, raciones: null }).ok, true);
+  });
+
+  it('con minutos y dificultad (D-64), y sin ellos (las tarjetas de antes del cambio)', () => {
+    const { datos } = validarPropuestaReceta({ ...buena, minutos: 25, dificultad: 'media' });
+    assert.equal(datos.minutos, 25);
+    assert.equal(datos.dificultad, 'media');
+    const antigua = validarPropuestaReceta(buena);
+    assert.equal(antigua.datos.minutos, null);
+    assert.equal(antigua.datos.dificultad, null);
+  });
+
+  it('unos minutos o una dificultad que no valen dan su error', () => {
+    const resultado = validarPropuestaReceta({ ...buena, minutos: 0, dificultad: 'Fácil' });
+    assert.match(resultado.error, /minutos: /);
+    assert.match(resultado.error, /dificultad: /);
   });
 
   it('los errores van en una línea, con el campo', () => {

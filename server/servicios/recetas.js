@@ -98,11 +98,11 @@ export async function obtenerReceta(hogarId, id) {
  * una lista, y count(*) OVER () cuenta todas antes de aplicar el LIMIT.
  * @param {number} hogarId
  * @param {number} limite
- * @returns {Promise<{ recetas: { id: number, nombre: string, raciones: number | null, ingredientes: { nombre: string, cantidad: number, unidad: string }[] }[], total: number }>}
+ * @returns {Promise<{ recetas: ({ id: number, nombre: string, raciones: number | null, ingredientes: { nombre: string, cantidad: number, unidad: string }[] } & DatosExtraReceta)[], total: number }>}
  */
 export async function listarRecetasConIngredientes(hogarId, limite) {
   const { rows } = await pool.query(
-    `SELECT r.id, r.nombre, r.raciones, count(*) OVER () AS total,
+    `SELECT r.id, r.nombre, r.raciones, r.minutos, r.dificultad, r.origen, r.favorita, count(*) OVER () AS total,
             (SELECT json_agg(json_build_object('nombre', i.nombre, 'cantidad', i.cantidad, 'unidad', i.unidad) ORDER BY i.id)
                FROM receta_ingredientes i WHERE i.receta_id = r.id) AS ingredientes
        FROM recetas r
@@ -116,6 +116,7 @@ export async function listarRecetasConIngredientes(hogarId, limite) {
       id: Number(fila.id),
       nombre: fila.nombre,
       raciones: fila.raciones,
+      ...datosExtra(fila),
       // En JSON, NUMERIC llega como número; lo paso por Number() por si acaso.
       ingredientes: (fila.ingredientes ?? []).map((i) => ({ nombre: i.nombre, cantidad: Number(i.cantidad), unidad: i.unidad })),
     })),

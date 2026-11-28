@@ -712,9 +712,9 @@ La conversación es **de la persona** (no del hogar). Las herramientas leen siem
 | Herramienta | Entrada | Qué devuelve | Validación |
 |---|---|---|---|
 | `leer_inventario` | — | Productos (nombre, cantidad, unidad, ubicación, caducidad) y tuppers sin consumir (nombre, fecha límite), lo que caduca antes primero | — |
-| `leer_recetas` | — | Las recetas guardadas con sus ingredientes y raciones (sin los pasos, para ahorrar) | — |
+| `leer_recetas` | — | Las recetas guardadas con sus ingredientes y raciones (sin los pasos, para ahorrar); desde la fase 17 (D-64), también `minutos`, `dificultad` y `favorita` | — |
 | `leer_semana` | `{ lunes? }` | Los huecos de esa semana (la de hoy si no se dice), el equilibrio (`equilibrioSemana()`) y los avisos de cada día (`avisosDia()`) | `lunes`: un lunes dentro del margen |
-| `proponer_receta` | `{ nombre, raciones?, ingredientes, pasos }` | "Tarjeta enseñada" (no guarda nada) | `validarReceta()`, la de P-20 |
+| `proponer_receta` | `{ nombre, raciones?, minutos?, dificultad?, ingredientes, pasos }` (`minutos` y `dificultad` desde la fase 17, D-64) | "Tarjeta enseñada" (no guarda nada) | `validarReceta()`, la de P-20 |
 | `proponer_huecos` | `{ huecos: [{ fecha, tipo, recetaId? \| texto?, grupo? }] }` (1 a 14) | "Tarjeta enseñada" (no guarda nada) | `validarHueco()` en cada uno, fecha dentro del margen, receta del hogar, **ningún hueco "fuera de casa"** y sin repetir fecha + tipo |
 
 #### Push
@@ -1494,8 +1494,12 @@ Reglas para todas las fases de la Versión 2 (D-60):
 - Probar en desarrollo gasta cuota y céntimos: preguntando antes; al
   acabar, `aviso_chat_aceptado_en = NULL` y borrar `uso_ia`.
 - Preguntas para el paso 1: contestadas por el autor el 2026-11-28 (D-64).
-- Pasos: 1 documentación (D-64 y P-21); 2 las herramientas y su validación
-  con pruebas; 3 cabecera, preguntas rápidas y tarjeta; 4 probar el "Hecho
+- Pasos: 1 documentación (D-64 y P-21; hecho el 2026-11-28); 2 las
+  herramientas y su validación con pruebas (hecho el 2026-11-28:
+  `proponer_receta` con `minutos` y `dificultad` como `oNulo()`,
+  `leer_recetas` y `resumirRecetas()` con minutos, dificultad y favorita;
+  `validarPropuestaReceta()` ya los validaba con `validarReceta()`, y una
+  tarjeta de antes del cambio, sin ellos, sigue valiendo; 287 pruebas); 3 cabecera, preguntas rápidas y tarjeta; 4 probar el "Hecho
   cuando" en desarrollo (gasta IA, preguntando antes); 5 `sw.js`, desplegar
   e iPhone.
 

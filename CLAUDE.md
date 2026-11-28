@@ -150,8 +150,13 @@ documentación: D-64 y P-21). El autor eligió: las 4 preguntas rápidas
 encima del cuadro de texto, que se envían; los chips de lo que caduca
 escriben la pregunta sin enviarla; "Cocinar esta" guarda y abre el modo
 cocina; las conversaciones abiertas siguen (pierden la caché una vez).
-**Siguiente:** paso 2, las herramientas (`proponer_receta` con minutos y
-dificultad, `leer_recetas` con más datos) y su validación, con pruebas.
+Paso 2 hecho (2026-11-28, lo escribió Claude a petición del autor):
+`proponer_receta` con `minutos` y `dificultad` (`oNulo`, strict: el modelo
+siempre los manda, null si no sabe), `leer_recetas` con minutos, dificultad
+y favorita; las instrucciones NO cambian; 287 pruebas. Aún sin desplegar:
+las herramientas solo cambian en producción con el paso 5.
+**Siguiente:** paso 3, la cabecera de contexto, las preguntas rápidas y la
+tarjeta con "Cocinar esta".
 
 **Rebranding a Stockpot (D-59): hecho, desplegado y probado en el
 iPhone** (2026-11-25, lo escribió Claude a petición del autor; fases 0 a 7

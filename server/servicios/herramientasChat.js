@@ -8,8 +8,13 @@
  *
  * Las de leer devuelven datos; las de proponer NO guardan nada: si la
  * propuesta es válida, sale como tarjeta y la persona decide.
+ *
+ * Fase 17 (D-64, excepción a D-51, una sola vez): proponer_receta pide
+ * también los minutos y la dificultad, y leer_recetas los devuelve, con la
+ * favorita. Cambiar las herramientas hace que las conversaciones abiertas
+ * pierdan la caché una vez; las instrucciones no cambian.
  */
-import { GRUPOS_ALIMENTOS, TIPOS_COMIDA, UNIDADES } from '../../compartido/constantes.js';
+import { DIFICULTADES, GRUPOS_ALIMENTOS, MAX_MINUTOS, MIN_MINUTOS, TIPOS_COMIDA, UNIDADES } from '../../compartido/constantes.js';
 import { esFechaIso, sumarDias } from '../../compartido/fechas.js';
 import {
   avisosDia,
@@ -64,7 +69,7 @@ export const DEFINICIONES = Object.freeze(
     },
     {
       name: 'leer_recetas',
-      description: `Lee las recetas guardadas en el recetario de la casa (las ${MAX_RECETAS_CHAT} más recientes) con su id, sus raciones y sus ingredientes, sin los pasos. Úsala para proponer en el cuadrante una receta que ya tienen (con su id) o para no proponer una receta que ya existe.`,
+      description: `Lee las recetas guardadas en el recetario de la casa (las ${MAX_RECETAS_CHAT} más recientes) con su id, sus raciones, sus minutos, su dificultad, si es favorita de la casa y sus ingredientes, sin los pasos. Úsala para proponer en el cuadrante una receta que ya tienen (con su id), para elegir una rápida o una favorita, o para no proponer una receta que ya existe.`,
       input_schema: objeto({}),
     },
     {
@@ -78,10 +83,12 @@ export const DEFINICIONES = Object.freeze(
     {
       name: 'proponer_receta',
       description:
-        'Enseña a la persona una tarjeta con una receta para que decida si la guarda en su recetario. NO la guarda. Nombre de 80 caracteres como mucho; de 1 a 30 ingredientes con su cantidad en g, kg, ml, l o unidades; de 1 a 30 pasos, una frase por paso (sin numerar, sin saltos de línea, 500 caracteres como mucho); raciones de 1 a 20, o null.',
+        `Enseña a la persona una tarjeta con una receta para que decida si la guarda en su recetario o la cocina ya. NO la guarda. Nombre de 80 caracteres como mucho; de 1 a 30 ingredientes con su cantidad en g, kg, ml, l o unidades; de 1 a 30 pasos, una frase por paso (sin numerar, sin saltos de línea, 500 caracteres como mucho); raciones de 1 a 20, o null; minutos: lo que se tarda de principio a fin, de ${MIN_MINUTOS} a ${MAX_MINUTOS}, o null si no lo sabes; dificultad: facil, media o dificil, o null.`,
       input_schema: objeto({
         nombre: { type: 'string' },
         raciones: oNulo({ type: 'integer' }),
+        minutos: oNulo({ type: 'integer' }),
+        dificultad: oNulo({ type: 'string', enum: [...DIFICULTADES] }),
         ingredientes: {
           type: 'array',
           items: objeto({
@@ -159,16 +166,21 @@ export function resumirInventario({ productos, tuppers }, hoy) {
 
 /**
  * Recetas para leer_recetas. Si hay más de las que leo, se lo digo, para
- * que no crea que no existen.
- * @param {{ id: number, nombre: string, raciones: number | null, ingredientes: any[] }[]} recetas Ya recortadas.
+ * que no crea que no existen. Con los minutos, la dificultad y la favorita
+ * (D-64): así puede elegir una rápida ("¿Qué hago en 20 minutos?") o una
+ * que a la casa le gusta.
+ * @param {{ id: number, nombre: string, raciones: number | null, minutos: number | null, dificultad: string | null, favorita: boolean, ingredientes: any[] }[]} recetas Ya recortadas.
  * @param {number} total Las que tiene la casa en total.
  */
 export function resumirRecetas(recetas, total) {
   const resumen = {
-    recetas: recetas.map(({ id, nombre, raciones, ingredientes }) => ({
+    recetas: recetas.map(({ id, nombre, raciones, minutos, dificultad, favorita, ingredientes }) => ({
       id,
       nombre,
       raciones,
+      minutos,
+      dificultad,
+      favorita,
       ingredientes: ingredientes.map(({ nombre: ingrediente, cantidad, unidad }) => ({ nombre: ingrediente, cantidad, unidad })),
     })),
   };
