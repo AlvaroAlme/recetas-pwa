@@ -733,26 +733,29 @@ ELEGIR                              REVISAR
 ```
 La primera vez, antes de "Elegir", se abre la **ventana del aviso de privacidad** (SEC-04, §7.1, D-57); si dices "Ahora no", el pie dice `[Ver el aviso]`. Un **solo botón** con un `<input type="file">` sin `capture` (R-08): el menú del sistema ofrece cámara, fotos y archivo.
 
-#### P-09 · Recetas — `/recetas` · E-1 (sin IA, D-48)
+#### P-09 · Recetas — `/recetas` · E-1 (sin IA, D-48; filtros y datos, D-63)
 ```
 ┌──────────────────────────────┐
-│  Recetas                      │
+│  Recetas            (avatar)  │
+│ (●Todas · 12)(Favoritas · 3)( ⇅│  ← fila que se desliza; ⇅ fijo
+│──────────────────────────────│
 │ ┌──────────────────────────┐ │
-│ │ Tortilla de patatas    › │ │
-│ │ Para 4 personas          │ │
-│ └──────────────────────────┘ │
-│ ┌──────────────────────────┐ │
-│ │ Lentejas con chorizo   › │ │
+│ │ ★ Tortilla de patatas    │ │
+│ │ 40 min · Fácil · 4 rac.  │ │
+│ │ (● Tienes todo)          │ │
+│ ├──────────────────────────┤ │
+│ │ Lentejas con chorizo     │ │
+│ │ 1 h 30 min · Media       │ │
+│ │ (◷ Falta: cebolla y ajo) │ │
 │ └──────────────────────────┘ │
 │──────────────────────────────│
 │ [        + Receta         ]   │
-├──────────────────────────────┤
-│[▢]Inv [⑂]Rec [▦]Sem [◌]Ayu [⚙]Aj│
 └──────────────────────────────┘
 ```
-- Lista con `crearFila`, **las más recientes primero** (el orden de `GET /api/recetas`). Subtítulo "Para N personas" solo si la receta tiene raciones.
-- "Qué me falta" **no** se calcula en la lista (habría que cruzar cada receta con todo el inventario): está en el detalle (P-11).
-- Vacía: `EstadoVacio` "Aún no tienes recetas" / "Escribe las que cocinas a menudo y Stockpot te dirá qué te falta antes de ponerte." + `[+ Receta]`.
+- **Chips** (`crearSelector`, un solo grupo): "Todas · N", "Favoritas · N", "Puedo hacerla ya · N" y "Del Ayudante · N" (`?filtro=favoritas|puedo|ayudante`; Todas, sin nada). Van en **una fila que se desliza de lado** (`overflow-x: auto`, sin barra visible, con `scroll-snap`); el chip elegido se trae a la vista (`scrollIntoView({ inline: 'nearest' })`). El número va como en Inventario (el "·" con `aria-hidden`).
+- **Icono de ordenar**, fijo a la derecha de la fila (no se desliza): el mismo patrón que `MenuFiltro` (D-61), pero con **opciones de radio**: Recientes (por defecto: las más nuevas primero), Más rápidas (por `minutos`; sin tiempo, al final) y A-Z (`localeCompare('es')`). `?orden=rapidas|az`. Con un orden que no es el de por defecto, el icono se rellena de tinte.
+- **Cada receta** (`crearFila`): el nombre (con una estrella delante si es favorita; el lector oye "Favorita"), en gris "40 min · Fácil · 4 raciones" (solo lo que tenga; `textoMinutos()`: "45 min", "1 h", "1 h 30 min") y la etiqueta: "Tienes todo" (tono `tenue`, la verde) o "Falta: cebolla y ajo" (`aviso`; si faltan más de 2, "Faltan 4 ingredientes"), con `ingredientesQueFaltan()` y el inventario de `cargarInventarioCompleto()`. Si el inventario no carga, la lista sale sin etiquetas y "Puedo hacerla ya" sin número.
+- **Vacía:** con "Todas", `EstadoVacio` "Aún no tienes recetas" / "Escribe las que cocinas a menudo y Stockpot te dirá qué te falta antes de ponerte." + `[+ Receta]`. Con un filtro: "Ninguna favorita todavía" / "Marca la estrella de una receta para tenerla aquí."; "No hay ninguna que puedas hacer ya" / "Te falta algo en todas. Mira la lista de la compra."; "Aún no has guardado ninguna del Ayudante" / "Pídele ideas y guarda las que te gusten."
 - `[+ Receta]` en el pie → `/receta/nueva` (P-20).
 
 #### P-10 · Sugerencia — sustituida por las tarjetas del Ayudante (D-48, D-51)
@@ -796,6 +799,7 @@ Las recetas que propone la IA son tarjetas de P-21 (`TarjetaReceta`). Esta panta
 - Resumen bajo el título: "Tienes todo" (`exito`) o "Te faltan N ingredientes" (`aviso`), contando **`falta` y `poco`**. `otra_unidad` no cuenta: sí lo tienes, y "La he cocinado" preguntará cuánto has gastado.
 - Se calcula **al abrir**, con los productos y los tuppers del hogar recién pedidos a la API (si alguien de la casa acaba de gastar algo, ya sale).
 - El lápiz de la cabecera (`aria-label` "Editar receta") → `/receta/:id/editar` (P-20).
+- **Fase 16 (D-63):** a la izquierda del lápiz, la **estrella** (`.boton-icono` con `aria-pressed`, `aria-label` "Favorita"; rellena de tinte si lo es) → `PATCH /api/recetas/:id/favorita`; si falla, vuelve a como estaba y sale el aviso. Bajo el nombre, antes del resumen: "40 min · Fácil · Para 4 personas" (solo lo que tenga).
 - `‹Borrar receta›` (botón fantasma, al final) con `confirmar()`: "Borrar receta" / "Se borrará «Tortilla de patatas». No se puede deshacer." / `[Borrar]` peligroso → vuelve a Recetas con "✓ «Tortilla de patatas» borrada."
 - El pie **solo** tiene `[La he cocinado]` → `/cocinar?receta=:id` (P-12).
 - **Fase 14 (D-61):**
@@ -834,6 +838,8 @@ Las recetas que propone la IA son tarjetas de P-21 (`TarjetaReceta`). Esta panta
 Reglas de formularios (skill reglas-diseno-web): etiqueta siempre visible (la flotante, elegida a sabiendas), placeholder solo de ejemplo, ayuda bajo el campo con `aria-describedby` y "(opcional)" en vez de asteriscos.
 - **Nombre:** `CampoTexto`, máximo 80, placeholder "Ej. Tortilla de patatas".
 - **Raciones (opcional):** `inputmode="numeric"`, de 1 a 20, ayuda "Solo para saber para cuántas personas es."
+- **Tiempo (opcional)** (fase 16, D-63): `inputmode="numeric"`, de 1 a 600 minutos, placeholder "Ej. 40", ayuda "En minutos, de principio a fin."
+- **Dificultad (opcional)** (fase 16, D-63): `<select>` nativo con "Sin indicar", Fácil, Media y Difícil (va junto al tiempo, como la unidad junto a la cantidad).
 - **Ingredientes:** una `Tarjeta` por fila (empieza con **una fila vacía**):
   - Ingrediente: `CampoTexto` con el **autocompletado de Producto** (historial del hogar + lista fija, D-42): si se escribe igual que en el inventario, "qué me falta" lo encuentra.
   - Cantidad: `inputmode="decimal"` (acepta coma). Unidad: **`<select>` nativo** (g, kg, ml, l, unidades), al lado de la cantidad: con chips cada fila tendría 5 más y la pantalla se haría muy larga; en el iPhone abre la rueda del sistema.
@@ -1241,7 +1247,7 @@ Express devuelve `index.html` para cualquier ruta que no sea `/api/*` ni un arch
 | `/tupper/:id` | P-07 | Inventario | `id` entero > 0 | `/` |
 | `/ticket` | P-08 | Inventario | — | `/` |
 | `/lista` | P-30 | Lista | — | — |
-| `/recetas` | P-09 | Recetas | — | — |
+| `/recetas` | P-09 | Recetas | `?filtro=favoritas\|puedo\|ayudante` y `?orden=rapidas\|az` (D-63); lo que no vale, como si no viniera | — |
 | `/receta/nueva` | P-20 | Recetas | — (va antes que `/receta/:id`) | `/recetas` |
 | `/receta/:id` | P-11 | Recetas | `id` entero > 0 | `/recetas` |
 | `/receta/:id/editar` | P-20 | Recetas | `id` entero > 0 | `/receta/:id` |

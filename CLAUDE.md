@@ -52,7 +52,8 @@ Proyecto de portfolio de un estudiante de DAW.
 **Fases aprobadas:** 0 (2026-10-27), 1 (2026-11-02), 2 (2026-11-04),
 3 (2026-11-08), 4 (2026-11-09), 5 (2026-11-12), 6 (2026-11-15), 7
 (2026-11-16), 8 (2026-11-17), 9 (2026-11-18), 10 (2026-11-18), 11
-(2026-11-23), 12 (2026-11-25), 13 (2026-11-25) y 14 (2026-11-28). El
+(2026-11-23), 12 (2026-11-25), 13 (2026-11-25), 14 (2026-11-28) y 15
+(2026-11-28). El
 detalle de cada paso está en los commits (`git log`).
 
 **Versión 2 (D-60, 2026-11-25; renumerada por D-62):** fases (ARQUITECTURA
@@ -91,9 +92,9 @@ tocar el texto de una casilla: el foco subía a `<main tabindex="-1">` y
   permiso para `browser_run_code_unsafe`.
 - Al probar con el panel: el SW de la versión anterior sirve el código
   viejo; borrar registros y cachés antes de recargar.
-**Fase 15 (portada "Hoy", D-62, P-32): pasos 1 a 4 hechos** (1, la
-documentación, 2026-11-26; 2 y 3 juntos y 4, 2026-11-28, lo escribió Claude a
-petición del autor). Lo que conviene recordar:
+**Fase 15 (portada "Hoy", D-62, P-32): aprobada** (2026-11-28, "ok" del
+autor tras probar `app-v61` en el iPhone; 1, la documentación, 2026-11-26;
+2 y 3 juntos, 4 y 5, 2026-11-28, lo escribió Claude a petición del autor). Lo que conviene recordar:
 - `/` es Inicio (`pantallas/inicio.js`) y el inventario vive en
   `/inventario` (`urlInventario()` y `urlVuelta()` ya lo usan); producto,
   tupper y ticket vuelven ahí. Seis pestañas en la píldora (el Ayudante
@@ -116,7 +117,12 @@ petición del autor). Lo que conviene recordar:
   lisa, degradado y cristal): el `<nav>` del móvil lleva `--color-fondo` y
   ya no tiene `pointer-events: none`; el pie de Inicio, también con fondo.
   Antes se veía la lista entre el pie y la píldora. `sw.js` en `app-v61`.
-**Siguiente:** paso 5, desplegar y probar en el iPhone.
+**Fase 16 (Recetario con datos y filtros, D-63): paso 1 hecho**
+(2026-11-28, la documentación: D-63, P-09, P-11 y P-20). El autor eligió:
+favoritas de la casa (columna `favorita`, chip "Favoritas"), sin
+etiquetas, tiempo de 1 a 600 minutos, selector de orden (Recientes, Más
+rápidas, A-Z) y los chips en una fila con scroll lateral.
+**Siguiente:** paso 2, `012_recetas_datos.sql` y `compartido/` con pruebas.
 
 **Rebranding a Stockpot (D-59): hecho, desplegado y probado en el
 iPhone** (2026-11-25, lo escribió Claude a petición del autor; fases 0 a 7

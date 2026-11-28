@@ -1388,7 +1388,10 @@ Reglas para todas las fases de la Versión 2 (D-60):
   375 px); 4 el botón grande y quitar la tarjeta del Inventario (hecho el
   2026-11-28: el botón va en el pie de Inicio, que ahí es transparente y
   deja pasar los toques; `preguntaCocinar()` pasa a `inicio.js`; axe con 0
-  fallos); 5 `sw.js`, desplegar e iPhone.
+  fallos); 5 `sw.js`, desplegar e iPhone (hecho el 2026-11-28 con
+  `app-v61`; al probarlo, el autor eligió dar el color de fondo al hueco de
+  la barra y al pie de Inicio, porque se veía la página por detrás).
+  **Aprobada el 2026-11-28.**
 
 **Hecho cuando:**
 - al abrir la app sale Inicio con la comida y la cena de hoy, lo que caduca
@@ -1403,31 +1406,39 @@ Reglas para todas las fases de la Versión 2 (D-60):
   desde un producto vuelve a `/inventario` con su filtro;
 - axe sin problemas en Inicio e Inventario, en claro y en oscuro, a 375 px.
 
-### Fase 16 — Recetario con datos y filtros (V2-07, sin IA)
-- `012_recetas_datos.sql`: en `recetas`, `minutos` (opcional),
-  `dificultad` (opcional, lista cerrada: fácil, media, difícil) y `origen`
-  (`manual` o `ayudante`; las que ya existen, `manual`, salvo que se pueda
-  saber por `tarjetas_chat`), y lo que se decida para "Guardadas".
-- Formulario de receta (P-20) con el tiempo y la dificultad;
-  `validarReceta()` los valida en los dos lados (D-40).
-- Recetas (P-09): chips "Todas · N", "Guardadas · N", "Puedo hacerla ya" y
-  "Del Ayudante"; cada receta con su tiempo, raciones y "✓ Tienes todo" o
-  "Falta: cebolla", calculados en el navegador con `estadoIngrediente()` y
-  sin contar los básicos (fase 14).
+### Fase 16 — Recetario con datos y filtros (V2-07, sin IA; D-63)
+- `012_recetas_datos.sql`: en `recetas`, `minutos` (opcional, 1 a 600),
+  `dificultad` (opcional: `facil`, `media` o `dificil`), `origen`
+  (`manual` o `ayudante`; las que ya existen, `manual`, salvo las que
+  `tarjetas_chat` dice que se guardaron desde el chat) y `favorita`
+  (booleano de la casa, `false` al empezar).
+- Formulario de receta (P-20) con el tiempo (en minutos) y la dificultad
+  ("Sin indicar", Fácil, Media, Difícil); `validarReceta()` los valida en
+  los dos lados (D-40).
+- Recetas (P-09): una fila de chips que se desliza de lado, "Todas · N",
+  "Favoritas · N", "Puedo hacerla ya · N" y "Del Ayudante · N"
+  (`?filtro=favoritas|puedo|ayudante`), y a la derecha, fijo, un icono de
+  ordenar con Recientes, Más rápidas y A-Z (`?orden=rapidas|az`; sin
+  tiempo, al final). Cada receta, con su tiempo, dificultad y raciones, y
+  "Tienes todo" o "Falta: cebolla y ajo" ("Faltan 4 ingredientes" si son
+  más de 2), con `ingredientesQueFaltan()` (sin los básicos, fase 14).
+- Receta (P-11): una estrella en la cabecera (`aria-pressed`, "Favorita")
+  y "25 min · Fácil · Para 4 personas" bajo el nombre.
 - Lo que se guarda desde una tarjeta del Ayudante lleva `origen =
   'ayudante'`: lo pone el servidor al guardarla, sin cambiar las
-  herramientas.
-- **Preguntas para el paso 1:** ¿qué es "Guardadas" (favoritas marcadas a
-  mano, con una columna más)? ¿Etiquetas como "Vegetariana" (escritas o
-  calculadas de los ingredientes) o se quedan fuera? ¿Margen de los
-  minutos? ¿Ordenar por tiempo?
-- Pasos: 1 documentación; 2 `012_recetas_datos.sql` y `compartido/` con
-  pruebas; 3 API (`/api/recetas` y guardar tarjeta); 4 formulario, lista y
-  detalle; 5 `sw.js`, desplegar e iPhone.
+  herramientas (el tiempo y la dificultad que proponga la IA llegan en la
+  fase 17).
+- Preguntas para el paso 1: contestadas por el autor el 2026-11-28 (D-63).
+- Pasos: 1 documentación (D-63, P-09, P-11 y P-20); 2 `012_recetas_datos.sql`
+  y `compartido/` con pruebas; 3 API (`/api/recetas` con los datos nuevos
+  y los ingredientes, `PATCH /api/recetas/:id/favorita` y guardar tarjeta);
+  4 formulario, lista y detalle; 5 `sw.js`, desplegar e iPhone.
 
 **Hecho cuando:**
 - se crea a mano una receta de 20 minutos y "Fácil", y se ve en la lista y
   en su detalle;
+- la estrella de una receta la pone en "Favoritas" para toda la casa, y
+  "Más rápidas" ordena por el tiempo;
 - "Puedo hacerla ya" solo enseña las recetas en las que tienes todo, y
   cambia al gastar un ingrediente;
 - "Del Ayudante" enseña las guardadas desde una tarjeta del chat;
@@ -1625,6 +1636,7 @@ Reglas para todas las fases de la Versión 2 (D-60):
 | D-60 | 2026-11-25 | Plan de la Versión 2 (añade las fases 14 a 20, que D-62 deja en 14 a 21; cierra las ideas de §10) | **Entran todas las ideas**: las de §10 (V2-02 productos de temporada y V2-03 importar el calendario) y las de la fila "Ideas v2" del lienzo (V2-04 usar pronto, V2-05 categorías y dibujos, V2-06 Ayudante con contexto, V2-07 recetario con datos y filtros y V2-08 raciones y modo cocina). **Orden, sin IA primero:** 14 usar pronto y modo cocina, 15 recetario, 16 Ayudante, 17 categorías, 18 temporada, 19 calendario y 20 cierre (desde D-62, el 2026-11-26: 15 portada "Hoy", 16 recetario, 17 Ayudante, 18 categorías, 19 temporada, 20 calendario y 21 cierre). **Reglas:** cada fase fija su detalle en su paso 1 con una decisión propia; las herramientas y las instrucciones del chat cambian una sola vez, en la fase del Ayudante (la 16; la 17 desde D-62; excepción a D-51); nada nuevo despierta Neon en la tarea de cada 5 minutos (D-14); paquetes nuevos solo preguntando y con versión fija | Elección del autor (2026-11-25). Como en D-48, lo que se calcula sin IA va antes: funciona sin red y no gasta cuota. El recetario (15) va antes que el Ayudante (16) para que `proponer_receta` gane el tiempo y la dificultad de una vez, y así las conversaciones abiertas pierden la caché una sola vez. El calendario va al final porque es lo que más riesgo añade: guarda un secreto, pide una URL externa (SSRF) y puede necesitar una librería. |
 | D-61 | 2026-11-25 | Usar pronto y modo cocina (fase 14; contesta sus preguntas del paso 1) | **Inventario** (cambiado por el autor el 2026-11-26; la primera versión tenía dos filas, la ubicación arriba con "Todo" y los chips debajo): dos chips, **"Todo · N"** y **"Usar pronto · N"** (`?filtro=pronto`). **"Todo"** enseña lo último que ha entrado arriba (`fechaAlta` y, a igualdad, el id), con los tuppers en su sección arriba, como antes. A su derecha, un **icono de filtrar** (solo en "Todo") abre un menú bajo el icono (`componentes/menuFiltro.js`, patrón *disclosure*: botón con `aria-expanded` y casillas; se cierra con Escape, al tocar fuera o al sacar el foco) con Nevera, Despensa y Congelador: **se pueden marcar varias** (`?ubicacion=nevera&ubicacion=congelador`); ninguna = toda la casa. Lo filtrado sale debajo como chips con tinte y un aspa ("Nevera ✗", `aria-label` "Quitar el filtro Nevera") y el icono se rellena; "Todo · N" cuenta lo que se ve. Cada fila lleva su ubicación en gris bajo el nombre, salvo con una sola ubicación en el filtro, y entonces "+ Producto" y "+ Tupper" llegan con ella elegida (si no, el formulario la pregunta). Al guardar, mover o borrar un producto o un tupper **se vuelve a la misma vista** (`vistaInventario.js`, en memoria): si el filtro ya no deja ver el producto (lo has movido), se le añade su ubicación; tras recargar, a "Todo". El inventario se pide una vez (`cargarInventarioCompleto()`, sin cambios en la API) y cambiar de vista o de filtro solo vuelve a pintar. **Usar pronto** = productos **y tuppers** de **toda la casa** (no le afecta el filtro) con el tono `peligro` o `aviso` de `avisoCaducidad()` (caducados, hoy o en 1 a 3 días), en una sola lista por urgencia (lo que antes caduca, primero), con la ubicación de cada uno y "Tupper" en los tuppers (`usarPronto()` en `compartido/`). **Tarjeta** "Hay N cosas que caducan pronto · Cocina con lo que tengo →" debajo de la lista siempre que N > 0: `navegar('/ayudante', { pregunta })` con "Tengo que gastar pronto: espinacas, tomates cherry y pechuga de pollo. ¿Qué puedo cocinar?" (hasta 5 nombres, por fecha); el Ayudante la escribe en el área de texto y **no la envía** (antes, si hace falta, la ventana del aviso, D-57). **Raciones** en Receta (P-11), solo si la receta las tiene: "− N raciones +" (1 a 20); `escalarIngredientes()` multiplica por elegidas / raciones (con `redondear()`, a 3 decimales como la base de datos y nunca menos de 0,001; cambiado por el autor el 2026-11-26, antes decía 2); los estados, el resumen y "La he cocinado" usan las cantidades escaladas (`/cocinar?receta=:id&raciones=N`); no se guardan. **Caducidad de cada ingrediente** junto a su estado, solo si el producto que se usaría (el primero de `buscarProductos()`) o el tupper caduca pronto. **Básicos de despensa**: lista fija `BASICOS_DESPENSA` (agua, sal, pimienta, pimienta negra, aceite, aceite de oliva, aceite de oliva virgen extra, aceite de girasol, vinagre y azúcar), comparada con `normalizar()`: un básico que **no está** en el inventario no cuenta en "Te faltan" y sale aparte, en tenue y sin ✗ ("Despensa: aceite de oliva, sal y pimienta"); si está, se ve como siempre. Vale también en el Plan del día y en las tarjetas del Ayudante (las tres usan `crearVistaReceta()`). **Modo cocina** P-31 (`/receta/:id/cocinando?raciones=N`): el pie de Receta pasa a "Empezar a cocinar" (principal) y "La he cocinado" (secundario); un paso cada vez ("Paso 2 de 5"), en letra grande, con "Ingredientes" plegable y Anterior / Siguiente; en el último, "La he cocinado". El paso no va en la URL: Atrás vuelve a la receta. **Screen Wake Lock** (`navigator.wakeLock.request('screen')`) al mostrarla, otra vez al volver a verse (`visibilitychange`: iOS la suelta al salir) y suelta al salir de la pantalla; sin la API, no pasa nada | Elección del autor (2026-11-25). Abrir en Todo enseña la casa entera, que es lo que el lienzo propone. Cambio del autor (2026-11-26), tras verlo en el navegador: con solo "Todo" y "Usar pronto" arriba la pantalla queda más limpia, el filtro por ubicación pasa a un icono (como en las apps de compras) y lo último que ha entrado arriba es lo que buscas al volver de la compra; las casillas dejan ver, por ejemplo, nevera y congelador juntos. Las categorías (fase 18 desde D-62) pueden ir en ese mismo menú. La tarjeta "Cocina con lo que tengo" la quita D-62 (pasa a Inicio). Los tuppers son lo que más se tira, así que entran en "Usar pronto". Una lista fija de básicos no necesita migración y funciona sin red; nadie apunta la sal en el inventario, y que salga "✗ Te falta" en casi todas las recetas hacía que el resumen no sirviera. Descontar lo escalado hace que lo que ves sea lo que se gasta. La pregunta se escribe y no se envía para que gastar cuota sea siempre decisión de la persona, y no cambia nada de D-51 (es un mensaje normal). Wake Lock funciona en las web apps de la pantalla de inicio desde iOS 18.4 ([WebKit 254545](https://bugs.webkit.org/show_bug.cgi?id=254545), [firt.dev](https://firt.dev/notes/pwa-ios/), consultado el 2026-11-25) |
 | D-62 | 2026-11-26 | Portada "Hoy" y barra de seis pestañas (fase 15; cambia D-59 y D-61; las fases 15 a 20 de D-60 pasan a ser 16 a 21) | **Inicio** (`/`, P-32) es la pantalla principal: saludo, **Hoy comes** (la comida y la cena de hoy, con lo que falta, o "Elegir"), **Usar pronto** (las 3 más urgentes, o "Nada caduca pronto"), **Inventario** compacto (cuántas cosas hay en cada ubicación, y cada cifra abre el inventario con ese filtro; "Ver todo el inventario" y un "+" que abre Nuevo producto) y **Lista de la compra** ("N cosas por comprar"), en ese orden. **Botón grande** "Cocina con lo que caduca · N", flotando sobre la barra, solo en Inicio y solo si N > 0, que abre el Ayudante con la pregunta escrita sin enviarla; **se quita la tarjeta** del final del Inventario (D-61). El **inventario completo** pasa a `/inventario`, con los mismos filtros, y tiene su pestaña. **Barra:** seis pestañas dentro de la píldora flotante de D-59 (Inicio, Inventario, Lista, Recetas, Semana y **Ayudante**, que deja de ser un botón redondo aparte); la activa enseña su nombre solo desde 390 px (24.375em); por debajo, las seis son iconos iguales (unos 53 px) y la activa se distingue por la pastilla marino, con el nombre en la página para el lector. Desde 48em, la barra lateral de D-27 con las seis. Sin cambios en la API | Pedido por el autor (2026-11-26): con la compra del mes, la tarjeta del final del Inventario quedaba muy abajo, y el inventario no tiene por qué ser la portada. Eligió la portada "Hoy" entre cuatro (Hoy, Usar pronto primero, Cocina y Semana) porque junta aquello para lo que existe la app (no tirar comida, planificar y comprar) sin IA y con datos que ya se piden; el botón grande flotante, frente a un aviso arriba o a dejar la tarjeta solo en "Usar pronto". Eligió cinco pestañas (Inicio e Inventario por separado) y meter al Ayudante en la píldora: con el botón redondo aparte, a 375 px los iconos se quedaban en unos 42 px, menos de los 44 de `--tactil`. Con el nombre de la activa visible, "Inventario" o "Ayudante" dejaban a las demás en unos 41 a 43 px a 375 px; sin él, 53. |
+| D-63 | 2026-11-28 | Recetario con datos y filtros (fase 16; contesta sus preguntas del paso 1) | **Migración** `012_recetas_datos.sql` en `recetas`: `minutos SMALLINT` (opcional, **1 a 600**), `dificultad TEXT` (opcional, `facil`, `media` o `dificil`), `origen TEXT NOT NULL DEFAULT 'manual'` (`manual` o `ayudante`; rellena `ayudante` en las recetas que `tarjetas_chat` guardó, por su `resultado.recetaId`) y `favorita BOOLEAN NOT NULL DEFAULT false`. **"Guardadas" son las favoritas de la casa** y el chip se llama **"Favoritas"**: una estrella en Receta (`PATCH /api/recetas/:id/favorita`), la misma para todos los miembros, como el resto del recetario. **Sin etiquetas** (vegetariana, sin gluten…) por ahora. **Recetas (P-09):** chips en una fila que se desliza de lado, "Todas", "Favoritas", "Puedo hacerla ya" y "Del Ayudante", con su número, y a la derecha, fijo, el **icono de ordenar** (Recientes, como hasta ahora y por defecto; Más rápidas, con las que no tienen tiempo al final; y A-Z). Filtro y orden van en la URL. "Puedo hacerla ya" = sin nada en `ingredientesQueFaltan()` (fase 15: sin básicos ni "otra unidad"); cada fila dice "Tienes todo" o "Falta: cebolla y ajo" (hasta 2 nombres; si son más, "Faltan N ingredientes"). `GET /api/recetas` devuelve ya los ingredientes y los datos nuevos (una consulta con `json_agg`, como `leer_recetas`); el inventario, con `cargarInventarioCompleto()`. **Formulario (P-20):** tiempo en minutos (número, opcional) y dificultad (lista con "Sin indicar"). Guardar una tarjeta del Ayudante pone `origen = 'ayudante'` sin cambiar las herramientas (D-51); el tiempo y la dificultad de la IA, en la fase 17 | Elección del autor (2026-11-28). Las recetas son de la casa (D-49): una estrella compartida es una columna y no una tabla, y "Favoritas" va con la estrella (todo el recetario ya está guardado). Las etiquetas calculadas fallarían sin las categorías de los productos (fase 18). 600 minutos cubren un cocido largo o una olla lenta. El orden, en un menú como el filtro del Inventario (D-61), para no añadir otra fila. Con cuatro chips y su número, a 375 px no cabían en una fila: el scroll lateral ocupa poco alto, como en las apps de compras. |
 
 ### 11.2 Propuestas (aceptadas el 2026-10-19 como D-16 a D-26; P-12 pasa a la fase B)
 
