@@ -603,7 +603,15 @@ input:focus-visible + .chip {
 .menu-filtro__menu[hidden] {
   display: none;
 }
+.menu-filtro__menu .casilla {
+  clear: both;
+}
+/* Un <legend> va montado sobre el borde del <fieldset>. Flotando, el
+   navegador lo trata como un bloque normal y queda dentro del menú; las
+   casillas van debajo (clear). */
 .menu-filtro__leyenda {
+  float: left;
+  width: 100%;
   padding: var(--espacio-xs) 0;
   font-size: var(--texto-secundario);
   font-weight: var(--peso-fuerte);

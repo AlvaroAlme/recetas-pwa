@@ -52,8 +52,8 @@ Proyecto de portfolio de un estudiante de DAW.
 **Fases aprobadas:** 0 (2026-10-27), 1 (2026-11-02), 2 (2026-11-04),
 3 (2026-11-08), 4 (2026-11-09), 5 (2026-11-12), 6 (2026-11-15), 7
 (2026-11-16), 8 (2026-11-17), 9 (2026-11-18), 10 (2026-11-18), 11
-(2026-11-23), 12 (2026-11-25) y 13 (2026-11-25). El detalle de cada paso
-está en los commits (`git log`).
+(2026-11-23), 12 (2026-11-25), 13 (2026-11-25) y 14 (2026-11-28). El
+detalle de cada paso está en los commits (`git log`).
 
 **Versión 2 (D-60, 2026-11-25; renumerada por D-62):** fases (ARQUITECTURA
 §10) 14 Usar pronto y modo cocina, 15 Portada "Hoy" y barra de seis
@@ -62,8 +62,10 @@ contexto (las herramientas del chat cambian una sola vez: excepción a
 D-51), 18 Categorías y dibujos, 19 Temporada, 20 Calendario y 21 Cierre.
 Cada fase contesta sus "Preguntas para el paso 1" con el autor y las
 apunta como su propia D-xx. Lo escribe Claude a petición del autor.
-**Fase 14 (D-61): pasos 1 a 6 hechos; falta probarla en el iPhone**
-(`app-v58`, desplegada el 2026-11-26). Lo que conviene recordar:
+**Fase 14 (D-61): aprobada** (2026-11-28, "ok" del autor tras probarla
+en el iPhone con `app-v59`; en `app-v58` el menú del filtro se cerraba al
+tocar el texto de una casilla: el foco subía a `<main tabindex="-1">` y
+`alPerderFoco` lo tomaba por "irse"). Lo que conviene recordar:
 - Inventario (cambio del autor del 2026-11-26): chips "Todo · N" (lo
   último que entró, arriba) y "Usar pronto · N" (`?filtro=pronto`, toda la
   casa, lo más urgente primero). En "Todo", el icono de filtrar abre
@@ -89,9 +91,12 @@ apunta como su propia D-xx. Lo escribe Claude a petición del autor.
   permiso para `browser_run_code_unsafe`.
 - Al probar con el panel: el SW de la versión anterior sirve el código
   viejo; borrar registros y cachés antes de recargar.
-**Siguiente:** el autor prueba la fase 14 en el iPhone (sobre todo, que
-la pantalla no se apague en el modo cocina) y da su "ok"; después, la
-fase 15 (portada "Hoy", D-62, ya documentada: P-32).
+**Fase 15 (portada "Hoy", D-62, P-32): paso 1 hecho** (la
+documentación, 2026-11-26). **Siguiente:** paso 2, router y rutas (`/` →
+Inicio, `/inventario`, la pestaña marcada, `urlVuelta()`) y la barra de
+seis pestañas. Apuntados: el `<legend>` del menú del filtro queda sobre
+el borde y la URL de Entrar se anida (`/entrar?volver=/entrar?volver=…`
+al abrir `/` sin sesión).
 
 **Rebranding a Stockpot (D-59): hecho, desplegado y probado en el
 iPhone** (2026-11-25, lo escribió Claude a petición del autor; fases 0 a 7

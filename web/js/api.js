@@ -170,8 +170,16 @@ async function errorDeRespuesta(respuesta, datos) {
   // Sin sesión (o caducada): a Entrar, y al entrar vuelvo aquí (DISENO_UI §5.3).
   // Solo con SIN_SESION: el 401 del login ("contraseña mal") NO es esto.
   if (respuesta.status === 401 && error?.codigo === 'SIN_SESION' && location.pathname !== '/entrar') {
+    // Apunto dónde estaba ANTES de esperar: mientras borro la copia, otra
+    // petición que también ha dado 401 puede haberme llevado ya a Entrar.
+    const volver = location.pathname + location.search;
     await borrarCopiaDeDatos();
-    navegar(`/entrar?volver=${encodeURIComponent(location.pathname + location.search)}`, { reemplazar: true });
+    // Varias peticiones a la vez (Inventario pide productos y tuppers) dan
+    // 401 juntas: solo la primera me lleva a Entrar. Si no, cada una metía
+    // la URL de Entrar dentro de la siguiente (/entrar?volver=/entrar?volver=…).
+    if (location.pathname !== '/entrar') {
+      navegar(`/entrar?volver=${encodeURIComponent(volver)}`, { reemplazar: true });
+    }
   }
   return new ErrorApi(
     respuesta.status,

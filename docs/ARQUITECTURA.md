@@ -1324,7 +1324,9 @@ Reglas para todas las fases de la Versión 2 (D-60):
   0 fallos en Inventario (Todo, Usar pronto, filtrado y con el menú
   abierto), Receta, Modo cocina y La he cocinado, en claro y en oscuro, a
   375 px (Playwright con la sesión de Ana, como en la fase 13), y la receta
-  de prueba borrada; 6 `sw.js` (con el archivo
+  de prueba borrada; **aprobada el 2026-11-28** tras probarla en el iPhone
+  con `app-v59` (en `app-v58`, el menú del filtro se cerraba al tocar el
+  texto de una casilla, porque el foco subía a la pantalla); 6 `sw.js` (con el archivo
   nuevo en `ARCHIVOS`), desplegar e iPhone.
 
 **Hecho cuando:**
