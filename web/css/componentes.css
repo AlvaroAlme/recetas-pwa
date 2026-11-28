@@ -189,8 +189,10 @@
 }
 
 /* ============ Navegación: barra flotante abajo en el móvil (D-59, D-62) ============ */
-/* El <nav> es solo el hueco de abajo, transparente: dentro flota la barra
-   (el <ul>) con las seis pestañas, el Ayudante la última (D-62). */
+/* El <nav> es el hueco de abajo: dentro flota la barra (el <ul>) con las
+   seis pestañas, el Ayudante la última (D-62). El hueco lleva el color de
+   fondo (2026-11-28, opción A del autor): si fuera transparente, la lista se
+   vería por detrás, entre el pie y la píldora y a sus lados. */
 .navegacion {
   position: fixed;
   inset-inline: 0;
@@ -202,9 +204,7 @@
   padding-top: var(--espacio-s);
   padding-bottom: max(var(--espacio-m), env(safe-area-inset-bottom, 0px));
   padding-inline: max(var(--espacio-m), env(safe-area-inset-left, 0px)) max(var(--espacio-m), env(safe-area-inset-right, 0px));
-  /* Los toques en el hueco transparente llegan a la página; en la barra,
-     no (pointer-events: auto). */
-  pointer-events: none;
+  background: var(--color-fondo);
 }
 .navegacion ul {
   flex: 1;
@@ -219,7 +219,6 @@
   border: 1px solid var(--color-borde);
   border-radius: var(--radio-pildora);
   box-shadow: var(--sombra-flotante);
-  pointer-events: auto;
 }
 /* Cada pestaña es una rejilla de dos columnas: el icono y el nombre. La del
    nombre mide 0fr (nada) y, en la activa, 1fr (lo que mide el nombre): así
@@ -1343,21 +1342,19 @@ input:focus-visible + .chip {
   flex: none;
   color: var(--color-texto-secundario);
 }
-/* El botón grande "Cocina con lo que caduca · N" va en el pie, pero flota
-   sobre la barra: sin franja de fondo ni línea detrás (los toques en el
-   hueco llegan a la página). El pie sigue ocupando su sitio al final, así
-   que el último bloque nunca queda debajo del botón. */
+/* El botón grande "Cocina con lo que caduca · N" va en el pie, sobre la
+   barra. Sin línea arriba, pero con el color de fondo (2026-11-28, opción A
+   del autor): así no se ve la página por detrás, como en el resto de pies.
+   El pie sigue ocupando su sitio al final, así que el último bloque nunca
+   queda debajo del botón. */
 .pie:has(.boton--cocinar) {
-  background: transparent;
   border-top: 0;
-  padding-block: 0 var(--espacio-s);
-  pointer-events: none;
+  padding-block: var(--espacio-s);
 }
 .boton--cocinar {
   width: 100%;
   min-height: 56px;
   box-shadow: var(--sombra-flotante);
-  pointer-events: auto;
 }
 
 /* ============ Ficha del tupper (P-07) ============ */

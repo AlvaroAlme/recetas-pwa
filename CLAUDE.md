@@ -112,8 +112,11 @@ petición del autor). Lo que conviene recordar:
   Inicio (`pie__ranura`: vacía, el pie no sale); `.pie:has(.boton--cocinar)`
   lo deja sin fondo y con `pointer-events: none`, así flota sobre la barra
   y el último bloque nunca queda debajo. La tarjeta del Inventario, fuera.
-**Siguiente:** paso 5, desplegar (`sw.js` ya en `app-v60`) y probar en el
-iPhone.
+- Fondo de la barra (2026-11-28, el autor eligió la opción A entre banda
+  lisa, degradado y cristal): el `<nav>` del móvil lleva `--color-fondo` y
+  ya no tiene `pointer-events: none`; el pie de Inicio, también con fondo.
+  Antes se veía la lista entre el pie y la píldora. `sw.js` en `app-v61`.
+**Siguiente:** paso 5, desplegar y probar en el iPhone.
 
 **Rebranding a Stockpot (D-59): hecho, desplegado y probado en el
 iPhone** (2026-11-25, lo escribió Claude a petición del autor; fases 0 a 7
