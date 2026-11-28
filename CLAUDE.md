@@ -52,8 +52,8 @@ Proyecto de portfolio de un estudiante de DAW.
 **Fases aprobadas:** 0 (2026-10-27), 1 (2026-11-02), 2 (2026-11-04),
 3 (2026-11-08), 4 (2026-11-09), 5 (2026-11-12), 6 (2026-11-15), 7
 (2026-11-16), 8 (2026-11-17), 9 (2026-11-18), 10 (2026-11-18), 11
-(2026-11-23), 12 (2026-11-25), 13 (2026-11-25), 14 (2026-11-28) y 15
-(2026-11-28). El
+(2026-11-23), 12 (2026-11-25), 13 (2026-11-25), 14 (2026-11-28), 15
+(2026-11-28) y 16 (2026-11-28). El
 detalle de cada paso está en los commits (`git log`).
 
 **Versión 2 (D-60, 2026-11-25; renumerada por D-62):** fases (ARQUITECTURA
@@ -117,8 +117,9 @@ autor tras probar `app-v61` en el iPhone; 1, la documentación, 2026-11-26;
   lisa, degradado y cristal): el `<nav>` del móvil lleva `--color-fondo` y
   ya no tiene `pointer-events: none`; el pie de Inicio, también con fondo.
   Antes se veía la lista entre el pie y la píldora. `sw.js` en `app-v61`.
-**Fase 16 (Recetario con datos y filtros, D-63): paso 1 hecho**
-(2026-11-28, la documentación: D-63, P-09, P-11 y P-20). El autor eligió:
+**Fase 16 (Recetario con datos y filtros, D-63): aprobada** (2026-11-28,
+"ok" del autor tras probar `app-v62` en el iPhone, con la migración 012 en
+producción). Paso 1 (2026-11-28, la documentación: D-63, P-09, P-11 y P-20). El autor eligió:
 favoritas de la casa (columna `favorita`, chip "Favoritas"), sin
 etiquetas, tiempo de 1 a 600 minutos, selector de orden (Recientes, Más
 rápidas, A-Z) y los chips en una fila con scroll lateral.
@@ -143,8 +144,14 @@ el formulario (`.formulario__pareja`) y `partesReceta()`. `sw.js` en
 `app-v62`. axe 0. Ojo al probar con Playwright: la página en `127.0.0.1`
 manda su propio Origin y el servidor da 403 en las escrituras; se arregla
 en la prueba con `route.fetch()` y la cabecera `origin` de `localhost`.
-**Siguiente:** paso 5, desplegar (la migración 012 entra en producción con
-el push) y probar en el iPhone.
+**Fase 17 (Ayudante con contexto, D-64): paso 1 hecho** (2026-11-28, la
+documentación: D-64 y P-21). El autor eligió: las 4 preguntas rápidas
+(20 minutos, lo que caduca, cena ligera, planificar la semana) en una fila
+encima del cuadro de texto, que se envían; los chips de lo que caduca
+escriben la pregunta sin enviarla; "Cocinar esta" guarda y abre el modo
+cocina; las conversaciones abiertas siguen (pierden la caché una vez).
+**Siguiente:** paso 2, las herramientas (`proponer_receta` con minutos y
+dificultad, `leer_recetas` con más datos) y su validación, con pruebas.
 
 **Rebranding a Stockpot (D-59): hecho, desplegado y probado en el
 iPhone** (2026-11-25, lo escribió Claude a petición del autor; fases 0 a 7
