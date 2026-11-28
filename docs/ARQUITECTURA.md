@@ -1385,8 +1385,10 @@ Reglas para todas las fases de la Versión 2 (D-60):
   `ingredientesQueFaltan()` en `compartido/cocina.js`, que usan también la
   receta y Plan del día, y los enlaces de producto, tupper y ticket a
   `/inventario`; axe con 0 fallos en Inicio e Inventario, claro y oscuro, a
-  375 px); 4 el botón grande y quitar la tarjeta del Inventario; 5 `sw.js`,
-  desplegar e iPhone.
+  375 px); 4 el botón grande y quitar la tarjeta del Inventario (hecho el
+  2026-11-28: el botón va en el pie de Inicio, que ahí es transparente y
+  deja pasar los toques; `preguntaCocinar()` pasa a `inicio.js`; axe con 0
+  fallos); 5 `sw.js`, desplegar e iPhone.
 
 **Hecho cuando:**
 - al abrir la app sale Inicio con la comida y la cena de hoy, lo que caduca

@@ -589,25 +589,17 @@ Paso 3, "Instala la app" (instrucciones de iOS o un botón en Chrome); paso 4, "
 │  Congelador                   │
 │  Caducado (21/10)  (rojo)     │
 │──────────────────────────────│
-│ ┌──────────────────────────┐ │
-│ │ Hay 3 cosas que caducan  │ │  ← solo si N > 0
-│ │ pronto                   │ │
-│ │ Te propongo algo para    │ │
-│ │ cocinar con lo que tienes│ │
-│ │ Cocina con lo que tengo >│ │
-│ └──────────────────────────┘ │
-│──────────────────────────────│
 │ [ + Tupper ]° [ + Producto ]  │  ← pie
 └──────────────────────────────┘
 ```
-- **Dos vistas** (D-61, cambiado por el autor el 2026-11-26): chips **"Todo · N"** (`/`) y **"Usar pronto · N"** (`?filtro=pronto`). Se recuerdan en la URL, así que "Atrás" vuelve a la misma. Cambiar de vista o de filtro no vuelve a pedir el inventario: solo repinta la lista, y el foco se queda donde estaba.
+- **Dos vistas** (D-61, cambiado por el autor el 2026-11-26): chips **"Todo · N"** (`/inventario`, desde la fase 15; antes `/`) y **"Usar pronto · N"** (`?filtro=pronto`). Se recuerdan en la URL, así que "Atrás" vuelve a la misma. Cambiar de vista o de filtro no vuelve a pedir el inventario: solo repinta la lista, y el foco se queda donde estaba.
 - **"Todo · N"**: lo último que ha entrado, arriba; los tuppers en su sección, arriba, y los productos debajo (sin tuppers, sin títulos de sección). N cuenta lo que se ve con el filtro.
 - **Icono de filtrar** (`MenuFiltro`, solo en "Todo"): un `.boton-icono` con `aria-expanded` que abre, bajo él, un menú con casillas **Nevera, Despensa y Congelador**; se pueden marcar varias y se aplica al momento (`?ubicacion=nevera&ubicacion=congelador`). Se cierra con Escape (el foco vuelve al icono), al tocar fuera o al sacar el foco. Con algo filtrado, el icono se rellena de tinte y el lector oye "Filtrar por ubicación, 2 elegidas".
 - **Lo filtrado**, bajo los chips: un botón por ubicación ("Nevera ✗", tinte con borde marino, `aria-label` "Quitar el filtro Nevera"); al quitarlo, el foco va al icono.
 - Cada fila dice su **ubicación en gris** bajo el nombre (`lugar` en `crearFila()`), salvo cuando el filtro deja una sola; entonces "+ Producto" y "+ Tupper" llegan con ella elegida (si no, el formulario la pregunta).
 - **"Usar pronto · N"**: productos y tuppers de **toda la casa** (el filtro no cuenta) caducados o que caducan en 3 días o menos, lo más urgente primero, en una sola lista; los tuppers con su detalle "Tupper". Vacío: "Nada caduca pronto" / "Lo que caduque en 3 días o menos saldrá aquí."
 - **Al volver** tras guardar, mover o borrar un producto o un tupper (`urlVuelta()` en `web/js/vistaInventario.js`): a la misma vista y filtro; si el filtro ya no deja ver el producto (lo has movido), se le añade su ubicación. Se recuerda en memoria: tras recargar la app, a "Todo".
-- **Tarjeta "Cocina con lo que tengo"** (`Tarjeta`, debajo de la lista, si hay algo que usar pronto en la casa): el título es un `h2`; el enlace abre el Ayudante con la pregunta escrita ("Tengo que gastar pronto: …. ¿Qué puedo cocinar?") en el área de texto, sin enviarla.
+- ~~Tarjeta "Cocina con lo que tengo"~~ (D-61): desde la fase 15 (D-62) ya no está aquí; es el **botón grande de Inicio** (P-32), que abre el Ayudante con la misma pregunta escrita, sin enviarla.
 
 #### P-32 · Inicio — `/` · E-1 (fase 15, D-62)
 ```

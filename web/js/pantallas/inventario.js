@@ -17,20 +17,13 @@ import { UBICACIONES } from '/compartido/constantes.js';
 import { avisoCaducidad, formatearCantidad } from '/compartido/formato.js';
 import { ETIQUETAS_UBICACION } from '/compartido/ubicaciones.js';
 import { mensajeDeError } from '../api.js';
-import { crearIcono } from '../componentes/iconos.js';
 import { crearMenuFiltro } from '../componentes/menuFiltro.js';
 import { conMarca, crearAviso, crearCarga, crearFila, crearMarca, crearSelector, crearSinConexion, crearVacio } from '../componentes/ui/index.js';
 import { mostrarTickGuardado } from '../componentes/tickGuardado.js';
 import { el } from '../dom.js';
-import { navegar, tomarMensaje } from '../router.js';
+import { tomarMensaje } from '../router.js';
 import { leerUbicaciones, recordarVistaInventario, urlInventario } from '../vistaInventario.js';
 import { cargarInventarioCompleto } from './receta.js';
-
-/** Nombres que van en la pregunta de "Cocina con lo que tengo" (D-61). */
-const MAX_NOMBRES_PREGUNTA = 5;
-
-/** "espinacas, tomates y pollo": une una lista como se dice en español. */
-const listaEnEspanol = new Intl.ListFormat('es', { style: 'long', type: 'conjunction' });
 
 /**
  * Lo último que ha entrado, primero (D-61). fechaAlta llega como texto ISO,
@@ -41,27 +34,6 @@ const listaEnEspanol = new Intl.ListFormat('es', { style: 'long', type: 'conjunc
  */
 function porAlta(x, y) {
   return y.fechaAlta.localeCompare(x.fechaAlta) || y.id - x.id;
-}
-
-/**
- * La pregunta que dejo escrita en el Ayudante: "Tengo que gastar pronto:
- * espinacas, tomates cherry y pechuga de pollo. ¿Qué puedo cocinar?". Sin
- * repetir nombres y con los 5 primeros como mucho (ya vienen por urgencia).
- * @param {import('/compartido/cocina.js').CosaPronto[]} cosas
- * @returns {string}
- */
-function preguntaCocinar(cosas) {
-  const nombres = cosas.map((cosa) => (cosa.tipo === 'producto' ? cosa.producto.nombre : cosa.tupper.nombre).toLocaleLowerCase('es'));
-  const sinRepetir = [...new Set(nombres)].slice(0, MAX_NOMBRES_PREGUNTA);
-  return `Tengo que gastar pronto: ${listaEnEspanol.format(sinRepetir)}. ¿Qué puedo cocinar?`;
-}
-
-/**
- * "Hay 3 cosas que caducan pronto" / "Hay 1 cosa que caduca pronto".
- * @param {number} cuantas
- */
-function textoPronto(cuantas) {
-  return cuantas === 1 ? 'Hay 1 cosa que caduca pronto' : `Hay ${cuantas} cosas que caducan pronto`;
 }
 
 /**
@@ -164,8 +136,8 @@ export function pantallaInventario({ consulta }) {
     ponerCuenta(cuentaTodo, productos.length + tuppers.length);
     ponerCuenta(cuentaPronto, pronto.length);
     const lista = filtro === 'pronto' ? crearVistaPronto(pronto) : crearVistaTodo(productos, tuppers);
-    // La tarjeta, solo si hay algo que usar pronto (D-61).
-    zona.replaceChildren(lista, ...(pronto.length > 0 ? [crearTarjetaCocinar(pronto)] : []));
+    // La tarjeta "Cocina con lo que tengo" ya no va aquí: es el botón grande de Inicio (D-62).
+    zona.replaceChildren(lista);
   }
 
   /** "Nevera ✗ Congelador ✗": un botón por ubicación filtrada, que la quita. */
@@ -321,37 +293,6 @@ export function pantallaInventario({ consulta }) {
 
   function crearListaProductos(productos) {
     return el('ul', { class: 'lista' }, productos.map(crearFilaProducto));
-  }
-
-  /**
-   * "Hay 3 cosas que caducan pronto · Cocina con lo que tengo →" (D-61).
-   * Abre el Ayudante con la pregunta escrita, pero NO la envía: gastar un
-   * mensaje de la cuota lo decide la persona.
-   * @param {import('/compartido/cocina.js').CosaPronto[]} pronto
-   */
-  function crearTarjetaCocinar(pronto) {
-    const id = 'titulo-cocinar-pronto';
-    return el(
-      'section',
-      { class: 'tarjeta tarjeta-cocinar', 'aria-labelledby': id },
-      el('h2', { class: 'tarjeta-cocinar__titulo', id }, textoPronto(pronto.length)),
-      el('p', { class: 'tono--tenue' }, 'Te propongo algo para cocinar con lo que ya tienes.'),
-      el(
-        'a',
-        {
-          class: 'tarjeta-cocinar__enlace',
-          href: '/ayudante',
-          // Lo hago yo (y no el router) para pasarle la pregunta. El router
-          // ve defaultPrevented y no hace nada.
-          onclick: (evento) => {
-            evento.preventDefault();
-            navegar('/ayudante', { mensaje: { pregunta: preguntaCocinar(pronto) } });
-          },
-        },
-        'Cocina con lo que tengo',
-        crearIcono('adelante')
-      )
-    );
   }
 
   // Cambiar de vista o de filtro NO repinta la pantalla entera ni vuelve a

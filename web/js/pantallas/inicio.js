@@ -9,6 +9,9 @@
  *
  * Pido las tres cosas a la vez (inventario, plan de hoy y lista). Si una
  * falla, solo su bloque dice "No se ha podido cargar"; los demás se ven.
+ *
+ * Si algo caduca pronto, abajo flota el botón grande "Cocina con lo que
+ * caduca · N" (antes, la tarjeta del final del Inventario, D-61).
  */
 import { ingredientesQueFaltan, productosDelPlato, usarPronto } from '/compartido/cocina.js';
 import { TIPOS_COMIDA, UBICACIONES } from '/compartido/constantes.js';
@@ -20,13 +23,16 @@ import { api } from '../api.js';
 import { crearIcono } from '../componentes/iconos.js';
 import { crearAviso, crearCarga, crearFila } from '../componentes/ui/index.js';
 import { el } from '../dom.js';
-import { ponerTitulo, tomarMensaje } from '../router.js';
+import { navegar, ponerTitulo, tomarMensaje } from '../router.js';
 import { urlInventario } from '../vistaInventario.js';
 import { usuarioActual, usuarioSabido } from '../yo.js';
 import { cargarInventarioCompleto } from './receta.js';
 
 /** Cuántas cosas de "Usar pronto" enseño en Inicio; el resto, con "Ver las N". */
 const MAX_PRONTO_INICIO = 3;
+
+/** Nombres que van en la pregunta del botón grande (D-61). */
+const MAX_NOMBRES_PREGUNTA = 5;
 
 /** "tomate, cebolla y ajo": une una lista como se dice en español. */
 const listaEnEspanol = new Intl.ListFormat('es', { style: 'long', type: 'conjunction' });
@@ -41,6 +47,19 @@ function saludo(usuario) {
 }
 
 /**
+ * La pregunta que dejo escrita en el Ayudante: "Tengo que gastar pronto:
+ * espinacas, tomates cherry y pechuga de pollo. ¿Qué puedo cocinar?". Sin
+ * repetir nombres y con los 5 primeros como mucho (ya vienen por urgencia).
+ * @param {import('/compartido/cocina.js').CosaPronto[]} pronto
+ * @returns {string}
+ */
+function preguntaCocinar(pronto) {
+  const nombres = pronto.map((cosa) => (cosa.tipo === 'producto' ? cosa.producto.nombre : cosa.tupper.nombre).toLocaleLowerCase('es'));
+  const sinRepetir = [...new Set(nombres)].slice(0, MAX_NOMBRES_PREGUNTA);
+  return `Tengo que gastar pronto: ${listaEnEspanol.format(sinRepetir)}. ¿Qué puedo cocinar?`;
+}
+
+/**
  * "1 cosa" / "5 cosas".
  * @param {number} cuantas
  */
@@ -52,6 +71,8 @@ export function pantallaInicio() {
   const mensaje = tomarMensaje();
   const hoy = hoyIso();
   const zona = el('div', { class: 'inicio__zona' });
+  // El sitio del botón grande en el pie: vacío (y el pie oculto) si nada caduca pronto.
+  const ranuraCocinar = el('div', { class: 'pie__ranura' });
 
   const vista = {
     titulo: 'Inicio',
@@ -63,6 +84,7 @@ export function pantallaInicio() {
       typeof mensaje === 'string' ? crearAviso({ tipo: 'exito', mensaje: `✓ ${mensaje}` }) : null,
       zona
     ),
+    pie: [ranuraCocinar],
   };
 
   // Si aún no sé quién soy (recién abierta la app), saludo al saberlo. Solo
@@ -85,6 +107,8 @@ export function pantallaInicio() {
       api.get('/lista'),
     ]);
     const datosInventario = inventario.status === 'fulfilled' ? inventario.value : null;
+    const pronto = datosInventario ? usarPronto(datosInventario.productos, datosInventario.tuppers) : [];
+    ranuraCocinar.replaceChildren(...(pronto.length > 0 ? [crearBotonCocinar(pronto)] : []));
     zona.replaceChildren(
       crearHoyComes(plan.status === 'fulfilled' ? plan.value.huecos : null, datosInventario),
       crearUsarPronto(datosInventario),
@@ -253,6 +277,34 @@ export function pantallaInicio() {
     const pendientes = lineas.filter((linea) => linea.compradaEn === null).length;
     const texto = pendientes === 0 ? 'No falta nada' : `${cosas(pendientes)} por comprar`;
     return crearBloque('lista', 'Lista de la compra', [el('ul', { class: 'lista' }, crearFilaVerMas('/lista', texto))]);
+  }
+
+  /**
+   * El botón grande "Cocina con lo que caduca · 3". Abre el Ayudante con la
+   * pregunta escrita, pero NO la envía: gastar un mensaje de la cuota lo
+   * decide la persona (D-61).
+   * @param {import('/compartido/cocina.js').CosaPronto[]} pronto
+   */
+  function crearBotonCocinar(pronto) {
+    return el(
+      'a',
+      {
+        class: 'boton boton--primario boton--cocinar',
+        href: '/ayudante',
+        // El lector oye "Cocina con lo que caduca, 3 cosas" (empieza por lo
+        // que se ve, como pide WCAG 2.5.3).
+        'aria-label': `Cocina con lo que caduca, ${cosas(pronto.length)}`,
+        // Lo hago yo (y no el router) para pasarle la pregunta. El router
+        // ve defaultPrevented y no hace nada.
+        onclick: (evento) => {
+          evento.preventDefault();
+          navegar('/ayudante', { mensaje: { pregunta: preguntaCocinar(pronto) } });
+        },
+      },
+      'Cocina con lo que caduca',
+      // Sin espacio delante: el botón ya separa sus trozos (gap).
+      el('span', { 'aria-hidden': 'true' }, `· ${pronto.length}`)
+    );
   }
 
   cargar();

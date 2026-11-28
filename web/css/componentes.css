@@ -1271,32 +1271,6 @@ input:focus-visible + .chip {
   background: var(--color-superficie);
 }
 
-/* "Hay 3 cosas que caducan pronto · Cocina con lo que tengo" (P-04, D-61),
-   debajo de la lista del Inventario. */
-.tarjeta-cocinar {
-  margin-top: var(--espacio-l);
-}
-.tarjeta-cocinar__titulo {
-  font-family: var(--fuente-titulos);
-  font-size: var(--texto-subtitulo);
-  line-height: var(--linea-subtitulo);
-  font-weight: var(--peso-titulo);
-  color: var(--color-primario-texto);
-}
-.tarjeta-cocinar__enlace {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--espacio-xs);
-  align-self: flex-start;
-  min-height: var(--tactil);
-  color: var(--color-primario-texto);
-  font-weight: var(--peso-fuerte);
-}
-.tarjeta-cocinar__enlace .icono {
-  width: 18px;
-  height: 18px;
-}
-
 /* ============ Inicio (P-32, D-62) ============ */
 /* La fecha bajo el saludo de la cabecera; los cuatro bloques, más juntos
    que las secciones de otras pantallas (es un resumen, no una lista). */
@@ -1368,6 +1342,22 @@ input:focus-visible + .chip {
 .inicio__ver .icono {
   flex: none;
   color: var(--color-texto-secundario);
+}
+/* El botón grande "Cocina con lo que caduca · N" va en el pie, pero flota
+   sobre la barra: sin franja de fondo ni línea detrás (los toques en el
+   hueco llegan a la página). El pie sigue ocupando su sitio al final, así
+   que el último bloque nunca queda debajo del botón. */
+.pie:has(.boton--cocinar) {
+  background: transparent;
+  border-top: 0;
+  padding-block: 0 var(--espacio-s);
+  pointer-events: none;
+}
+.boton--cocinar {
+  width: 100%;
+  min-height: 56px;
+  box-shadow: var(--sombra-flotante);
+  pointer-events: auto;
 }
 
 /* ============ Ficha del tupper (P-07) ============ */
