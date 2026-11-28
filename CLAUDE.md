@@ -163,8 +163,16 @@ modo cocina). `sw.js` en `app-v63`. Probado sin gastar IA: Playwright
 intercepta `POST /api/chat/mensajes` (`route.fulfill` con un 503) y las
 escrituras de tarjetas van con `route.fetch()` y Origin `localhost`. Ana
 quedó como estaba (tarjeta sin usar, receta borrada, aviso a NULL).
-**Siguiente:** paso 4, probar el "Hecho cuando" con IA en desarrollo (gasta
-cuota y céntimos: pedir permiso antes).
+Paso 4 hecho (2026-11-28, con permiso para gastar IA): la conversación de
+antes del cambio daba 400 (el razonamiento guardado queda atado a las
+instrucciones y herramientas con que se creó; pasaba en producción desde
+D-59). Arreglado con `drop_block` (cambio de D-64, elección del autor):
+`llamarClaude()` usa `anthropic.beta.messages.stream` con la beta
+`thinking-binding-controls-2026-08-01`. Probado todo el "Hecho cuando".
+Para leer un 400 de Claude sin gastar: `anthropic.messages.countTokens`
+con la misma petición (no se cobra) da el mensaje entero.
+**Siguiente:** paso 5, desplegar (`app-v63`; arregla también las
+conversaciones rotas desde D-59) y probar en el iPhone.
 
 **Rebranding a Stockpot (D-59): hecho, desplegado y probado en el
 iPhone** (2026-11-25, lo escribió Claude a petición del autor; fases 0 a 7

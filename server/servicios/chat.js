@@ -114,20 +114,36 @@ function traducirError(error) {
 }
 
 /**
+ * La "beta" que deja decirle a Claude qué hacer con el razonamiento guardado
+ * que ya no vale (D-64).
+ */
+const BETA_RAZONAMIENTO = 'thinking-binding-controls-2026-08-01';
+
+/**
  * Una llamada a Claude por streaming: cada trozo de texto sale en cuanto llega.
+ *
+ * Por qué es `beta.messages` (D-64): cada bloque de razonamiento del historial
+ * queda atado a las instrucciones, a las herramientas y a los mensajes que
+ * tenía delante cuando se creó. Si cambian (el rebranding de D-59, las
+ * herramientas de la fase 17), Claude rechaza la conversación entera con un
+ * 400. Con `drop_block`, en vez de rechazarla tira ese razonamiento viejo
+ * (y el que viene después) y vuelve a pensar: la conversación sigue. Si el
+ * historial no ha cambiado, no tira nada.
  * @param {Anthropic} anthropic
  * @param {any[]} mensajes El historial y el turno de ahora.
  * @param {(evento: object) => void} enviar
- * @returns {Promise<Anthropic.Message>}
+ * @returns {Promise<Anthropic.Beta.BetaMessage>}
  */
 async function llamarClaude(anthropic, mensajes, enviar) {
   try {
-    const flujo = anthropic.messages.stream({
+    const flujo = anthropic.beta.messages.stream({
       model: MODELO_CLAUDE,
       max_tokens: 16_000,
+      betas: [BETA_RAZONAMIENTO],
       // Razonamiento adaptativo con poco esfuerzo: es lo recomendado para un
       // chat (contesta antes y gasta menos). Sonnet 5.5 no deja apagarlo.
-      thinking: { type: 'adaptive' },
+      // drop_block: el razonamiento que ya no vale se tira, no da error.
+      thinking: { type: 'adaptive', block_binding: { prefix_mismatch_behavior: 'drop_block' } },
       output_config: { effort: 'low' },
       system: SYSTEM,
       tools: DEFINICIONES,
