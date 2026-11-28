@@ -53,7 +53,7 @@ Proyecto de portfolio de un estudiante de DAW.
 3 (2026-11-08), 4 (2026-11-09), 5 (2026-11-12), 6 (2026-11-15), 7
 (2026-11-16), 8 (2026-11-17), 9 (2026-11-18), 10 (2026-11-18), 11
 (2026-11-23), 12 (2026-11-25), 13 (2026-11-25), 14 (2026-11-28), 15
-(2026-11-28) y 16 (2026-11-28). El
+(2026-11-28), 16 (2026-11-28) y 17 (2026-11-28). El
 detalle de cada paso está en los commits (`git log`).
 
 **Versión 2 (D-60, 2026-11-25; renumerada por D-62):** fases (ARQUITECTURA
@@ -144,7 +144,8 @@ el formulario (`.formulario__pareja`) y `partesReceta()`. `sw.js` en
 `app-v62`. axe 0. Ojo al probar con Playwright: la página en `127.0.0.1`
 manda su propio Origin y el servidor da 403 en las escrituras; se arregla
 en la prueba con `route.fetch()` y la cabecera `origin` de `localhost`.
-**Fase 17 (Ayudante con contexto, D-64): paso 1 hecho** (2026-11-28, la
+**Fase 17 (Ayudante con contexto, D-64): aprobada** (2026-11-28, "ok" del
+autor tras probar `app-v63` en el iPhone). Paso 1 (2026-11-28, la
 documentación: D-64 y P-21). El autor eligió: las 4 preguntas rápidas
 (20 minutos, lo que caduca, cena ligera, planificar la semana) en una fila
 encima del cuadro de texto, que se envían; los chips de lo que caduca
@@ -171,8 +172,13 @@ D-59). Arreglado con `drop_block` (cambio de D-64, elección del autor):
 `thinking-binding-controls-2026-08-01`. Probado todo el "Hecho cuando".
 Para leer un 400 de Claude sin gastar: `anthropic.messages.countTokens`
 con la misma petición (no se cobra) da el mensaje entero.
-**Siguiente:** paso 5, desplegar (`app-v63`; arregla también las
-conversaciones rotas desde D-59) y probar en el iPhone.
+**Fase 18 (Categorías y dibujos, D-65): paso 1 hecho** (2026-11-28, la
+documentación: D-65, P-04, P-05, P-08, P-30 y la tabla de dibujos en
+DISENO_UI). El autor eligió: 10 categorías propias (no los grupos del
+cuadrante), siempre una, filtro en el mismo menú que la ubicación, la
+categoría del ticket por el nombre (sin cambiar el prompt), la Lista
+agrupada por categoría y los dibujos de línea de Claude (aprobados).
+**Siguiente:** paso 2, `013_categorias.sql` y `compartido/` con pruebas.
 
 **Rebranding a Stockpot (D-59): hecho, desplegado y probado en el
 iPhone** (2026-11-25, lo escribió Claude a petición del autor; fases 0 a 7

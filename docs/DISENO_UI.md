@@ -600,6 +600,27 @@ Paso 3, "Instala la app" (instrucciones de iOS o un botón en Chrome); paso 4, "
 - **"Usar pronto · N"**: productos y tuppers de **toda la casa** (el filtro no cuenta) caducados o que caducan en 3 días o menos, lo más urgente primero, en una sola lista; los tuppers con su detalle "Tupper". Vacío: "Nada caduca pronto" / "Lo que caduque en 3 días o menos saldrá aquí."
 - **Al volver** tras guardar, mover o borrar un producto o un tupper (`urlVuelta()` en `web/js/vistaInventario.js`): a la misma vista y filtro; si el filtro ya no deja ver el producto (lo has movido), se le añade su ubicación. Se recuerda en memoria: tras recargar la app, a "Todo".
 - ~~Tarjeta "Cocina con lo que tengo"~~ (D-61): desde la fase 15 (D-62) ya no está aquí; es el **botón grande de Inicio** (P-32), que abre el Ayudante con la misma pregunta escrita, sin enviarla.
+- **Fase 18 (D-65):**
+  - Cada fila lleva a la izquierda el **dibujo** de su categoría (o el del tupper) en un círculo de 44 px (`aria-hidden`: la fila ya dice qué es). Igual en las filas de Inicio (P-32).
+  - El **menú del filtro** tiene dos grupos de casillas: "Ubicación" (solo en "Todo") y "Categoría" (en "Todo" y en "Usar pronto"). Lo elegido sale debajo de los chips como hasta ahora ("Nevera ✗ Carne ✗") y el lector del icono oye cuántas hay en total. `?categoria=carne&categoria=pescado`; con alguna categoría elegida, los tuppers no salen (no tienen).
+  - Vacío con filtro de categoría: "No hay nada de Carne" (o "de estas categorías").
+
+#### Dibujos de categoría (fase 18, D-65)
+Trazo de 1,8 en una cuadrícula de 24 × 24, `fill: none`, `stroke: currentColor`, extremos redondos (como `iconos.js`), dentro de un círculo de 44 px (`--color-superficie-2`, trazo `--color-primario-texto`). Aprobados por el autor el 2026-11-28 en una muestra a 375 px, claro y oscuro.
+
+| Categoría | Dibujo | Trazos (`d`) |
+|---|---|---|
+| `verduras` | zanahoria | `M16.5 7.5a2.6 2.6 0 0 1 0 3.7L7 20.5 3.5 17l9.3-9.5a2.6 2.6 0 0 1 3.7 0z` · `M16 8l3-3M16.5 5.5l1-2.5M18.5 7.5l2.5-1` · `M9 15l1.5 1.5M11.5 12.5l1.5 1.5` |
+| `fruta` | manzana | `M12 7.5c-1.5-1-5-1.5-6.5 1.5S5 16 7 18.5s3.5 2 5 1c1.5 1 3 1.5 5-1s3-7.5 1.5-10.5S13.5 6.5 12 7.5z` · `M12 7.5c0-2 .5-3.5 2-4.5` · `M12.5 5.5c1.5-.6 3-.2 3.6.8` |
+| `carne` | filete | `M5 9.5C5 6 8.5 4 12.5 4S20 6 20 10s-3 5-5 6.5-3 3.5-6 3.5-4-2-4-5.5z` · `M9.5 11a2 2 0 1 0 4 0a2 2 0 1 0-4 0` |
+| `pescado` | pez | `M3 12c3-4.5 8-6 12-3l4-3v12l-4-3c-4 3-9 1.5-12-3z` · `M8 11.2h.01` |
+| `lacteos` | brik de leche | `M8.5 3h7v3l2.5 3.5V21H6V9.5L8.5 6z` · `M6 9.5h12` · `M8.5 6h7` · `M9.5 14h5` |
+| `huevos` | huevo | `M12 3c3.5 0 6 5.5 6 9.5a6 6 0 0 1-12 0C6 8.5 8.5 3 12 3z` |
+| `legumbres` | tres granos | `M5 9a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0` · `M13.5 8a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0` · `M9 16a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0` |
+| `pasta_arroz` | cuenco con palillos | `M4 12h16a8 8 0 0 1-16 0z` · `M6.5 12c1-2.5 3-3.8 5.5-3.8s4.5 1.3 5.5 3.8` · `M14 3.5l6 6M12 4.5l6.5 5.5` |
+| `despensa` | tarro | `M8 3.5h8v3H8z` · `M7 6.5h10a1 1 0 0 1 1 1V19a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V7.5a1 1 0 0 1 1-1z` · `M6 11h12v5H6` |
+| `otros` | bolsa | `M5 8h14l-1 12.5H6z` · `M9 8a3 3 0 0 1 6 0` |
+| tupper | (se dibuja en el paso 4, mismo estilo) | — |
 
 #### P-32 · Inicio — `/` · E-1 (fase 15, D-62)
 ```
@@ -662,6 +683,8 @@ Paso 3, "Instala la app" (instrucciones de iOS o un botón en Chrome); paso 4, "
 │ [  Añadir al inventario   ]   │
 └──────────────────────────────┘
 ```
+**Fase 18 (D-65):** bajo "Ubicación", **"Categoría"**: los 10 chips (`crearSelector`, en dos o tres filas), siempre con una elegida. Al escribir el nombre se elige sola (el historial del hogar y si no `categoriaPorNombre()`) mientras no hayas tocado ninguna; si la tocas, ya no cambia. Al editar, la que tiene el producto.
+
 "Escanear ticket" solo sale al **dar de alta** (2026-11-18: antes era el botón "Ticket" de la cabecera de Inventario; aquí está donde se piensa en añadir productos). Al **editar**, se añaden la sección "MOVER" con `[A Despensa]° [A Congelador]°`, `[Borrar producto]` (peligro, con confirmación) y el botón "Guardar cambios".
 
 #### P-06 · Nuevo tupper — `/tupper/nuevo?ubicacion=` · E-2
@@ -732,6 +755,7 @@ ELEGIR                              REVISAR
 └──────────────────────────────┘   └──────────────────────────────┘
 ```
 La primera vez, antes de "Elegir", se abre la **ventana del aviso de privacidad** (SEC-04, §7.1, D-57); si dices "Ahora no", el pie dice `[Ver el aviso]`. Un **solo botón** con un `<input type="file">` sin `capture` (R-08): el menú del sistema ofrece cámara, fotos y archivo.
+- **Fase 18 (D-65):** cada línea del ticket lleva su **categoría** propuesta por el nombre (como al escribir a mano) en un `<select>` nativo junto a la ubicación, para cambiarla al revisar. El prompt no cambia.
 
 #### P-09 · Recetas — `/recetas` · E-1 (sin IA, D-48; filtros y datos, D-63)
 ```
@@ -1198,6 +1222,7 @@ Pública; la abre el enlace del correo. Al cargar, `POST /api/auth/confirmar-ema
 - **Quinta pestaña**, detrás de Inventario (icono de lista con marcas, en `index.html` como los de las otras pestañas). En la cabecera, el botón del avatar como en las demás pestañas.
 - **Añadir arriba**, no en el pie: es lo que más se hace y así el teclado no tapa el botón. Nombre con el autocompletado de D-42 (al elegir un nombre del historial **no** se rellena la cantidad: es opcional); cantidad y unidad en una fila, las dos o ninguna (el mismo error que en P-05 si solo hay una). Enter en el nombre añade. Tras añadir, el campo se vacía y **mantiene el foco** para apuntar otra cosa seguida. Si ya está sin tachar, aviso suave "«Pan» ya está en la lista." (no es un error).
 - **Cada línea:** un botón grande a la izquierda (todo el ancho del nombre, 44 px de alto) que tacha o destacha, con `aria-pressed` y el nombre en su `aria-label` ("Leche entera, comprado"); la cantidad a la derecha con `formatearCantidad()`; y `[✗]` (`.boton-icono`, `aria-label="Quitar «Leche entera»"`) que la borra sin preguntar (se puede volver a añadir). Las automáticas llevan debajo "Añadida sola" (tono tenue), para saber por qué está ahí.
+- **Fase 18 (D-65): agrupada por categoría.** Lo que falta por comprar va en grupos (un `h3` con el dibujo y el nombre: "Verduras", "Lácteos"…), en el orden de `CATEGORIAS_PRODUCTO`; dentro de cada grupo, las más nuevas arriba. Comprados, abajo y sin agrupar.
 - **Orden:** sin tachar, las más nuevas arriba; **Comprados (N)** debajo, con `text-decoration: line-through` y tono tenue, los últimos tachados arriba. Al tachar, la fila sale (`salir`) y entra en Comprados (`entrar`), D-56. Las que se tacharon solas porque el producto entró en el inventario se ven igual.
 - `[Borrar comprados]` (secundario, ajustado) solo si hay alguna; sin confirmar (son cosas ya compradas). Las de más de 7 días desaparecen solas (D-54).
 - **Compartida:** la lista es del hogar. Se recarga al entrar en la pestaña y al volver a la app (`visibilitychange`); no hay tiempo real.

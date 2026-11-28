@@ -1514,7 +1514,8 @@ Reglas para todas las fases de la Versión 2 (D-60):
   D-64), la pregunta rápida respondió en 13 s con una tarjeta "20 min ·
   Fácil · Tienes los 5 ingredientes", la receta guardada llevó 20, `facil`
   y `origen = 'ayudante'`, y en la red no salieron ni la key ni el
-  razonamiento; 2 mensajes gastados, `uso_ia` de hoy borrado y aviso a NULL); 3 cabecera, preguntas rápidas y tarjeta; 4 probar el "Hecho
+  razonamiento; 2 mensajes gastados, `uso_ia` de hoy borrado y aviso a NULL);
+  5 desplegado el 2026-11-28 (`app-v63`). **Aprobada el 2026-11-28.** 3 cabecera, preguntas rápidas y tarjeta; 4 probar el "Hecho
   cuando" en desarrollo (gasta IA, preguntando antes); 5 `sw.js`, desplegar
   e iPhone.
 
@@ -1526,31 +1527,45 @@ Reglas para todas las fases de la Versión 2 (D-60):
 - una conversación empezada antes del cambio sigue respondiendo, sin error;
 - en la pestaña Red no aparecen la key ni el razonamiento.
 
-### Fase 18 — Categorías de producto y dibujos (V2-05)
-- `013_categorias.sql`: `productos.categoria` (lista cerrada
-  `CATEGORIAS_PRODUCTO` en `compartido/constantes.js`); los productos que
-  ya existen se rellenan por su nombre y, si no se sabe, "Otros".
-- Nuevo / editar producto (P-05): chips de categoría, propuesta sola al
-  escribir el nombre (la lista fija de D-42, `ALIMENTOS_COMUNES`, pasa a
-  llevar su categoría, y el historial del hogar la recuerda).
-- Inventario: chips para filtrar por categoría y un **dibujo** de su
-  categoría en cada fila (SVG propios, D-30, con `aria-hidden`).
-- **Preguntas para el paso 1:** ¿las categorías se unen con los 8 grupos
-  del cuadrante (`GRUPOS_ALIMENTOS`, D-50) o son dos listas? En el ticket,
-  ¿la categoría sale de la lista fija al revisar (el prompt no cambia) o se
-  la pide a Claude (cambia el prompt del ticket, R-17 y D-47)? ¿La Lista de
-  la compra se agrupa por categoría? ¿Quién dibuja los iconos y con qué
-  estilo?
-- Pasos: 1 documentación (y los dibujos en el lienzo); 2
-  `013_categorias.sql` y `compartido/` con pruebas; 3 API (productos, lote
-  y nombres); 4 formulario, Inventario y dibujos; 5 `sw.js`, desplegar e
-  iPhone.
+### Fase 18 — Categorías de producto y dibujos (V2-05; D-65)
+- **10 categorías** (`CATEGORIAS_PRODUCTO`, lista propia, no los grupos del
+  cuadrante): Verduras, Fruta, Carne, Pescado, Lácteos, Huevos, Legumbres,
+  Pasta y arroz, Despensa y Otros.
+- `013_categorias.sql`: `productos.categoria` y `lista_compra.categoria`
+  (`NOT NULL`, `'otros'` por defecto); lo que ya existe se rellena por el
+  nombre y, si no encaja, "Otros".
+- `categoriaPorNombre()` en `compartido/`: la lista fija de D-42
+  (`ALIMENTOS_COMUNES`) pasa a llevar su categoría, y unas palabras clave
+  ("pollo", "leche", "queso"…) cubren el resto; si no, "Otros". El
+  historial del hogar manda: un nombre que ya usó la casa recuerda su
+  categoría (`GET /api/productos/nombres` la devuelve).
+- Nuevo / editar producto (P-05): chips de categoría (**siempre una**), que
+  se elige sola al escribir el nombre mientras no la toques. En el ticket
+  (P-08), cada línea con su categoría propuesta igual (el prompt no cambia)
+  y un `<select>` para cambiarla.
+- Inventario (P-04): un **dibujo** de su categoría en cada fila (y en las de
+  Inicio); el menú del filtro gana un grupo "Categoría" (casillas, varias a
+  la vez, `?categoria=`), que se combina con la ubicación y también vale en
+  "Usar pronto". Los tuppers no tienen categoría: llevan su propio dibujo y
+  no salen al filtrar por categoría.
+- Lista de la compra (P-30): lo que falta por comprar, **agrupado por
+  categoría** (el orden de la lista, con su dibujo); lo comprado, abajo
+  como ahora. Las líneas guardan su categoría: la del producto si se añade
+  sola; si no, la del historial o `categoriaPorNombre()`.
+- Las herramientas del chat no cambian (D-64).
+- Preguntas para el paso 1: contestadas por el autor el 2026-11-28 (D-65);
+  los dibujos, aprobados en una muestra el mismo día.
+- Pasos: 1 documentación (D-65, P-04, P-05, P-08, P-30 y los dibujos); 2
+  `013_categorias.sql` y `compartido/` con pruebas; 3 API (productos, lote,
+  nombres y lista); 4 formulario, ticket, Inventario, Lista y dibujos; 5
+  `sw.js`, desplegar e iPhone.
 
 **Hecho cuando:**
 - al escribir "Espinacas" se propone Verduras, y un nombre que el hogar ya
   usó recuerda su categoría;
 - el filtro "Carne" solo enseña carne, y se combina con la ubicación y con
   "Usar pronto";
+- la Lista de la compra sale agrupada por categoría;
 - tras la migración, todos los productos que había tienen categoría;
 - un ticket guarda sus productos con categoría;
 - los dibujos tienen contraste en claro y en oscuro, y el lector no los
@@ -1689,6 +1704,7 @@ Reglas para todas las fases de la Versión 2 (D-60):
 | D-62 | 2026-11-26 | Portada "Hoy" y barra de seis pestañas (fase 15; cambia D-59 y D-61; las fases 15 a 20 de D-60 pasan a ser 16 a 21) | **Inicio** (`/`, P-32) es la pantalla principal: saludo, **Hoy comes** (la comida y la cena de hoy, con lo que falta, o "Elegir"), **Usar pronto** (las 3 más urgentes, o "Nada caduca pronto"), **Inventario** compacto (cuántas cosas hay en cada ubicación, y cada cifra abre el inventario con ese filtro; "Ver todo el inventario" y un "+" que abre Nuevo producto) y **Lista de la compra** ("N cosas por comprar"), en ese orden. **Botón grande** "Cocina con lo que caduca · N", flotando sobre la barra, solo en Inicio y solo si N > 0, que abre el Ayudante con la pregunta escrita sin enviarla; **se quita la tarjeta** del final del Inventario (D-61). El **inventario completo** pasa a `/inventario`, con los mismos filtros, y tiene su pestaña. **Barra:** seis pestañas dentro de la píldora flotante de D-59 (Inicio, Inventario, Lista, Recetas, Semana y **Ayudante**, que deja de ser un botón redondo aparte); la activa enseña su nombre solo desde 390 px (24.375em); por debajo, las seis son iconos iguales (unos 53 px) y la activa se distingue por la pastilla marino, con el nombre en la página para el lector. Desde 48em, la barra lateral de D-27 con las seis. Sin cambios en la API | Pedido por el autor (2026-11-26): con la compra del mes, la tarjeta del final del Inventario quedaba muy abajo, y el inventario no tiene por qué ser la portada. Eligió la portada "Hoy" entre cuatro (Hoy, Usar pronto primero, Cocina y Semana) porque junta aquello para lo que existe la app (no tirar comida, planificar y comprar) sin IA y con datos que ya se piden; el botón grande flotante, frente a un aviso arriba o a dejar la tarjeta solo en "Usar pronto". Eligió cinco pestañas (Inicio e Inventario por separado) y meter al Ayudante en la píldora: con el botón redondo aparte, a 375 px los iconos se quedaban en unos 42 px, menos de los 44 de `--tactil`. Con el nombre de la activa visible, "Inventario" o "Ayudante" dejaban a las demás en unos 41 a 43 px a 375 px; sin él, 53. |
 | D-63 | 2026-11-28 | Recetario con datos y filtros (fase 16; contesta sus preguntas del paso 1) | **Migración** `012_recetas_datos.sql` en `recetas`: `minutos SMALLINT` (opcional, **1 a 600**), `dificultad TEXT` (opcional, `facil`, `media` o `dificil`), `origen TEXT NOT NULL DEFAULT 'manual'` (`manual` o `ayudante`; rellena `ayudante` en las recetas que `tarjetas_chat` guardó, por su `resultado.recetaId`) y `favorita BOOLEAN NOT NULL DEFAULT false`. **"Guardadas" son las favoritas de la casa** y el chip se llama **"Favoritas"**: una estrella en Receta (`PATCH /api/recetas/:id/favorita`), la misma para todos los miembros, como el resto del recetario. **Sin etiquetas** (vegetariana, sin gluten…) por ahora. **Recetas (P-09):** chips en una fila que se desliza de lado, "Todas", "Favoritas", "Puedo hacerla ya" y "Del Ayudante", con su número, y a la derecha, fijo, el **icono de ordenar** (Recientes, como hasta ahora y por defecto; Más rápidas, con las que no tienen tiempo al final; y A-Z). Filtro y orden van en la URL. "Puedo hacerla ya" = sin nada en `ingredientesQueFaltan()` (fase 15: sin básicos ni "otra unidad"); cada fila dice "Tienes todo" o "Falta: cebolla y ajo" (hasta 2 nombres; si son más, "Faltan N ingredientes"). `GET /api/recetas` devuelve ya los ingredientes y los datos nuevos (una consulta con `json_agg`, como `leer_recetas`); el inventario, con `cargarInventarioCompleto()`. **Formulario (P-20):** tiempo en minutos (número, opcional) y dificultad (lista con "Sin indicar"). Guardar una tarjeta del Ayudante pone `origen = 'ayudante'` sin cambiar las herramientas (D-51); el tiempo y la dificultad de la IA, en la fase 17 | Elección del autor (2026-11-28). Las recetas son de la casa (D-49): una estrella compartida es una columna y no una tabla, y "Favoritas" va con la estrella (todo el recetario ya está guardado). Las etiquetas calculadas fallarían sin las categorías de los productos (fase 18). 600 minutos cubren un cocido largo o una olla lenta. El orden, en un menú como el filtro del Inventario (D-61), para no añadir otra fila. Con cuatro chips y su número, a 375 px no cabían en una fila: el scroll lateral ocupa poco alto, como en las apps de compras. |
 | D-64 | 2026-11-28 | Ayudante con contexto (fase 17; contesta sus preguntas del paso 1; excepción a D-51) | **Cabecera de contexto** sin IA en P-21: "Cocinando con lo que tienes · N ingredientes" y chips con lo que caduca antes (`usarPronto()`, hasta 5) que, al tocarlos, **escriben** "¿Qué puedo cocinar con …?" sin enviarla. **Preguntas rápidas**, en una fila que se desliza **encima del cuadro de texto** (siempre a mano): "¿Qué hago en 20 minutos?", "Cocina con lo que caduca", "Una cena ligera" y "Planifica mi semana"; se **envían** como un mensaje normal y gastan cuota. Se quitan los 3 ejemplos del estado vacío. **Herramientas:** `proponer_receta` con `minutos` (1 a 600 o null) y `dificultad` (o null), validados con `validarReceta()` (D-63); `leer_recetas` con minutos, dificultad y favorita. Las **instrucciones no cambian**. **Tarjeta de receta:** "40 min · Fácil · Para 2", "Tienes los N ingredientes" o lo que falta, y **"Cocinar esta →"**: la guarda (`origen = 'ayudante'`, como "Guardar receta") y abre el modo cocina `/receta/:id/cocinando` (P-31); ya guardada, "Cocinar esta" abre el modo cocina sin volver a guardar. **Conversaciones abiertas: siguen**, y pierden la caché una vez. **Cambio del 2026-11-28 (paso 4):** perder la caché no era lo único: cada bloque de razonamiento queda atado a las instrucciones, las herramientas y los mensajes que tenía delante, y si cambian Claude rechaza la conversación con un 400 ("Invalid `signature` in `thinking` block… bound to a different conversation"). Ya pasaba en producción desde D-59 (cambiaron las instrucciones) con las conversaciones de antes. El autor eligió **`drop_block` siempre**: `llamarClaude()` usa `anthropic.beta.messages.stream` con la beta `thinking-binding-controls-2026-08-01` y `thinking: { type: 'adaptive', block_binding: { prefix_mismatch_behavior: 'drop_block' } }`; Claude tira el razonamiento que ya no vale (y el de después) y vuelve a pensar una vez, y la conversación sigue. Si el historial no ha cambiado, no tira nada | Elección del autor (2026-11-28), tras ver las tres posiciones de los botones (encima del cuadro, solo con la conversación vacía o bajo la cabecera) en el Ayudante de Ana: encima del cuadro están siempre a mano, también en una conversación larga. Las preguntas rápidas se envían porque son preguntas cerradas (para eso son rápidas); los chips de lo que caduca solo escriben, porque son un punto de partida que la persona termina. "Cocinar esta" lleva al modo cocina, que es para lo que se elige una receta en el momento. Borrar las conversaciones al desplegar perdería el historial sin necesidad: perder la caché una vez cuesta unos céntimos. Dejar las instrucciones igual hace que solo cambien las herramientas (D-51). |
+| D-65 | 2026-11-28 | Categorías de producto y dibujos (fase 18; contesta sus preguntas del paso 1) | **Lista propia de 10** (`CATEGORIAS_PRODUCTO`, claves sin tilde, `ETIQUETAS_CATEGORIA`): `verduras`, `fruta`, `carne`, `pescado`, `lacteos`, `huevos`, `legumbres`, `pasta_arroz`, `despensa` (conservas, aceite, especias, harina…) y `otros`; **no** se une con los 8 grupos del cuadrante (D-50). **Siempre hay una:** columna `categoria TEXT NOT NULL DEFAULT 'otros'` en `productos` y en `lista_compra` (migración `013_categorias`, que rellena lo que hay por el nombre con una copia de la tabla de palabras). **Propuesta:** el historial del hogar (el último producto con esa clave de nombre) y, si no, `categoriaPorNombre()` (`ALIMENTOS_COMUNES` con su categoría y palabras clave); se elige sola al escribir el nombre mientras la persona no la toque. **Ticket:** la misma propuesta en cada línea y un `<select>` para cambiarla; el prompt y el esquema del ticket **no cambian** (R-17, D-47). **Inventario:** el filtro por categoría va **en el mismo menú** que la ubicación (otro grupo de casillas, `?categoria=carne&categoria=pescado`, y "Carne ✗" debajo), se combina con la ubicación y también vale en "Usar pronto"; los tuppers no tienen categoría (salen sin filtro de categoría). **Dibujos:** 10 SVG propios de trazo (24 × 24, como los iconos de D-55), más uno de tupper, en un círculo de 44 px con `--color-superficie-2` y el trazo `--color-primario-texto`, `aria-hidden`, en cada fila del Inventario, de Inicio y de la Lista. **Lista de la compra:** lo que falta, agrupado por categoría en el orden de la lista (título y dibujo por grupo); lo comprado, abajo sin agrupar. Las herramientas del chat no cambian | Elección del autor (2026-11-28). Las categorías sirven para comprar y ordenar la casa; los grupos del cuadrante, para el equilibrio del menú (carne blanca y roja no ayudan en el súper, y ahí faltan fruta y lácteos). Que siempre haya una hace que el filtro y el dibujo funcionen siempre ("Otros" cuando no se sabe). En el menú del filtro no se añade otra fila a una pantalla ya llena, como dejó previsto D-61. Proponerla por el nombre no gasta IA ni toca el prompt del ticket. Los dibujos, aprobados en una muestra a 375 px en claro y oscuro. |
 
 ### 11.2 Propuestas (aceptadas el 2026-10-19 como D-16 a D-26; P-12 pasa a la fase B)
 
