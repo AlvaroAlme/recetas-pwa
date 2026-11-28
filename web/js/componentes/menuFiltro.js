@@ -103,9 +103,17 @@ export function crearMenuFiltro({ leyenda, opciones, elegidas, alCambiar }) {
     }
   }
 
-  /** @param {FocusEvent} evento Si el foco se va a otra parte de la página, cierro. */
+  /**
+   * Si el foco se va a otra parte de la página (con Tab), cierro. Pero si se
+   * va a algo que me contiene (la pantalla, con tabindex="-1"), no: es que he
+   * tocado el texto de una casilla, que no recibe el foco, y el navegador se
+   * lo da al contenedor más cercano. Si cerrase, la casilla no se marcaría.
+   * Un toque fuera de verdad ya lo cierra alTocarFuera.
+   * @param {FocusEvent} evento
+   */
   function alPerderFoco(evento) {
-    if (evento.relatedTarget && !elemento.contains(evento.relatedTarget)) cerrar();
+    const destino = evento.relatedTarget;
+    if (destino && !elemento.contains(destino) && !destino.contains(elemento)) cerrar();
   }
 
   /**
