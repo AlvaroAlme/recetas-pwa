@@ -7,6 +7,10 @@
  * un bloque), no un menú de ARIA: dentro hay casillas normales, que el lector
  * ya sabe leer y que se manejan con Tab y Espacio. Se cierra con Escape, al
  * tocar fuera, al sacar el foco o con el mismo icono.
+ *
+ * Con `unica` (el orden de Recetas, D-63), en vez de casillas son radios: se
+ * elige una sola, con las flechas del teclado, y el icono se rellena cuando
+ * la elegida no es la de por defecto.
  */
 import { el } from '../dom.js';
 import { crearIcono } from './iconos.js';
@@ -19,15 +23,27 @@ let contador = 0;
  *   leyenda: string,
  *   opciones: { valor: string, etiqueta: string }[],
  *   elegidas: string[],
- *   alCambiar: (elegidas: string[]) => void
+ *   alCambiar: (elegidas: string[]) => void,
+ *   icono?: 'filtrar' | 'ordenar',
+ *   unica?: boolean,
+ *   porDefecto?: string
  * }} opciones leyenda: lo que lee el lector en el icono y el título del menú
- *   ("Filtrar por ubicación").
+ *   ("Filtrar por ubicación"). unica: radios en vez de casillas; porDefecto,
+ *   la opción con la que el icono NO se rellena.
  * @returns {{ elemento: HTMLElement, ponerElegidas: (elegidas: string[]) => void }}
  */
-export function crearMenuFiltro({ leyenda, opciones, elegidas, alCambiar }) {
+export function crearMenuFiltro({ leyenda, opciones, elegidas, alCambiar, icono = 'filtrar', unica = false, porDefecto }) {
   const id = `menu-filtro-${++contador}`;
   const casillas = opciones.map(({ valor }) =>
-    el('input', { class: 'casilla__entrada', type: 'checkbox', value: valor, checked: elegidas.includes(valor), onchange: cambiar })
+    el('input', {
+      class: 'casilla__entrada',
+      type: unica ? 'radio' : 'checkbox',
+      // Los radios con el mismo name son un grupo: se elige uno.
+      name: unica ? id : undefined,
+      value: valor,
+      checked: elegidas.includes(valor),
+      onchange: cambiar,
+    })
   );
   const menu = el(
     'fieldset',
@@ -45,7 +61,7 @@ export function crearMenuFiltro({ leyenda, opciones, elegidas, alCambiar }) {
       'aria-controls': id,
       onclick: () => (menu.hidden ? abrir() : cerrar()),
     },
-    crearIcono('filtrar')
+    crearIcono(icono)
   );
   const elemento = el('div', { class: 'menu-filtro', onkeydown: alPulsarTecla, onfocusout: alPerderFoco }, boton, menu);
   actualizarBoton();
@@ -57,10 +73,18 @@ export function crearMenuFiltro({ leyenda, opciones, elegidas, alCambiar }) {
 
   /**
    * El icono se rellena si hay algo filtrado, y el lector oye cuántas:
-   * "Filtrar por ubicación, 2 elegidas".
+   * "Filtrar por ubicación, 2 elegidas". Con `unica`, se rellena si no es
+   * la de por defecto, y el lector oye cuál: "Ordenar, Más rápidas".
    */
   function actualizarBoton() {
-    const cuantas = leerElegidas().length;
+    const elegidasAhora = leerElegidas();
+    if (unica) {
+      const elegida = opciones.find(({ valor }) => valor === elegidasAhora[0]);
+      boton.classList.toggle('menu-filtro__boton--activo', Boolean(elegida) && elegida.valor !== porDefecto);
+      boton.setAttribute('aria-label', elegida ? `${leyenda}, ${elegida.etiqueta}` : leyenda);
+      return;
+    }
+    const cuantas = elegidasAhora.length;
     boton.classList.toggle('menu-filtro__boton--activo', cuantas > 0);
     let nombre = leyenda;
     if (cuantas === 1) nombre = `${leyenda}, 1 elegida`;
@@ -76,7 +100,8 @@ export function crearMenuFiltro({ leyenda, opciones, elegidas, alCambiar }) {
   function abrir() {
     menu.hidden = false;
     boton.setAttribute('aria-expanded', 'true');
-    casillas[0].focus();
+    // Con radios, el foco va a la elegida (así las flechas siguen desde ella).
+    (casillas.find((casilla) => unica && casilla.checked) ?? casillas[0]).focus();
     // Un toque fuera lo cierra. Lo escucho solo mientras está abierto.
     document.addEventListener('pointerdown', alTocarFuera);
   }

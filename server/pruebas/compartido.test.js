@@ -7,7 +7,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatearCantidad, textoMinutos } from '../../compartido/formato.js';
+import { formatearCantidad, partesReceta, textoMinutos } from '../../compartido/formato.js';
 import { normalizar } from '../../compartido/texto.js';
 import { ubicacionesPosibles } from '../../compartido/ubicaciones.js';
 import {
@@ -90,6 +90,14 @@ describe('textoMinutos (D-63)', () => {
     assert.equal(textoMinutos(60), '1 h');
     assert.equal(textoMinutos(90), '1 h 30 min');
     assert.equal(textoMinutos(600), '10 h');
+  });
+
+  it('partesReceta da solo lo que la receta tiene', () => {
+    assert.deepEqual(partesReceta({ minutos: 40, dificultad: 'facil' }), ['40 min', 'Fácil']);
+    assert.deepEqual(partesReceta({ minutos: null, dificultad: 'dificil' }), ['Difícil']);
+    assert.deepEqual(partesReceta({ minutos: null, dificultad: null }), []);
+    // Una receta del chat sin estos campos (aún no los propone, fase 17).
+    assert.deepEqual(partesReceta({}), []);
   });
 });
 

@@ -1716,6 +1716,74 @@ textarea.campo__entrada {
 .receta__despensa[hidden] {
   display: none;
 }
+
+/* ============ Recetario con datos y filtros (P-09, P-11, P-20, D-63) ============ */
+/* P-09: la fila de chips (que se desliza de lado) y, fija a su derecha, el
+   icono de ordenar. */
+.recetas__filtros {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-s);
+  margin-bottom: var(--espacio-l);
+}
+.recetas__chips {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  /* Hueco arriba y abajo para que el anillo del foco no se corte. */
+  padding-block: 4px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  /* Se desvanece por la derecha: se ve que hay más chips si deslizas. */
+  mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+}
+.recetas__chips::-webkit-scrollbar {
+  display: none;
+}
+.recetas__chips .selector {
+  margin: 0;
+}
+.recetas__chips .selector__opciones {
+  flex-wrap: nowrap;
+  /* Lo mismo a los lados, y el último chip no queda bajo el desvanecido. */
+  padding-inline: 4px 24px;
+}
+.recetas__chips .chip {
+  flex: none;
+  white-space: nowrap;
+  scroll-snap-align: start;
+}
+/* La estrella delante del nombre de una favorita. */
+.fila__estrella {
+  display: inline-flex;
+  vertical-align: -0.1em;
+  margin-right: var(--espacio-xs);
+  color: var(--color-primario-texto);
+}
+.fila__estrella .icono {
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+}
+/* P-11: la estrella y el lápiz, juntos en la cabecera. Rellena si es favorita. */
+.cabecera__acciones {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-xs);
+}
+.boton-estrella[aria-pressed='true'] .icono {
+  fill: currentColor;
+}
+.receta__datos {
+  margin: var(--espacio-s) 0 0;
+}
+/* P-20: tiempo y dificultad, uno al lado del otro (como cantidad y unidad). */
+.formulario__pareja {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--espacio-s);
+  align-items: start;
+}
 /* ============ Modo cocina (P-31, D-61) ============ */
 .cocinando {
   display: flex;

@@ -799,7 +799,7 @@ Las recetas que propone la IA son tarjetas de P-21 (`TarjetaReceta`). Esta panta
 - Resumen bajo el título: "Tienes todo" (`exito`) o "Te faltan N ingredientes" (`aviso`), contando **`falta` y `poco`**. `otra_unidad` no cuenta: sí lo tienes, y "La he cocinado" preguntará cuánto has gastado.
 - Se calcula **al abrir**, con los productos y los tuppers del hogar recién pedidos a la API (si alguien de la casa acaba de gastar algo, ya sale).
 - El lápiz de la cabecera (`aria-label` "Editar receta") → `/receta/:id/editar` (P-20).
-- **Fase 16 (D-63):** a la izquierda del lápiz, la **estrella** (`.boton-icono` con `aria-pressed`, `aria-label` "Favorita"; rellena de tinte si lo es) → `PATCH /api/recetas/:id/favorita`; si falla, vuelve a como estaba y sale el aviso. Bajo el nombre, antes del resumen: "40 min · Fácil · Para 4 personas" (solo lo que tenga).
+- **Fase 16 (D-63):** a la izquierda del lápiz, la **estrella** (`.boton-icono` con `aria-pressed`, `aria-label` "Favorita"; rellena de tinte si lo es) → `PATCH /api/recetas/:id/favorita`; si falla, vuelve a como estaba y sale el aviso. Bajo el nombre, antes del resumen: "40 min · Fácil" (solo lo que tenga; `partesReceta()`). Las raciones no: ya van en el resumen o en el selector "− N raciones +". Como va en `crearVistaReceta()`, también sale en el Plan del día.
 - `‹Borrar receta›` (botón fantasma, al final) con `confirmar()`: "Borrar receta" / "Se borrará «Tortilla de patatas». No se puede deshacer." / `[Borrar]` peligroso → vuelve a Recetas con "✓ «Tortilla de patatas» borrada."
 - El pie **solo** tiene `[La he cocinado]` → `/cocinar?receta=:id` (P-12).
 - **Fase 14 (D-61):**

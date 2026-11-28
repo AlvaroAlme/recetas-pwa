@@ -11,7 +11,7 @@
  */
 import { buscarProductos, convertir, esBasico, escalarIngredientes, esPronto, estadoIngrediente, ingredientesQueFaltan } from '/compartido/cocina.js';
 import { MAX_RACIONES, MIN_RACIONES } from '/compartido/constantes.js';
-import { avisoCaducidad, formatearCantidad } from '/compartido/formato.js';
+import { avisoCaducidad, formatearCantidad, partesReceta } from '/compartido/formato.js';
 import { el } from '../dom.js';
 import { crearIcono } from './iconos.js';
 import { conMarca } from './ui/index.js';
@@ -100,6 +100,10 @@ export function crearVistaReceta({
   const selector = conRaciones && receta.raciones !== null ? crearSelectorRaciones() : null;
 
   const resumen = el('p', { class: 'receta__resumen' });
+  // "40 min · Fácil" (D-63), si la receta lo tiene. Las raciones no: ya van
+  // en el resumen o en el selector.
+  const partes = partesReceta(receta);
+  const datos = partes.length > 0 ? el('p', { class: 'receta__datos tono--tenue' }, partes.join(' · ')) : null;
   const ingredientes = el('ul', { class: 'receta__ingredientes' });
   const despensa = el('p', { class: 'receta__despensa tono--tenue' });
 
@@ -209,6 +213,7 @@ export function crearVistaReceta({
   return el(
     'div',
     { class: 'receta' },
+    datos,
     resumen,
     selector,
     el(

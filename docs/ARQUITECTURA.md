@@ -1443,13 +1443,19 @@ Reglas para todas las fases de la Versión 2 (D-60):
   `MIN_MINUTOS`/`MAX_MINUTOS`, `DIFICULTADES` y `ETIQUETAS_DIFICULTAD` en
   constantes, `validarReceta()` con `minutos` y `dificultad`,
   `textoMinutos()` en `formato.js`; 282 pruebas; la migración, aplicada solo
-  en desarrollo y comprobada en una transacción deshecha); 3 API (hecho el
-  2026-11-28: `listarRecetas()` con ingredientes y datos nuevos,
-  `marcarFavorita()` y su `PATCH`, `insertarReceta(…, origen)` con
-  'ayudante' al guardar una tarjeta; probado contra el servidor con Ana y
-  Dani); 3 API (`/api/recetas` con los datos nuevos
-  y los ingredientes, `PATCH /api/recetas/:id/favorita` y guardar tarjeta);
-  4 formulario, lista y detalle; 5 `sw.js`, desplegar e iPhone.
+  en desarrollo y comprobada en una transacción deshecha); 3 API
+  (`/api/recetas` con los datos nuevos y los ingredientes, `PATCH
+  /api/recetas/:id/favorita` y guardar tarjeta; hecho el 2026-11-28:
+  `listarRecetas()` con ingredientes y datos nuevos, `marcarFavorita()` y su
+  `PATCH`, `insertarReceta(…, origen)` con 'ayudante' al guardar una
+  tarjeta; probado contra el servidor con Ana y Dani);
+  4 formulario, lista y detalle (hecho el 2026-11-28: `pantallas/recetas.js`
+  reescrita, `partesReceta()` en `formato.js`, `crearMenuFiltro()` con
+  `unica` (radios) para el orden, iconos `estrella` y `ordenar`, la estrella
+  en `receta.js` (cambia al momento y vuelve atrás si falla) y "40 min ·
+  Fácil" en `crearVistaReceta()`, que también se ve en el Plan del día;
+  axe con 0 fallos en Recetas, el menú de orden, Receta y el formulario,
+  claro y oscuro, a 375 px); 5 `sw.js`, desplegar e iPhone.
 
 **Hecho cuando:**
 - se crea a mano una receta de 20 minutos y "Fácil", y se ve en la lista y

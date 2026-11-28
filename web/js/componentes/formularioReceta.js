@@ -1,13 +1,14 @@
 /**
  * @file Formulario de alta y edición de una receta (P-20, D-49): nombre,
- * raciones (opcional), una fila por ingrediente (nombre, cantidad y unidad)
- * y los pasos en un área de texto, uno por línea.
+ * raciones (opcional), tiempo y dificultad (opcionales, D-63), una fila por
+ * ingrediente (nombre, cantidad y unidad) y los pasos en un área de texto,
+ * uno por línea.
  *
  * Valido con validarReceta(), LA MISMA que usa el servidor (D-40): mismas
  * reglas y mismos mensajes, también los de cada fila ("ingredientes.2.cantidad").
  * Aquí no llamo a la API: me pasan alGuardar() y la pantalla decide qué hacer.
  */
-import { MAX_INGREDIENTES_RECETA, MAX_LONGITUD_NOMBRE, UNIDADES } from '/compartido/constantes.js';
+import { DIFICULTADES, ETIQUETAS_DIFICULTAD, MAX_INGREDIENTES_RECETA, MAX_LONGITUD_NOMBRE, UNIDADES } from '/compartido/constantes.js';
 import { validarReceta } from '/compartido/validacion.js';
 import { mensajeDeError } from '../api.js';
 import { el } from '../dom.js';
@@ -74,6 +75,22 @@ export function crearFormularioReceta({ inicial, textoBoton, alGuardar, buscarHi
     valor: inicial?.raciones ? String(inicial.raciones) : undefined,
     ayuda: 'Solo para saber para cuántas personas es.',
     atributos: { placeholder: 'Ej. 4', inputmode: 'numeric', autocomplete: 'off' },
+  });
+  // Tiempo y dificultad (D-63), uno al lado del otro, como cantidad y unidad.
+  const minutos = crearCampo({
+    etiqueta: ['Tiempo ', el('span', { class: 'campo__opcional' }, '(opcional)')],
+    nombre: 'minutos',
+    valor: inicial?.minutos ? String(inicial.minutos) : undefined,
+    ayuda: 'En minutos, de principio a fin.',
+    atributos: { placeholder: 'Ej. 40', inputmode: 'numeric', autocomplete: 'off' },
+  });
+  const dificultad = crearCampo({
+    etiqueta: ['Dificultad ', el('span', { class: 'campo__opcional' }, '(opcional)')],
+    nombre: 'dificultad',
+    elemento: 'select',
+    // '' = "Sin indicar": al leer el formulario se convierte en null.
+    valor: inicial?.dificultad ?? '',
+    opciones: [{ valor: '', etiqueta: 'Sin indicar' }, ...DIFICULTADES.map((valor) => ({ valor, etiqueta: ETIQUETAS_DIFICULTAD[valor] }))],
   });
 
   // Ingredientes: la lista de filas, su error general y el botón de añadir.
@@ -193,12 +210,16 @@ export function crearFormularioReceta({ inicial, textoBoton, alGuardar, buscarHi
     const valor = (campo) => campo.querySelector('.campo__entrada').value;
     const enviadas = filas.filter((fila) => valor(fila.nombre).trim() !== '' || valor(fila.cantidad).trim() !== '');
     const textoRaciones = valor(raciones).trim();
+    const textoMinutos = valor(minutos).trim();
     return {
       enviadas,
       datos: {
         nombre: valor(nombre),
         // Vacío = no lo sé. Si escribo "4,5" o "dos", validarReceta() dirá qué pasa.
         raciones: textoRaciones === '' ? null : Number(textoRaciones.replace(',', '.')),
+        // Igual con los minutos: "12,5" llega como 12.5 y validarReceta() lo rechaza.
+        minutos: textoMinutos === '' ? null : Number(textoMinutos.replace(',', '.')),
+        dificultad: valor(dificultad) || null,
         ingredientes: enviadas.map((fila) => ({
           nombre: valor(fila.nombre),
           // En España escribimos "0,5": lo paso a 0.5. Vacío da 0 y el validador lo rechaza.
@@ -221,6 +242,8 @@ export function crearFormularioReceta({ inicial, textoBoton, alGuardar, buscarHi
     const campos = [
       ['nombre', nombre],
       ['raciones', raciones],
+      ['minutos', minutos],
+      ['dificultad', dificultad],
       ...filas.flatMap((fila) => {
         const i = filasEnviadas.indexOf(fila);
         // Una fila vacía que no mandé no puede tener errores: la limpio.
@@ -287,6 +310,7 @@ export function crearFormularioReceta({ inicial, textoBoton, alGuardar, buscarHi
     avisoGeneral,
     nombre,
     raciones,
+    el('div', { class: 'formulario__pareja' }, minutos, dificultad),
     el(
       'section',
       { class: 'ingredientes', 'aria-labelledby': 'titulo-ingredientes' },

@@ -21,6 +21,10 @@ const TRAZOS = {
   // Menos y más: cambiar las raciones de una receta (D-61).
   menos: ['M5 12h14'],
   mas: ['M12 5v14M5 12h14'],
+  // Una estrella: receta favorita de la casa (D-63). Rellena con CSS cuando lo es.
+  estrella: ['M12 3.5l2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.95 6.75 19.7l1-5.85L3.5 9.7l5.9-.9z'],
+  // Dos flechas, arriba y abajo: ordenar una lista (Recetas, D-63).
+  ordenar: ['M7 4v16M3.5 16.5L7 20l3.5-3.5', 'M17 20V4M13.5 7.5L17 4l3.5 3.5'],
 };
 
 /**

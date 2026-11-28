@@ -2,6 +2,7 @@
  * @file Pantalla Receta (P-11): una receta con "qué me falta" calculado al
  * abrirla, con TODO el inventario de la casa recién pedido (si alguien acaba
  * de gastar algo, ya sale). Desde aquí: Editar, Borrar y "La he cocinado".
+ * Desde la fase 16 (D-63), la estrella de favorita, en la cabecera.
  */
 import { UBICACIONES } from '/compartido/constantes.js';
 import { api, mensajeDeError } from '../api.js';
@@ -46,6 +47,36 @@ export function pantallaReceta({ parametros }) {
     crearIcono('editar')
   );
 
+  // La estrella (D-63), a la izquierda del lápiz. Un botón con aria-pressed:
+  // el lector dice "Favorita, botón de alternar, activado".
+  const botonEstrella = el(
+    'button',
+    { class: 'boton-icono boton-estrella', type: 'button', 'aria-label': 'Favorita', title: 'Favorita', 'aria-pressed': 'false', hidden: true },
+    crearIcono('estrella')
+  );
+  // Si falla la estrella, el aviso sale arriba de la receta.
+  const avisoEstrella = el('div');
+  let favorita = false;
+
+  /**
+   * Pongo o quito la estrella. La cambio YA en pantalla (no espero a la red)
+   * y, si el servidor falla, la dejo como estaba y lo digo.
+   */
+  async function cambiarFavorita() {
+    const antes = favorita;
+    favorita = !antes;
+    botonEstrella.setAttribute('aria-pressed', String(favorita));
+    avisoEstrella.replaceChildren();
+    try {
+      await api.patch(`/recetas/${id}/favorita`, { favorita });
+    } catch (error) {
+      favorita = antes;
+      botonEstrella.setAttribute('aria-pressed', String(favorita));
+      avisoEstrella.replaceChildren(crearAviso({ mensaje: mensajeDeError(error, 'No se ha podido cambiar la favorita.') }));
+    }
+  }
+  botonEstrella.addEventListener('click', cambiarFavorita);
+
   async function cargar() {
     zona.replaceChildren(crearCarga('Cargando…'));
     let receta;
@@ -63,12 +94,16 @@ export function pantallaReceta({ parametros }) {
     vista.titulo = receta.nombre;
     ponerTitulo(receta.nombre);
     botonEditar.hidden = false;
+    favorita = receta.favorita;
+    botonEstrella.setAttribute('aria-pressed', String(favorita));
+    botonEstrella.hidden = false;
     // El pie (P-11, D-61): "La he cocinado" (secundario) y "Empezar a cocinar" (principal).
     const botonCocinado = el('a', { class: 'boton boton--secundario', href: urlCocinado(receta, receta.raciones) }, 'La he cocinado');
     const botonEmpezar = el('a', { class: 'boton boton--primario', href: urlEmpezar(receta, receta.raciones) }, 'Empezar a cocinar');
     // replaceChildren es del navegador: un undefined lo pintaría como texto. Por eso el "...[]".
     zona.replaceChildren(
       ...(mensaje ? [crearAviso({ tipo: 'exito', mensaje: `✓ ${mensaje}` })] : []),
+      avisoEstrella,
       crearVistaReceta({
         receta,
         productos: inventario.productos,
@@ -157,7 +192,14 @@ export function pantallaReceta({ parametros }) {
   }
 
   /** @type {import('../router.js').Vista} */
-  const vista = { titulo: 'Receta', contenido: zona, pie: [ranuraBoton], accion: botonEditar, atras: '/recetas' };
+  const vista = {
+    titulo: 'Receta',
+    contenido: zona,
+    pie: [ranuraBoton],
+    // La cabecera tiene un solo hueco a la derecha: la estrella y el lápiz van juntos.
+    accion: el('div', { class: 'cabecera__acciones' }, botonEstrella, botonEditar),
+    atras: '/recetas',
+  };
   cargar();
   return vista;
 }

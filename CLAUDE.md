@@ -134,8 +134,17 @@ Paso 3 hecho (2026-11-28, lo escribió Claude a petición del autor):
 (`leerFavorita()`: solo booleanos); `insertarReceta(…, origen)`, y el chat
 guarda con 'ayudante'; `PUT` no toca origen ni estrella. Probado contra el
 servidor con Ana y Dani (404 en otra casa) y recetas de prueba borradas.
-**Siguiente:** paso 4, formulario (tiempo y dificultad), lista (chips con
-scroll lateral, orden, "Falta: …") y detalle (estrella y "40 min · Fácil").
+Paso 4 hecho (2026-11-28, lo escribió Claude a petición del autor):
+`pantallas/recetas.js` (chips en `.recetas__chips` con scroll lateral y
+desvanecido, orden con `crearMenuFiltro({ unica: true })`, filtro y orden
+en la URL, "Falta: …" con `ingredientesQueFaltan()`), estrella en Receta
+(`aria-pressed`, al momento y vuelve atrás si falla), tiempo y dificultad en
+el formulario (`.formulario__pareja`) y `partesReceta()`. `sw.js` en
+`app-v62`. axe 0. Ojo al probar con Playwright: la página en `127.0.0.1`
+manda su propio Origin y el servidor da 403 en las escrituras; se arregla
+en la prueba con `route.fetch()` y la cabecera `origin` de `localhost`.
+**Siguiente:** paso 5, desplegar (la migración 012 entra en producción con
+el push) y probar en el iPhone.
 
 **Rebranding a Stockpot (D-59): hecho, desplegado y probado en el
 iPhone** (2026-11-25, lo escribió Claude a petición del autor; fases 0 a 7

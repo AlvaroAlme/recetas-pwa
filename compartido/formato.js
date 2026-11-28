@@ -5,7 +5,7 @@
 
 /** @typedef {import('./constantes.js').Unidad} Unidad */
     import { diasHasta, isoATexto } from './fechas.js';
-import { DIAS_USAR_PRONTO } from './constantes.js';
+import { DIAS_USAR_PRONTO, ETIQUETAS_DIFICULTAD } from './constantes.js';
 
 /**
  * Cantidad lista para enseñar, en formato español y con su unidad:
@@ -35,6 +35,19 @@ export function textoMinutos(minutos) {
   const resto = minutos % 60;
   if (horas === 0) return `${resto} min`;
   return resto === 0 ? `${horas} h` : `${horas} h ${resto} min`;
+}
+
+/**
+ * El tiempo y la dificultad de una receta, lo que tenga, para unirlos con
+ * " · " (D-63): ['40 min', 'Fácil'], ['Media'] o [].
+ * @param {{ minutos?: number | null, dificultad?: import('./constantes.js').Dificultad | null }} receta
+ * @returns {string[]}
+ */
+export function partesReceta({ minutos = null, dificultad = null }) {
+  const partes = [];
+  if (minutos) partes.push(textoMinutos(minutos));
+  if (dificultad) partes.push(ETIQUETAS_DIFICULTAD[dificultad]);
+  return partes;
 }
 
 /**
