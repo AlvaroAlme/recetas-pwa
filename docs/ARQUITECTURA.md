@@ -572,11 +572,11 @@ Leyenda: **TX** = transacción (o todo, o nada). 🔑 = exige sesión.
 | Método y ruta | Cuerpo | Respuesta | Errores | Validación / TX |
 |---|---|---|---|---|
 | `GET /api/productos?ubicacion=nevera` 🔑 | — | 200 `{ productos: [...] }` | 400 | Ubicación de la lista. Mismo orden que `listarProductos()` |
-| `GET /api/productos/nombres?q=lec` 🔑 | — | 200 `{ nombres: [{ nombre, unidad, ubicacion }] }` (≤ 8) | 400 | Autocompletado del nombre (D-42). `q` de 2 a 80 caracteres; nombres del hogar (también agotados) que **contienen** el texto (`ILIKE`, con `%` y `_` escapados), con la unidad y la ubicación de la última vez, los más recientes primero. Va **antes** que `/:id` |
+| `GET /api/productos/nombres?q=lec` 🔑 | — | 200 `{ nombres: [{ nombre, unidad, ubicacion, categoria }] }` (≤ 8; `categoria` desde D-65: la de la última vez) | 400 | Autocompletado del nombre (D-42). `q` de 2 a 80 caracteres; nombres del hogar (también agotados) que **contienen** el texto (`ILIKE`, con `%` y `_` escapados), con la unidad y la ubicación de la última vez, los más recientes primero. Va **antes** que `/:id` |
 | `GET /api/productos/:id` 🔑 | — | 200 `{ producto }` | 404 | id entero positivo |
-| `POST /api/productos` 🔑 | `{ nombre, cantidad, unidad, ubicacion, fechaCaducidad }` | 201 `{ producto }` | 400 | Como `FormularioProducto`: nombre de 1 a 80, cantidad > 0 y ≤ 100 000, fecha válida o `null` |
-| `POST /api/productos/lote` 🔑 | `{ clave, productos: [ ... ≤ 100 ] }` | 201 `{ creados: n }` | 400, 409 | **TX** (guardar ticket); idempotente por `clave` (P-06) |
-| `PUT /api/productos/:id` 🔑 | los 5 campos | 200 `{ producto }` | 400, 404 | — |
+| `POST /api/productos` 🔑 | `{ nombre, cantidad, unidad, ubicacion, fechaCaducidad, categoria? }` | 201 `{ producto }` (con `categoria`) | 400 | Como `FormularioProducto`: nombre de 1 a 80, cantidad > 0 y ≤ 100 000, fecha válida o `null`; `categoria` una de `CATEGORIAS_PRODUCTO` o, si no llega, `categoriaPorNombre()` (D-65) |
+| `POST /api/productos/lote` 🔑 | `{ clave, productos: [ ... ≤ 100 ] }` | 201 `{ creados: n }` | 400, 409 | **TX** (guardar ticket); idempotente por `clave` (P-06); cada producto con su `categoria?` como en el alta |
+| `PUT /api/productos/:id` 🔑 | los 5 campos y `categoria?` | 200 `{ producto }` | 400, 404 | Sin `categoria`, la del nombre (D-65) |
 | `PATCH /api/productos/:id` 🔑 | `{ ubicacion }` | 200 `{ producto }` | 400, 404 | Mover |
 | `DELETE /api/productos/:id` 🔑 | — | 204 | 404 | — |
 | `GET /api/inventario` 🔑 | — | 200 `{ productos, tuppers }` (no agotados ni consumidos) | — | Para "qué me falta" y "La he cocinado" (`leerInventarioCompleto()`) |
@@ -594,8 +594,8 @@ Leyenda: **TX** = transacción (o todo, o nada). 🔑 = exige sesión.
 
 | Método y ruta | Cuerpo | Respuesta | Errores | Validación |
 |---|---|---|---|---|
-| `GET /api/lista` 🔑 | — | 200 `{ lineas: [{ id, nombre, cantidad, unidad, origen, creadaEn, compradaEn }] }` | — | Sin tachar primero (las últimas apuntadas arriba) y después las tachadas (las últimas tachadas arriba) |
-| `POST /api/lista` 🔑 | `{ nombre, cantidad?, unidad? }` | 201 `{ linea, yaEstaba: false }` o 200 `{ linea, yaEstaba: true }` | 400, 409 `LISTA_LLENA` | `validarLineaLista()`: cantidad y unidad, las dos o ninguna. Si ya está sin tachar (misma clave de nombre, D-54), devuelve la que había. Como mucho `MAX_LINEAS_LISTA` (200) sin tachar |
+| `GET /api/lista` 🔑 | — | 200 `{ lineas: [{ id, nombre, cantidad, unidad, origen, categoria, creadaEn, compradaEn }] }` | — | Sin tachar primero (las últimas apuntadas arriba) y después las tachadas (las últimas tachadas arriba) |
+| `POST /api/lista` 🔑 | `{ nombre, cantidad?, unidad? }` | 201 `{ linea, yaEstaba: false }` o 200 `{ linea, yaEstaba: true }` | 400, 409 `LISTA_LLENA` | `validarLineaLista()`: cantidad y unidad, las dos o ninguna. La `categoria` la pone el servidor (D-65): la del último producto de la casa con ese nombre o `categoriaPorNombre()`; las que se apuntan solas, la del producto. Si ya está sin tachar (misma clave de nombre, D-54), devuelve la que había. Como mucho `MAX_LINEAS_LISTA` (200) sin tachar |
 | `PATCH /api/lista/:id` 🔑 | `{ comprada: boolean }` | 200 `{ linea }` | 400, 404 | Tachar conserva la hora si ya lo estaba. Al destachar, si ya hay otra igual sin tachar, se borra esta y se devuelve la otra (el `id` cambia) |
 | `DELETE /api/lista/comprados` 🔑 | — | 200 `{ borradas }` | — | "Borrar comprados" |
 | `DELETE /api/lista/:id` 🔑 | — | 204 | 404 | — |
@@ -1567,7 +1567,12 @@ Reglas para todas las fases de la Versión 2 (D-60):
   la lista y si no la primera palabra conocida, en singular),
   `validarProducto()` con `categoria` (si no llega, la del nombre),
   `migrar.js` con migraciones `.js` y `013_categorias.js`, aplicada solo en
-  desarrollo: los 11 productos de Ana bien clasificados; 299 pruebas); 3 API (productos, lote,
+  desarrollo: los 11 productos de Ana bien clasificados; 299 pruebas); 3 API
+  (hecho el 2026-11-29: `categoria` en `COLUMNAS` y `aProducto()`, en el
+  alta, la edición y el lote; `sugerirNombres()` la devuelve; la Lista la
+  guarda con `categoriaDeLinea()` (historial o nombre) y `anadirSola()`
+  con la del producto, también desde "La he cocinado"; probado contra el
+  servidor con Ana y borrado); 3 API (productos, lote,
   nombres y lista); 4 formulario, ticket, Inventario, Lista y dibujos; 5
   `sw.js`, desplegar e iPhone.
 

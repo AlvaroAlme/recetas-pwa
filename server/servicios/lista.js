@@ -10,6 +10,7 @@
  * tener dos "leche entera" sin tachar en la misma casa, ni "turrón de
  * chocolate" y "turrón chocolate" (claveNombre() quita las palabras vacías).
  */
+import { categoriaPorNombre } from '../../compartido/categorias.js';
 import { DIAS_LISTA_COMPRADAS, MAX_LINEAS_LISTA } from '../../compartido/constantes.js';
 import { claveNombre } from '../../compartido/texto.js';
 import { pool } from '../bd/pool.js';
@@ -23,11 +24,12 @@ import { ErrorApi } from '../errores.js';
  * @property {number | null} cantidad
  * @property {import('../../compartido/constantes.js').Unidad | null} unidad
  * @property {'manual' | 'auto'} origen 'auto' = la añadió Stockpot (P-30: "Añadida sola").
+ * @property {import('../../compartido/constantes.js').Categoria} categoria Para agruparla (D-65).
  * @property {Date} creadaEn
  * @property {Date | null} compradaEn null = sin tachar.
  */
 
-const COLUMNAS = 'id, nombre, cantidad, unidad, origen, creada_en, comprada_en';
+const COLUMNAS = 'id, nombre, cantidad, unidad, origen, categoria, creada_en, comprada_en';
 
 /**
  * Convierte una fila de la base de datos en una LineaLista de la API.
@@ -42,6 +44,7 @@ function aLinea(fila) {
     cantidad: fila.cantidad === null ? null : Number(fila.cantidad),
     unidad: fila.unidad,
     origen: fila.origen,
+    categoria: fila.categoria,
     creadaEn: fila.creada_en,
     compradaEn: fila.comprada_en,
   };
@@ -62,6 +65,25 @@ export async function listarLista(hogarId) {
     [hogarId]
   );
   return rows.map(aLinea);
+}
+
+/**
+ * La categoría de una línea apuntada a mano (D-65): la del último producto
+ * de la casa con ese nombre (lo que la casa ya decidió) y, si no hay
+ * ninguno, la del nombre.
+ * @param {number} hogarId
+ * @param {string} nombre
+ * @returns {Promise<import('../../compartido/constantes.js').Categoria>}
+ */
+async function categoriaDeLinea(hogarId, nombre) {
+  const { rows } = await pool.query(
+    `SELECT categoria FROM productos
+      WHERE hogar_id = $1 AND lower(nombre) = lower($2)
+      ORDER BY fecha_alta DESC
+      LIMIT 1`,
+    [hogarId, nombre]
+  );
+  return rows[0]?.categoria ?? categoriaPorNombre(nombre);
 }
 
 /**
@@ -89,12 +111,13 @@ export async function anadirLinea(hogarId, usuarioId, { nombre, cantidad, unidad
   // ON CONFLICT: si otra persona la ha apuntado justo ahora, entre mi
   // búsqueda y este INSERT, el índice único lo para y no se repite. La
   // condición del WHERE es la del índice parcial (si no, no lo encuentra).
+  const categoria = await categoriaDeLinea(hogarId, nombre);
   const { rows } = await pool.query(
-    `INSERT INTO lista_compra (hogar_id, nombre, nombre_normalizado, cantidad, unidad, origen, creada_por)
-     VALUES ($1, $2, $3, $4, $5, 'manual', $6)
+    `INSERT INTO lista_compra (hogar_id, nombre, nombre_normalizado, cantidad, unidad, origen, creada_por, categoria)
+     VALUES ($1, $2, $3, $4, $5, 'manual', $6, $7)
      ON CONFLICT (hogar_id, nombre_normalizado) WHERE comprada_en IS NULL DO NOTHING
      RETURNING ${COLUMNAS}`,
-    [hogarId, nombre, nombreNormalizado, cantidad, unidad, usuarioId]
+    [hogarId, nombre, nombreNormalizado, cantidad, unidad, usuarioId, categoria]
   );
   if (rows.length > 0) return { linea: aLinea(rows[0]), yaEstaba: false };
   return { linea: /** @type {LineaLista} */ (await buscarPendiente(hogarId, nombreNormalizado)), yaEstaba: true };
@@ -205,18 +228,19 @@ export async function tacharAlEntrar(cliente, hogarId, nombres) {
  * @param {import('pg').PoolClient} cliente
  * @param {number} hogarId
  * @param {number} usuarioId Quien ha gastado (queda como creada_por).
- * @param {{ nombre: string, cantidad: number, unidad: string }} producto
+ * @param {{ nombre: string, cantidad: number, unidad: string, categoria: import('../../compartido/constantes.js').Categoria }} producto
  */
-export async function anadirSola(cliente, hogarId, usuarioId, { nombre, cantidad, unidad }) {
+export async function anadirSola(cliente, hogarId, usuarioId, { nombre, cantidad, unidad, categoria }) {
   // INSERT … SELECT … WHERE: solo inserta si la cuenta de pendientes no ha
   // llegado al máximo. Con SELECT, PostgreSQL no sabe de qué tipo es cada $n
   // (en VALUES lo deduce de la columna): por eso los ::bigint, ::text…
+  // La categoría es la del producto que se acaba (D-65).
   await cliente.query(
-    `INSERT INTO lista_compra (hogar_id, nombre, nombre_normalizado, cantidad, unidad, origen, creada_por)
-     SELECT $1::bigint, $2::text, $3::text, $4::numeric, $5::text, 'auto', $6::bigint
+    `INSERT INTO lista_compra (hogar_id, nombre, nombre_normalizado, cantidad, unidad, origen, creada_por, categoria)
+     SELECT $1::bigint, $2::text, $3::text, $4::numeric, $5::text, 'auto', $6::bigint, $8::text
       WHERE (SELECT count(*) FROM lista_compra WHERE hogar_id = $1 AND comprada_en IS NULL) < $7::int
      ON CONFLICT (hogar_id, nombre_normalizado) WHERE comprada_en IS NULL DO NOTHING`,
-    [hogarId, nombre, claveNombre(nombre), cantidad, unidad, usuarioId, MAX_LINEAS_LISTA]
+    [hogarId, nombre, claveNombre(nombre), cantidad, unidad, usuarioId, MAX_LINEAS_LISTA, categoria]
   );
 }
 

@@ -265,7 +265,7 @@ export async function cocinar(hogarId, usuarioId, clave, descuentos, tuppersCons
       // Bloqueo las filas hasta el COMMIT, siempre en el mismo orden (ORDER BY
       // id): dos personas cocinando a la vez nunca se esperan en círculo.
       const { rows } = await cliente.query(
-        `SELECT id, nombre, cantidad, unidad, cantidad_inicial FROM productos
+        `SELECT id, nombre, cantidad, unidad, cantidad_inicial, categoria FROM productos
           WHERE hogar_id = $1 AND id = ANY($2::bigint[]) AND NOT agotado
           ORDER BY id
           FOR UPDATE`,
@@ -287,7 +287,12 @@ export async function cocinar(hogarId, usuarioId, clave, descuentos, tuppersCons
         // Si con esto se está acabando (10 %, o 1 unidad), a la lista de la compra (D-54).
         const referencia = fila.cantidad_inicial === null ? null : Number(fila.cantidad_inicial);
         if (cruzaUmbral(Number(fila.cantidad), restante, referencia, fila.unidad)) {
-          await lista.anadirSola(cliente, hogarId, usuarioId, { nombre: fila.nombre, cantidad: referencia, unidad: fila.unidad });
+          await lista.anadirSola(cliente, hogarId, usuarioId, {
+            nombre: fila.nombre,
+            cantidad: referencia,
+            unidad: fila.unidad,
+            categoria: fila.categoria,
+          });
         }
       }
 

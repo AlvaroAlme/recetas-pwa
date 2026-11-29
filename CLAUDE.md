@@ -187,8 +187,15 @@ vieja no rompe), y la primera **migración en JS** (`013_categorias.js`; el
 autor la eligió frente a copiar las palabras en SQL): `migrar.js` acepta
 `.js` con `migrar(cliente)` en la misma transacción. Aplicada SOLO en
 desarrollo y comprobada; 299 pruebas.
-**Siguiente:** paso 3, la API (productos, lote, nombres y lista con su
-categoría).
+Paso 3 hecho (2026-11-29, lo escribió Claude a petición del autor): la API
+guarda y devuelve `categoria` en productos (alta, edición, lote, listado),
+`GET /api/productos/nombres` la recuerda (la de la última vez) y la Lista
+la pone sola (`categoriaDeLinea()`: historial de la casa o nombre; las
+automáticas, la del producto). Probado contra el servidor con Ana.
+Ojo: `npm.cmd run dev` se reinicia varias veces al arrancar (`--watch` ve
+cambios en `node_modules`); si da ECONNRESET, esperar unos segundos.
+**Siguiente:** paso 4, formulario (chips de categoría), ticket (`<select>`),
+Inventario (dibujos y filtro por categoría en el menú), Lista agrupada.
 
 **Rebranding a Stockpot (D-59): hecho, desplegado y probado en el
 iPhone** (2026-11-25, lo escribió Claude a petición del autor; fases 0 a 7

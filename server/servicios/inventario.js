@@ -34,7 +34,7 @@ import { conClave } from './operaciones.js';
 // zona horaria y en UTC puede cambiar de día.
 const COLUMNAS = `
   id, nombre, cantidad, unidad, ubicacion, fecha_alta,
-  to_char(fecha_caducidad, 'YYYY-MM-DD') AS fecha_caducidad, agotado`;
+  to_char(fecha_caducidad, 'YYYY-MM-DD') AS fecha_caducidad, agotado, categoria`;
 
 /**
  * Convierte una fila de la base de datos en un Producto de la API.
@@ -52,6 +52,7 @@ function aProducto(fila) {
     fechaAlta: fila.fecha_alta,
     fechaCaducidad: fila.fecha_caducidad,
     agotado: fila.agotado,
+    categoria: fila.categoria,
   };
 }
 
@@ -100,10 +101,10 @@ export async function crearProducto(hogarId, datos) {
   return conTransaccion(async (cliente) => {
     // $3 dos veces: la cantidad de ahora es la inicial.
     const { rows } = await cliente.query(
-      `INSERT INTO productos (hogar_id, nombre, cantidad, cantidad_inicial, unidad, ubicacion, fecha_caducidad)
-       VALUES ($1, $2, $3, $3, $4, $5, $6)
+      `INSERT INTO productos (hogar_id, nombre, cantidad, cantidad_inicial, unidad, ubicacion, fecha_caducidad, categoria)
+       VALUES ($1, $2, $3, $3, $4, $5, $6, $7)
        RETURNING ${COLUMNAS}`,
-      [hogarId, datos.nombre, datos.cantidad, datos.unidad, datos.ubicacion, datos.fechaCaducidad]
+      [hogarId, datos.nombre, datos.cantidad, datos.unidad, datos.ubicacion, datos.fechaCaducidad, datos.categoria]
     );
     await lista.tacharAlEntrar(cliente, hogarId, [datos.nombre]);
     return aProducto(rows[0]);
@@ -138,16 +139,21 @@ export async function actualizarProducto(hogarId, usuarioId, id, datos) {
     const { rows } = await cliente.query(
       `UPDATE productos
           SET nombre = $3, cantidad = $4, unidad = $5, ubicacion = $6,
-              fecha_caducidad = $7, agotado = false,
+              fecha_caducidad = $7, agotado = false, categoria = $8,
               cantidad_inicial = CASE WHEN unidad = $5 THEN GREATEST(cantidad_inicial, $4) ELSE $4 END
         WHERE id = $1 AND hogar_id = $2
         RETURNING ${COLUMNAS}, cantidad_inicial`,
-      [id, hogarId, datos.nombre, datos.cantidad, datos.unidad, datos.ubicacion, datos.fechaCaducidad]
+      [id, hogarId, datos.nombre, datos.cantidad, datos.unidad, datos.ubicacion, datos.fechaCaducidad, datos.categoria]
     );
     const referencia = Number(rows[0].cantidad_inicial);
     const mismaUnidad = antes[0].unidad === datos.unidad;
     if (mismaUnidad && cruzaUmbral(Number(antes[0].cantidad), datos.cantidad, referencia, datos.unidad)) {
-      await lista.anadirSola(cliente, hogarId, usuarioId, { nombre: datos.nombre, cantidad: referencia, unidad: datos.unidad });
+      await lista.anadirSola(cliente, hogarId, usuarioId, {
+        nombre: datos.nombre,
+        cantidad: referencia,
+        unidad: datos.unidad,
+        categoria: datos.categoria,
+      });
     }
     return aProducto(rows[0]);
   });
@@ -199,9 +205,9 @@ export async function crearProductos(hogarId, usuarioId, clave, productos) {
     conClave(cliente, clave, usuarioId, async () => {
       for (const datos of productos) {
         await cliente.query(
-          `INSERT INTO productos (hogar_id, nombre, cantidad, cantidad_inicial, unidad, ubicacion, fecha_caducidad)
-           VALUES ($1, $2, $3, $3, $4, $5, $6)`,
-          [hogarId, datos.nombre, datos.cantidad, datos.unidad, datos.ubicacion, datos.fechaCaducidad]
+          `INSERT INTO productos (hogar_id, nombre, cantidad, cantidad_inicial, unidad, ubicacion, fecha_caducidad, categoria)
+           VALUES ($1, $2, $3, $3, $4, $5, $6, $7)`,
+          [hogarId, datos.nombre, datos.cantidad, datos.unidad, datos.ubicacion, datos.fechaCaducidad, datos.categoria]
         );
       }
       // Lo que estaba en la lista de la compra y ha entrado con el ticket.
@@ -213,20 +219,21 @@ export async function crearProductos(hogarId, usuarioId, clave, productos) {
 
 /**
  * Nombres que el hogar ya ha usado y que contienen el texto, para sugerirlos
- * mientras se escribe (D-42). De cada nombre devuelvo la unidad y la
- * ubicación de la ÚLTIMA vez. Incluyo los agotados: la leche se acaba, pero
- * la vuelves a comprar.
+ * mientras se escribe (D-42). De cada nombre devuelvo la unidad, la
+ * ubicación y la categoría (D-65) de la ÚLTIMA vez: así la casa "recuerda"
+ * dónde lo pone y qué es. Incluyo los agotados: la leche se acaba, pero la
+ * vuelves a comprar.
  * @param {number} hogarId
  * @param {string} texto Ya validado (de 2 a 80 caracteres).
- * @returns {Promise<{ nombre: string, unidad: string, ubicacion: string }[]>} Como mucho 8.
+ * @returns {Promise<{ nombre: string, unidad: string, ubicacion: string, categoria: string }[]>} Como mucho 8.
  */
 export async function sugerirNombres(hogarId, texto) {
   // En LIKE, % y _ son comodines. Si el usuario los escribe, los escapo con \
   // para que cuenten como letras normales.
   const patron = `%${texto.replace(/[\\%_]/g, '\\$&')}%`;
   const { rows } = await pool.query(
-    `SELECT nombre, unidad, ubicacion
-       FROM (SELECT DISTINCT ON (lower(nombre)) nombre, unidad, ubicacion, fecha_alta
+    `SELECT nombre, unidad, ubicacion, categoria
+       FROM (SELECT DISTINCT ON (lower(nombre)) nombre, unidad, ubicacion, categoria, fecha_alta
                FROM productos
               WHERE hogar_id = $1 AND nombre ILIKE $2
               ORDER BY lower(nombre), fecha_alta DESC) AS ultimos
