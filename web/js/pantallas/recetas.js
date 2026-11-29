@@ -108,14 +108,12 @@ export function pantallaRecetas({ consulta }) {
   });
   // La fila de chips se desliza de lado; el menú de ordenar, fuera de ella, no.
   const fila = el('div', { class: 'recetas__chips' }, selector);
+  // Un menú con un solo grupo, de radios (D-63; desde D-65 los menús van por grupos).
   const menuOrden = crearMenuFiltro({
     leyenda: 'Ordenar',
     icono: 'ordenar',
-    unica: true,
-    porDefecto: 'recientes',
-    opciones: ORDENES,
-    elegidas: [orden],
-    alCambiar: ([valor]) => {
+    grupos: [{ clave: 'orden', leyenda: 'Ordenar', unica: true, porDefecto: 'recientes', opciones: ORDENES, elegidas: [orden] }],
+    alCambiar: (_clave, [valor]) => {
       orden = /** @type {OrdenRecetas} */ (valor);
       cambiarVista();
     },

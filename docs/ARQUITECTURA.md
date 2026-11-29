@@ -1572,7 +1572,20 @@ Reglas para todas las fases de la Versión 2 (D-60):
   alta, la edición y el lote; `sugerirNombres()` la devuelve; la Lista la
   guarda con `categoriaDeLinea()` (historial o nombre) y `anadirSola()`
   con la del producto, también desde "La he cocinado"; probado contra el
-  servidor con Ana y borrado); 3 API (productos, lote,
+  servidor con Ana y borrado); 4 formulario, ticket, Inventario, Lista y
+  dibujos (hecho el 2026-11-29: `componentes/dibujos.js` con
+  `crearDibujo()`, `crearFila({ dibujo })` en Inventario e Inicio;
+  `crearMenuFiltro()` pasa a **grupos** (`{ clave, leyenda, opciones,
+  elegidas, unica?, dosColumnas? }`, `mostrarGrupo()`), con Ubicación y
+  Categoría en el Inventario y el orden de Recetas como un grupo `unica`;
+  `vistaInventario.js` con `?categoria=` y `urlVuelta(ubicacion,
+  categoria)`; chips de categoría en el formulario, que siguen al nombre o
+  a la sugerencia del historial hasta que pulses uno; un `<select>` en cada
+  línea del ticket (ahí, solo por el nombre: el historial pediría una
+  consulta por línea); la Lista agrupada con un `h2` y su dibujo por
+  categoría; `sw.js` en `app-v64`; axe con 0 fallos en Inventario, su menú,
+  "Usar pronto" filtrado, Inicio, Nuevo producto y la Lista, claro y
+  oscuro, a 375 px); 3 API (productos, lote,
   nombres y lista); 4 formulario, ticket, Inventario, Lista y dibujos; 5
   `sw.js`, desplegar e iPhone.
 

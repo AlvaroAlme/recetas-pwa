@@ -629,11 +629,36 @@ input:focus-visible + .chip {
 .menu-filtro__menu[hidden] {
   display: none;
 }
-.menu-filtro__menu .casilla {
+/* Cada grupo (Ubicación, Categoría, D-65) es un fieldset sin borde; entre
+   dos grupos que se ven, una raya. */
+.menu-filtro__grupo {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.menu-filtro__grupo[hidden] {
+  display: none;
+}
+.menu-filtro__grupo:not([hidden]) ~ .menu-filtro__grupo:not([hidden]) {
+  margin-top: var(--espacio-s);
+  padding-top: var(--espacio-s);
+  border-top: 1px solid var(--color-borde);
+}
+.menu-filtro__opciones {
   clear: both;
 }
+/* Las 10 categorías, en dos columnas: el menú no se va de la pantalla. */
+.menu-filtro__grupo--dos .menu-filtro__opciones {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--espacio-m);
+}
+.menu-filtro__grupo--dos {
+  width: min(20rem, calc(100vw - 2 * var(--espacio-l) - 2 * var(--espacio-l)));
+}
 /* Un <legend> va montado sobre el borde del <fieldset>. Flotando, el
-   navegador lo trata como un bloque normal y queda dentro del menú; las
+   navegador lo trata como un bloque normal y queda dentro del grupo; las
    casillas van debajo (clear). */
 .menu-filtro__leyenda {
   float: left;
@@ -642,6 +667,23 @@ input:focus-visible + .chip {
   font-size: var(--texto-secundario);
   font-weight: var(--peso-fuerte);
   color: var(--color-texto-secundario);
+}
+
+/* ============ Dibujos de categoría (D-65) ============ */
+/* El círculo de 44 px con el dibujo: decorativo (aria-hidden). */
+.dibujo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--tactil);
+  height: var(--tactil);
+  border-radius: 50%;
+  background: var(--color-superficie-2);
+  color: var(--color-primario-texto);
+}
+.dibujo svg {
+  width: 26px;
+  height: 26px;
 }
 
 /* ============ Lista y filas ============ */
@@ -1644,6 +1686,26 @@ textarea.campo__entrada {
 }
 .lista-compra__zona .seccion {
   margin-block: var(--espacio-l) 0;
+}
+/* Lo que falta, por categoría (D-65): un título con su dibujo por grupo. */
+.lista-compra__grupo + .lista-compra__grupo {
+  margin-top: var(--espacio-l);
+}
+.lista-compra__titulo-grupo {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-s);
+  margin: 0 0 var(--espacio-s);
+  font-size: var(--texto-cuerpo);
+  font-weight: var(--peso-fuerte);
+}
+.lista-compra__titulo-grupo .dibujo {
+  width: 36px;
+  height: 36px;
+}
+.lista-compra__titulo-grupo .dibujo svg {
+  width: 22px;
+  height: 22px;
 }
 /* Una línea: el botón que tacha ocupa todo menos la ✗. La raya de abajo
    va en el <li>, como en las filas de siempre. */

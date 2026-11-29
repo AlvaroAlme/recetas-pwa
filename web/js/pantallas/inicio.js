@@ -20,6 +20,7 @@ import { avisoCaducidad, formatearCantidad } from '/compartido/formato.js';
 import { ETIQUETAS_TIPO, nombrePlato, textoDiaLargo } from '/compartido/plan.js';
 import { ETIQUETAS_UBICACION } from '/compartido/ubicaciones.js';
 import { api } from '../api.js';
+import { crearDibujo } from '../componentes/dibujos.js';
 import { crearIcono } from '../componentes/iconos.js';
 import { crearAviso, crearCarga, crearFila } from '../componentes/ui/index.js';
 import { el } from '../dom.js';
@@ -213,12 +214,20 @@ export function pantallaInicio() {
     const filas = pronto.slice(0, MAX_PRONTO_INICIO).map((cosa) => {
       if (cosa.tipo === 'tupper') {
         const aviso = avisoCaducidad(cosa.tupper.fechaLimite);
-        return crearFila({ href: `/tupper/${cosa.tupper.id}`, titulo: cosa.tupper.nombre, subtitulo: aviso.texto, tono: aviso.tono, detalle: 'Tupper' });
+        return crearFila({
+          href: `/tupper/${cosa.tupper.id}`,
+          dibujo: crearDibujo('tupper'),
+          titulo: cosa.tupper.nombre,
+          subtitulo: aviso.texto,
+          tono: aviso.tono,
+          detalle: 'Tupper',
+        });
       }
       const { producto } = cosa;
       const aviso = avisoCaducidad(producto.fechaCaducidad);
       return crearFila({
         href: `/producto/${producto.id}`,
+        dibujo: crearDibujo(producto.categoria),
         titulo: producto.nombre,
         subtitulo: aviso.texto,
         tono: aviso.tono,

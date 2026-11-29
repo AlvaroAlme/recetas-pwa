@@ -11,18 +11,24 @@
  * vista y el filtro van en la URL (/inventario?filtro=pronto,
  * /inventario?ubicacion=nevera&ubicacion=congelador): así, al volver de un
  * producto con "Atrás", sigues en la misma vista.
+ *
+ * Fase 18 (D-65): cada fila lleva el dibujo de su categoría, y el menú del
+ * filtro tiene un segundo grupo, "Categoría" (?categoria=carne), que vale
+ * también en "Usar pronto". Los tuppers no tienen categoría: con alguna
+ * categoría elegida, no salen.
  */
 import { usarPronto } from '/compartido/cocina.js';
-import { UBICACIONES } from '/compartido/constantes.js';
+import { CATEGORIAS_PRODUCTO, ETIQUETAS_CATEGORIA, UBICACIONES } from '/compartido/constantes.js';
 import { avisoCaducidad, formatearCantidad } from '/compartido/formato.js';
 import { ETIQUETAS_UBICACION } from '/compartido/ubicaciones.js';
 import { mensajeDeError } from '../api.js';
+import { crearDibujo } from '../componentes/dibujos.js';
 import { crearMenuFiltro } from '../componentes/menuFiltro.js';
 import { conMarca, crearAviso, crearCarga, crearFila, crearMarca, crearSelector, crearSinConexion, crearVacio } from '../componentes/ui/index.js';
 import { mostrarTickGuardado } from '../componentes/tickGuardado.js';
 import { el } from '../dom.js';
 import { tomarMensaje } from '../router.js';
-import { leerUbicaciones, recordarVistaInventario, urlInventario } from '../vistaInventario.js';
+import { leerCategorias, leerUbicaciones, recordarVistaInventario, urlInventario } from '../vistaInventario.js';
 import { cargarInventarioCompleto } from './receta.js';
 
 /**
@@ -59,7 +65,8 @@ export function pantallaInventario({ consulta }) {
   /** @type {'todo' | 'pronto'} */
   let filtro = consulta.get('filtro') === 'pronto' ? 'pronto' : 'todo';
   let ubicaciones = leerUbicaciones(consulta);
-  recordarVistaInventario(ubicaciones, filtro);
+  let categorias = leerCategorias(consulta);
+  recordarVistaInventario(ubicaciones, filtro, categorias);
 
   /** Todo el inventario de la casa, tal como llegó. Al cambiar de vista no lo vuelvo a pedir. */
   let datos = null;
@@ -69,12 +76,27 @@ export function pantallaInventario({ consulta }) {
   // Las cuentas de los chips ("· 12"): las relleno al pintar.
   const cuentaTodo = el('span', { class: 'chip__cuenta' });
   const cuentaPronto = el('span', { class: 'chip__cuenta' });
+  // Dos grupos en el mismo menú (D-65): la ubicación (solo en "Todo") y la categoría.
   const menuFiltro = crearMenuFiltro({
-    leyenda: 'Filtrar por ubicación',
-    opciones: UBICACIONES.map((valor) => ({ valor, etiqueta: ETIQUETAS_UBICACION[valor] })),
-    elegidas: ubicaciones,
-    alCambiar: (elegidas) => {
-      ubicaciones = elegidas;
+    leyenda: 'Filtrar',
+    grupos: [
+      {
+        clave: 'ubicacion',
+        leyenda: 'Ubicación',
+        opciones: UBICACIONES.map((valor) => ({ valor, etiqueta: ETIQUETAS_UBICACION[valor] })),
+        elegidas: ubicaciones,
+      },
+      {
+        clave: 'categoria',
+        leyenda: 'Categoría',
+        dosColumnas: true,
+        opciones: CATEGORIAS_PRODUCTO.map((valor) => ({ valor, etiqueta: ETIQUETAS_CATEGORIA[valor] })),
+        elegidas: categorias,
+      },
+    ],
+    alCambiar: (clave, elegidas) => {
+      if (clave === 'ubicacion') ubicaciones = elegidas;
+      else categorias = elegidas;
       cambiarVista();
     },
   });
@@ -123,16 +145,19 @@ export function pantallaInventario({ consulta }) {
   function pintar() {
     botonNuevo.setAttribute('href', enlaceNuevo('producto'));
     botonTupper.setAttribute('href', enlaceNuevo('tupper'));
-    // El filtro de ubicación solo es de "Todo".
-    menuFiltro.elemento.hidden = filtro !== 'todo';
+    // El filtro de ubicación solo es de "Todo"; el de categoría, de las dos.
+    menuFiltro.mostrarGrupo('ubicacion', filtro === 'todo');
     pintarElegidas();
     if (!datos) return;
 
-    const filtrar = (cosa) => ubicaciones.length === 0 || ubicaciones.includes(cosa.ubicacion);
-    const productos = datos.productos.filter(filtrar).sort(porAlta);
-    const tuppers = datos.tuppers.filter(filtrar).sort(porAlta);
-    // "Usar pronto" es siempre de toda la casa.
-    const pronto = usarPronto(datos.productos, datos.tuppers);
+    const enUbicacion = (cosa) => ubicaciones.length === 0 || ubicaciones.includes(cosa.ubicacion);
+    const enCategoria = (producto) => categorias.length === 0 || categorias.includes(producto.categoria);
+    // Un tupper no tiene categoría: con alguna elegida, no sale.
+    const tuppersVisibles = categorias.length === 0 ? datos.tuppers : [];
+    const productos = datos.productos.filter((producto) => enUbicacion(producto) && enCategoria(producto)).sort(porAlta);
+    const tuppers = tuppersVisibles.filter(enUbicacion).sort(porAlta);
+    // "Usar pronto" es de toda la casa (sin ubicación), pero sí con categoría.
+    const pronto = usarPronto(datos.productos.filter(enCategoria), tuppersVisibles);
     ponerCuenta(cuentaTodo, productos.length + tuppers.length);
     ponerCuenta(cuentaPronto, pronto.length);
     const lista = filtro === 'pronto' ? crearVistaPronto(pronto) : crearVistaTodo(productos, tuppers);
@@ -140,29 +165,50 @@ export function pantallaInventario({ consulta }) {
     zona.replaceChildren(lista);
   }
 
-  /** "Nevera ✗ Congelador ✗": un botón por ubicación filtrada, que la quita. */
+  /**
+   * "Nevera ✗ Carne ✗": un botón por cada cosa filtrada, que la quita. Las
+   * ubicaciones solo en "Todo"; las categorías, siempre (D-65).
+   */
   function pintarElegidas() {
-    elegidas.hidden = filtro !== 'todo' || ubicaciones.length === 0;
+    const deUbicacion = filtro === 'todo' ? ubicaciones : [];
+    elegidas.hidden = deUbicacion.length === 0 && categorias.length === 0;
     elegidas.replaceChildren(
-      ...ubicaciones.map((ubicacion) =>
-        el(
-          'button',
-          {
-            class: 'chip chip--quitar',
-            type: 'button',
-            'aria-label': `Quitar el filtro ${ETIQUETAS_UBICACION[ubicacion]}`,
-            onclick: () => {
-              ubicaciones = ubicaciones.filter((otra) => otra !== ubicacion);
-              menuFiltro.ponerElegidas(ubicaciones);
-              cambiarVista();
-              // El botón que tenía el foco ya no existe: lo llevo al icono.
-              menuFiltro.elemento.querySelector('button').focus();
-            },
-          },
-          ETIQUETAS_UBICACION[ubicacion],
-          crearMarca('mal')
-        )
+      ...deUbicacion.map((ubicacion) =>
+        crearQuitar(ETIQUETAS_UBICACION[ubicacion], () => {
+          ubicaciones = ubicaciones.filter((otra) => otra !== ubicacion);
+          menuFiltro.ponerElegidas('ubicacion', ubicaciones);
+        })
+      ),
+      ...categorias.map((categoria) =>
+        crearQuitar(ETIQUETAS_CATEGORIA[categoria], () => {
+          categorias = categorias.filter((otra) => otra !== categoria);
+          menuFiltro.ponerElegidas('categoria', categorias);
+        })
       )
+    );
+  }
+
+  /**
+   * Un chip "Nevera ✗" que quita ese filtro.
+   * @param {string} etiqueta
+   * @param {() => void} quitar Cambia el filtro (y las casillas del menú).
+   */
+  function crearQuitar(etiqueta, quitar) {
+    return el(
+      'button',
+      {
+        class: 'chip chip--quitar',
+        type: 'button',
+        'aria-label': `Quitar el filtro ${etiqueta}`,
+        onclick: () => {
+          quitar();
+          cambiarVista();
+          // El botón que tenía el foco ya no existe: lo llevo al icono.
+          menuFiltro.elemento.querySelector('button').focus();
+        },
+      },
+      etiqueta,
+      crearMarca('mal')
     );
   }
 
@@ -210,7 +256,7 @@ export function pantallaInventario({ consulta }) {
   function crearVistaPronto(cosas) {
     if (cosas.length === 0) {
       return crearVacio({
-        titulo: 'Nada caduca pronto',
+        titulo: categorias.length > 0 ? `Nada de ${textoCategorias()} caduca pronto` : 'Nada caduca pronto',
         descripcion: 'Lo que caduque en 3 días o menos saldrá aquí.',
       });
     }
@@ -221,9 +267,15 @@ export function pantallaInventario({ consulta }) {
     );
   }
 
+  /** "Carne", "Carne o Pescado" (D-65). */
+  function textoCategorias() {
+    return new Intl.ListFormat('es', { type: 'disjunction' }).format(categorias.map((categoria) => ETIQUETAS_CATEGORIA[categoria]));
+  }
+
   function crearEstadoVacio() {
     let titulo = 'Inventario vacío';
-    if (ubicaciones.length > 1) titulo = 'No hay nada en estas ubicaciones';
+    if (categorias.length > 0) titulo = `No hay nada de ${textoCategorias()}`;
+    else if (ubicaciones.length > 1) titulo = 'No hay nada en estas ubicaciones';
     // "Congelador" es masculino: no vale añadir "vacía" a cualquier ubicación.
     else if (ubicaciones[0] === 'congelador') titulo = 'Congelador vacío';
     else if (ubicaciones.length === 1) titulo = `${ETIQUETAS_UBICACION[ubicaciones[0]]} vacía`;
@@ -267,6 +319,7 @@ export function pantallaInventario({ consulta }) {
     const aviso = avisoCaducidad(tupper.fechaLimite);
     return crearFila({
       href: `/tupper/${tupper.id}`,
+      dibujo: crearDibujo('tupper'),
       titulo: tupper.nombre,
       lugar: lugar(tupper.ubicacion),
       subtitulo: aviso.texto,
@@ -279,6 +332,7 @@ export function pantallaInventario({ consulta }) {
     const aviso = producto.fechaCaducidad ? avisoCaducidad(producto.fechaCaducidad) : null;
     return crearFila({
       href: `/producto/${producto.id}`,
+      dibujo: crearDibujo(producto.categoria),
       titulo: producto.nombre,
       lugar: lugar(producto.ubicacion),
       subtitulo: aviso?.texto,
@@ -301,8 +355,8 @@ export function pantallaInventario({ consulta }) {
   function cambiarVista() {
     // El mensaje ("«Leche» borrado…") era de la vista anterior: lo quito.
     if (avisoMensaje) avisoMensaje.remove();
-    recordarVistaInventario(ubicaciones, filtro);
-    history.replaceState(history.state, '', urlInventario(ubicaciones, filtro));
+    recordarVistaInventario(ubicaciones, filtro, categorias);
+    history.replaceState(history.state, '', urlInventario(ubicaciones, filtro, categorias));
     pintar();
   }
 

@@ -203,16 +203,18 @@ export function recomendarEnSelector(selector, valores) {
  * tono: null es un texto normal en gris (los resúmenes de Perfil).
  * `lugar` ("Nevera") sale en gris bajo el título, cuando la lista mezcla
  * ubicaciones (Inventario en Todo, D-61).
- * @param {{ href: string, titulo: string, lugar?: string, subtitulo?: string, tono?: string | null, detalle?: string }} opciones
+ * `dibujo` (D-65): el círculo de su categoría, a la izquierda (decorativo).
+ * @param {{ href: string, titulo: string | Node | (string | Node)[], lugar?: string, subtitulo?: string, tono?: string | null, detalle?: string, dibujo?: Node }} opciones
  * @returns {HTMLLIElement}
  */
-export function crearFila({ href, titulo, lugar, subtitulo, tono = 'tenue', detalle }) {
+export function crearFila({ href, titulo, lugar, subtitulo, tono = 'tenue', detalle, dibujo }) {
   return el(
     'li',
     {},
     el(
       'a',
       { class: 'fila', href },
+      dibujo,
       el(
         'span',
         { class: 'fila__textos' },

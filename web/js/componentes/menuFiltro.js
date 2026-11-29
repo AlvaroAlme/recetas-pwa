@@ -1,56 +1,80 @@
 /**
- * @file MenuFiltro (P-04, D-61): un icono de filtrar que abre, justo debajo,
- * un menú con casillas. Se pueden marcar varias; ninguna quiere decir "sin
- * filtro". Cada cambio se aplica al momento, sin botón de "Aplicar".
+ * @file MenuFiltro (P-04, D-61): un icono que abre, justo debajo, un menú
+ * con casillas. Se pueden marcar varias; ninguna quiere decir "sin filtro".
+ * Cada cambio se aplica al momento, sin botón de "Aplicar".
  *
  * Es el patrón "disclosure" (un botón con aria-expanded que enseña y esconde
  * un bloque), no un menú de ARIA: dentro hay casillas normales, que el lector
  * ya sabe leer y que se manejan con Tab y Espacio. Se cierra con Escape, al
  * tocar fuera, al sacar el foco o con el mismo icono.
  *
- * Con `unica` (el orden de Recetas, D-63), en vez de casillas son radios: se
- * elige una sola, con las flechas del teclado, y el icono se rellena cuando
- * la elegida no es la de por defecto.
+ * Desde la fase 18 (D-65) el menú tiene GRUPOS: en el Inventario,
+ * "Ubicación" y "Categoría", cada uno en su <fieldset> con su leyenda. Un
+ * grupo se puede esconder (la ubicación no vale en "Usar pronto").
+ *
+ * Un grupo `unica` (el orden de Recetas, D-63) lleva radios en vez de
+ * casillas: se elige uno, con las flechas del teclado, y el icono se rellena
+ * cuando el elegido no es el de por defecto.
  */
 import { el } from '../dom.js';
 import { crearIcono } from './iconos.js';
 
-/** Para que cada menú tenga su id (aria-controls). */
+/** Para que cada menú tenga su id (aria-controls) y sus radios su name. */
 let contador = 0;
+
+/**
+ * @typedef {Object} GrupoFiltro
+ * @property {string} clave Con la que me avisan los cambios ("ubicacion", "categoria"…).
+ * @property {string} leyenda Lo que sale encima de sus casillas ("Ubicación").
+ * @property {{ valor: string, etiqueta: string }[]} opciones
+ * @property {string[]} elegidas
+ * @property {boolean} [unica] Radios en vez de casillas.
+ * @property {string} [porDefecto] Con `unica`: la opción con la que el icono NO se rellena.
+ * @property {boolean} [dosColumnas] Las casillas en dos columnas (las 10 categorías).
+ */
 
 /**
  * @param {{
  *   leyenda: string,
- *   opciones: { valor: string, etiqueta: string }[],
- *   elegidas: string[],
- *   alCambiar: (elegidas: string[]) => void,
- *   icono?: 'filtrar' | 'ordenar',
- *   unica?: boolean,
- *   porDefecto?: string
- * }} opciones leyenda: lo que lee el lector en el icono y el título del menú
- *   ("Filtrar por ubicación"). unica: radios en vez de casillas; porDefecto,
- *   la opción con la que el icono NO se rellena.
- * @returns {{ elemento: HTMLElement, ponerElegidas: (elegidas: string[]) => void }}
+ *   grupos: GrupoFiltro[],
+ *   alCambiar: (clave: string, elegidas: string[]) => void,
+ *   icono?: 'filtrar' | 'ordenar'
+ * }} opciones leyenda: lo que lee el lector en el icono ("Filtrar").
+ * @returns {{
+ *   elemento: HTMLElement,
+ *   ponerElegidas: (clave: string, elegidas: string[]) => void,
+ *   mostrarGrupo: (clave: string, visible: boolean) => void
+ * }}
  */
-export function crearMenuFiltro({ leyenda, opciones, elegidas, alCambiar, icono = 'filtrar', unica = false, porDefecto }) {
+export function crearMenuFiltro({ leyenda, grupos, alCambiar, icono = 'filtrar' }) {
   const id = `menu-filtro-${++contador}`;
-  const casillas = opciones.map(({ valor }) =>
-    el('input', {
-      class: 'casilla__entrada',
-      type: unica ? 'radio' : 'checkbox',
-      // Los radios con el mismo name son un grupo: se elige uno.
-      name: unica ? id : undefined,
-      value: valor,
-      checked: elegidas.includes(valor),
-      onchange: cambiar,
-    })
-  );
-  const menu = el(
-    'fieldset',
-    { class: 'menu-filtro__menu', id, hidden: true },
-    el('legend', { class: 'menu-filtro__leyenda' }, leyenda),
-    opciones.map(({ etiqueta }, i) => el('label', { class: 'casilla' }, casillas[i], etiqueta))
-  );
+
+  // Cada grupo: su fieldset y sus casillas (o radios).
+  const pintados = grupos.map((grupo) => {
+    const casillas = grupo.opciones.map(({ valor }) =>
+      el('input', {
+        class: 'casilla__entrada',
+        type: grupo.unica ? 'radio' : 'checkbox',
+        // Los radios con el mismo name son un grupo: se elige uno.
+        name: grupo.unica ? `${id}-${grupo.clave}` : undefined,
+        value: valor,
+        checked: grupo.elegidas.includes(valor),
+        onchange: () => {
+          actualizarBoton();
+          alCambiar(grupo.clave, leerElegidas(casillas));
+        },
+      })
+    );
+    const caja = el(
+      'fieldset',
+      { class: grupo.dosColumnas ? 'menu-filtro__grupo menu-filtro__grupo--dos' : 'menu-filtro__grupo' },
+      el('legend', { class: 'menu-filtro__leyenda' }, grupo.leyenda),
+      el('div', { class: 'menu-filtro__opciones' }, grupo.opciones.map(({ etiqueta }, i) => el('label', { class: 'casilla' }, casillas[i], etiqueta)))
+    );
+    return { grupo, casillas, caja };
+  });
+
+  const menu = el('div', { class: 'menu-filtro__menu', id, hidden: true }, pintados.map(({ caja }) => caja));
   const boton = el(
     'button',
     {
@@ -66,25 +90,37 @@ export function crearMenuFiltro({ leyenda, opciones, elegidas, alCambiar, icono 
   const elemento = el('div', { class: 'menu-filtro', onkeydown: alPulsarTecla, onfocusout: alPerderFoco }, boton, menu);
   actualizarBoton();
 
-  /** Las que están marcadas, en el orden de las opciones. */
-  function leerElegidas() {
+  /**
+   * Las que están marcadas, en el orden de las opciones.
+   * @param {HTMLInputElement[]} casillas
+   */
+  function leerElegidas(casillas) {
     return casillas.filter((casilla) => casilla.checked).map((casilla) => casilla.value);
   }
 
   /**
+   * Los grupos que se ven ahora. Una función declarada (y no una const con
+   * flecha): actualizarBoton() la usa antes de llegar a esta línea, y las
+   * declaraciones de función se pueden usar desde el principio.
+   */
+  function visibles() {
+    return pintados.filter(({ caja }) => !caja.hidden);
+  }
+
+  /**
    * El icono se rellena si hay algo filtrado, y el lector oye cuántas:
-   * "Filtrar por ubicación, 2 elegidas". Con `unica`, se rellena si no es
-   * la de por defecto, y el lector oye cuál: "Ordenar, Más rápidas".
+   * "Filtrar, 2 elegidas". Con un grupo `unica`, se rellena si no es la de
+   * por defecto, y el lector oye cuál: "Ordenar, Más rápidas".
    */
   function actualizarBoton() {
-    const elegidasAhora = leerElegidas();
-    if (unica) {
-      const elegida = opciones.find(({ valor }) => valor === elegidasAhora[0]);
-      boton.classList.toggle('menu-filtro__boton--activo', Boolean(elegida) && elegida.valor !== porDefecto);
+    const unico = pintados.find(({ grupo }) => grupo.unica);
+    if (unico) {
+      const elegida = unico.grupo.opciones.find(({ valor }) => valor === leerElegidas(unico.casillas)[0]);
+      boton.classList.toggle('menu-filtro__boton--activo', Boolean(elegida) && elegida.valor !== unico.grupo.porDefecto);
       boton.setAttribute('aria-label', elegida ? `${leyenda}, ${elegida.etiqueta}` : leyenda);
       return;
     }
-    const cuantas = elegidasAhora.length;
+    const cuantas = visibles().reduce((suma, { casillas }) => suma + leerElegidas(casillas).length, 0);
     boton.classList.toggle('menu-filtro__boton--activo', cuantas > 0);
     let nombre = leyenda;
     if (cuantas === 1) nombre = `${leyenda}, 1 elegida`;
@@ -92,16 +128,13 @@ export function crearMenuFiltro({ leyenda, opciones, elegidas, alCambiar, icono 
     boton.setAttribute('aria-label', nombre);
   }
 
-  function cambiar() {
-    actualizarBoton();
-    alCambiar(leerElegidas());
-  }
-
   function abrir() {
     menu.hidden = false;
     boton.setAttribute('aria-expanded', 'true');
-    // Con radios, el foco va a la elegida (así las flechas siguen desde ella).
-    (casillas.find((casilla) => unica && casilla.checked) ?? casillas[0]).focus();
+    // El foco, a la primera casilla que se ve (con radios, a la elegida: así
+    // las flechas siguen desde ella).
+    const primeras = visibles()[0];
+    if (primeras) (primeras.casillas.find((casilla) => primeras.grupo.unica && casilla.checked) ?? primeras.casillas[0]).focus();
     // Un toque fuera lo cierra. Lo escucho solo mientras está abierto.
     document.addEventListener('pointerdown', alTocarFuera);
   }
@@ -143,12 +176,27 @@ export function crearMenuFiltro({ leyenda, opciones, elegidas, alCambiar, icono 
 
   /**
    * Marco las que me digan desde fuera (al quitar un filtro con su "✗").
+   * @param {string} clave
    * @param {string[]} nuevas
    */
-  function ponerElegidas(nuevas) {
-    for (const casilla of casillas) casilla.checked = nuevas.includes(casilla.value);
+  function ponerElegidas(clave, nuevas) {
+    const pintado = pintados.find(({ grupo }) => grupo.clave === clave);
+    if (!pintado) return;
+    for (const casilla of pintado.casillas) casilla.checked = nuevas.includes(casilla.value);
     actualizarBoton();
   }
 
-  return { elemento, ponerElegidas };
+  /**
+   * Enseño o escondo un grupo entero ("Ubicación" no vale en "Usar pronto").
+   * @param {string} clave
+   * @param {boolean} visible
+   */
+  function mostrarGrupo(clave, visible) {
+    const pintado = pintados.find(({ grupo }) => grupo.clave === clave);
+    if (!pintado) return;
+    pintado.caja.hidden = !visible;
+    actualizarBoton();
+  }
+
+  return { elemento, ponerElegidas, mostrarGrupo };
 }

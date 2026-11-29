@@ -194,8 +194,16 @@ la pone sola (`categoriaDeLinea()`: historial de la casa o nombre; las
 automáticas, la del producto). Probado contra el servidor con Ana.
 Ojo: `npm.cmd run dev` se reinicia varias veces al arrancar (`--watch` ve
 cambios en `node_modules`); si da ECONNRESET, esperar unos segundos.
-**Siguiente:** paso 4, formulario (chips de categoría), ticket (`<select>`),
-Inventario (dibujos y filtro por categoría en el menú), Lista agrupada.
+Paso 4 hecho (2026-11-29, lo escribió Claude a petición del autor):
+`componentes/dibujos.js` (`crearDibujo()`), `crearFila({ dibujo })`,
+`crearMenuFiltro()` con GRUPOS (Ubicación y Categoría en dos columnas; el
+orden de Recetas es un grupo `unica`), `?categoria=` en
+`vistaInventario.js`, chips de categoría en el formulario, `<select>` en
+el ticket y la Lista agrupada. `sw.js` en `app-v64`. axe 0. Ojo: un
+`const` con flecha no se puede usar antes de su línea (zona muerta
+temporal); `function` sí.
+**Siguiente:** paso 5, desplegar (con la migración 013, la primera en JS)
+y probar en el iPhone.
 
 **Rebranding a Stockpot (D-59): hecho, desplegado y probado en el
 iPhone** (2026-11-25, lo escribió Claude a petición del autor; fases 0 a 7

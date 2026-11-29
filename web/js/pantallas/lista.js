@@ -8,10 +8,11 @@
  * lista se recarga al volver a la app, que alguien de casa puede haber
  * gastado o comprado algo mientras tanto. No hay tiempo real.
  */
-import { MAX_LONGITUD_NOMBRE, UNIDADES } from '/compartido/constantes.js';
+import { CATEGORIAS_PRODUCTO, ETIQUETAS_CATEGORIA, MAX_LONGITUD_NOMBRE, UNIDADES } from '/compartido/constantes.js';
 import { formatearCantidad } from '/compartido/formato.js';
 import { validarLineaLista } from '/compartido/validacion.js';
 import { api, mensajeDeError } from '../api.js';
+import { crearDibujo } from '../componentes/dibujos.js';
 import { sugerirNombres } from '../componentes/sugerenciasNombre.js';
 import {
   crearAutocompletar,
@@ -194,9 +195,7 @@ export function pantallaLista() {
     /** @param {LineaLista} linea */
     const fila = (linea) => (linea.id === idQueEntra ? entrar(crearLinea(linea)) : crearLinea(linea));
     zona.replaceChildren(
-      porComprar.length > 0
-        ? el('ul', { class: 'lista', 'aria-label': 'Por comprar' }, porComprar.map(fila))
-        : el('p', { class: 'tono--tenue' }, 'No falta nada por comprar.'),
+      ...(porComprar.length > 0 ? crearGrupos(porComprar, fila) : [el('p', { class: 'tono--tenue' }, 'No falta nada por comprar.')]),
       ...(compradas.length > 0
         ? [
             el(
@@ -213,6 +212,30 @@ export function pantallaLista() {
           ]
         : [])
     );
+  }
+
+  /**
+   * Lo que falta por comprar, agrupado por categoría como los pasillos del
+   * súper (D-65), en el orden de CATEGORIAS_PRODUCTO. Cada grupo, con su
+   * título y su dibujo; dentro, el orden de siempre (lo último, arriba).
+   * @param {LineaLista[]} porComprar
+   * @param {(linea: LineaLista) => HTMLLIElement} fila
+   * @returns {HTMLElement[]}
+   */
+  function crearGrupos(porComprar, fila) {
+    return CATEGORIAS_PRODUCTO.flatMap((categoria) => {
+      const delGrupo = porComprar.filter((linea) => (linea.categoria ?? 'otros') === categoria);
+      if (delGrupo.length === 0) return [];
+      const id = `grupo-lista-${categoria}`;
+      return [
+        el(
+          'section',
+          { class: 'lista-compra__grupo', 'aria-labelledby': id },
+          el('h2', { class: 'lista-compra__titulo-grupo', id }, crearDibujo(categoria), ETIQUETAS_CATEGORIA[categoria]),
+          el('ul', { class: 'lista' }, delGrupo.map(fila))
+        ),
+      ];
+    });
   }
 
   /**

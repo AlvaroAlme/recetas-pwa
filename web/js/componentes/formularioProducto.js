@@ -5,8 +5,13 @@
  * Valido con validarProducto(), EL MISMO que usa el servidor (D-40): mismas
  * reglas y mismos mensajes. Aquí no llamo a la API: me pasan alGuardar() y
  * la pantalla decide qué hacer (crear o editar).
+ *
+ * Fase 18 (D-65): la categoría, en chips. Se elige sola al escribir el nombre
+ * (la del historial de la casa si eliges una sugerencia; si no, la del
+ * nombre) hasta que pulses una tú.
  */
-import { UBICACIONES, UNIDADES } from '/compartido/constantes.js';
+import { categoriaPorNombre } from '/compartido/categorias.js';
+import { CATEGORIAS_PRODUCTO, ETIQUETAS_CATEGORIA, UBICACIONES, UNIDADES } from '/compartido/constantes.js';
 import { ETIQUETAS_UBICACION, listarUbicaciones, ubicacionesPosibles } from '/compartido/ubicaciones.js';
 import { validarProducto } from '/compartido/validacion.js';
 import { mensajeDeError } from '../api.js';
@@ -30,7 +35,7 @@ import {
  *   ubicacionSugerida?: string,
  *   textoBoton: string,
  *   alGuardar: (datos: import('/compartido/validacion.js').DatosProducto) => Promise<void>,
- *   buscarHistorial?: (texto: string) => Promise<{ nombre: string, unidad: string, ubicacion: string }[]>
+ *   buscarHistorial?: (texto: string) => Promise<{ nombre: string, unidad: string, ubicacion: string, categoria: string }[]>
  * }} opciones inicial: los datos al editar (sin él, es un alta).
  *   ubicacionSugerida: la pestaña desde la que se pulsó "+ Producto".
  * @returns {{ formulario: HTMLFormElement, boton: HTMLButtonElement }} El
@@ -43,6 +48,9 @@ export function crearFormularioProducto({ inicial, ubicacionSugerida, textoBoton
   let elegidaAMano = inicial?.ubicacion ?? null;
   // true si la ubicación la ha puesto una sugerencia del historial, no el usuario.
   let ubicacionDeSugerencia = false;
+  // Lo mismo con la categoría (D-65). Al editar, la del producto ya está decidida.
+  let categoriaAMano = inicial?.categoria ?? null;
+  let categoriaDeSugerencia = false;
   let guardando = false;
 
   const avisoGeneral = el('div');
@@ -85,6 +93,16 @@ export function crearFormularioProducto({ inicial, ubicacionSugerida, textoBoton
       actualizarUbicacion();
     },
   });
+  const categoria = crearSelector({
+    leyenda: 'Categoría',
+    nombre: 'categoria',
+    opciones: CATEGORIAS_PRODUCTO.map((valor) => ({ valor, etiqueta: ETIQUETAS_CATEGORIA[valor] })),
+    seleccionado: inicial?.categoria ?? 'otros',
+    alCambiar: (valor) => {
+      categoriaDeSugerencia = false;
+      categoriaAMano = valor;
+    },
+  });
   const caducidad = crearCampo({
     etiqueta: ['Caducidad ', el('span', { class: 'campo__opcional' }, '(opcional)')],
     nombre: 'caducidad',
@@ -111,6 +129,7 @@ export function crearFormularioProducto({ inicial, ubicacionSugerida, textoBoton
     ['cantidad', cantidad],
     ['unidad', unidad],
     ['ubicacion', ubicacion],
+    ['categoria', categoria],
     ['fechaCaducidad', caducidad],
   ];
 
@@ -146,7 +165,21 @@ export function crearFormularioProducto({ inicial, ubicacionSugerida, textoBoton
       elegidaAMano = null;
       ubicacionDeSugerencia = false;
     }
+    if (categoriaDeSugerencia) {
+      categoriaAMano = null;
+      categoriaDeSugerencia = false;
+    }
     actualizarUbicacion();
+    actualizarCategoria();
+  }
+
+  /**
+   * La categoría que va sola (D-65): mientras no hayas pulsado ninguna, la
+   * del nombre que llevas escrito ("Espinacas" → Verduras). Sin nombre, "Otros".
+   */
+  function actualizarCategoria() {
+    if (categoriaAMano !== null) return;
+    elegirEnSelector(categoria, categoriaPorNombre(nombre.querySelector('input').value));
   }
 
   /**
@@ -161,8 +194,15 @@ export function crearFormularioProducto({ inicial, ubicacionSugerida, textoBoton
       ubicacionDeSugerencia = true;
       elegirEnSelector(ubicacion, elegidaAMano);
       ponerErrorCampo(ubicacion, null);
+      // La categoría que le dio la casa la última vez (D-65): manda sobre la del nombre.
+      if (sugerencia.datos.categoria && (categoriaAMano === null || categoriaDeSugerencia)) {
+        categoriaAMano = sugerencia.datos.categoria;
+        categoriaDeSugerencia = true;
+        elegirEnSelector(categoria, categoriaAMano);
+      }
     }
     actualizarUbicacion();
+    actualizarCategoria();
     cantidad.querySelector('input').focus();
   }
 
@@ -196,6 +236,7 @@ export function crearFormularioProducto({ inicial, ubicacionSugerida, textoBoton
       unidad: leerSelector(unidad),
       ubicacion: leerSelector(ubicacion),
       fechaCaducidad: fecha === '' ? null : fecha,
+      categoria: leerSelector(categoria),
     });
     mostrarErrores(resultado.ok ? {} : resultado.errores);
     if (!resultado.ok) return;
@@ -228,8 +269,10 @@ export function crearFormularioProducto({ inicial, ubicacionSugerida, textoBoton
     cantidad,
     unidad,
     el('div', {}, pregunta, ubicacion),
+    categoria,
     el('div', { class: 'formulario__fecha' }, caducidad, quitarFecha)
   );
   actualizarUbicacion();
+  actualizarCategoria();
   return { formulario, boton };
 }

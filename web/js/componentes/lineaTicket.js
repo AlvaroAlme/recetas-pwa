@@ -3,8 +3,12 @@
  * eliminarla o confirmarla. Confirmada, se ve en una línea:
  * "✓ Leche · 6 l · Despensa — Toca para editar". No llamo a la API: cambio
  * la línea y aviso a la pantalla con alCambiar y alEliminar.
+ *
+ * Fase 18 (D-65): cada línea lleva su categoría, propuesta por el nombre
+ * (el prompt del ticket no cambia) y en un <select> para cambiarla.
  */
-import { UBICACIONES, UNIDADES } from '/compartido/constantes.js';
+import { categoriaPorNombre } from '/compartido/categorias.js';
+import { CATEGORIAS_PRODUCTO, ETIQUETAS_CATEGORIA, UBICACIONES, UNIDADES } from '/compartido/constantes.js';
 import { formatearCantidad } from '/compartido/formato.js';
 import { ETIQUETAS_UBICACION, listarUbicaciones, ubicacionesPosibles } from '/compartido/ubicaciones.js';
 import { validarProducto } from '/compartido/validacion.js';
@@ -19,6 +23,8 @@ import { conMarca, crearCampo, crearSelector, elegirEnSelector, ponerErrorCampo,
  * @property {string} unidad
  * @property {string | null} ubicacion null = aún sin elegir.
  * @property {readonly string[]} posibles Dónde puede ir (para preguntar).
+ * @property {import('/compartido/constantes.js').Categoria} categoria (D-65)
+ * @property {boolean} categoriaAMano true si la ha cambiado la persona: ya no sigue al nombre.
  * @property {boolean} confirmada
  */
 
@@ -38,6 +44,8 @@ export function crearLinea(producto) {
     unidad: producto.unidad,
     ubicacion: posibles.length === 1 ? posibles[0] : null,
     posibles,
+    categoria: categoriaPorNombre(producto.nombre),
+    categoriaAMano: false,
     confirmada: false,
   };
 }
@@ -54,6 +62,7 @@ export function problemaLinea(linea) {
     unidad: linea.unidad,
     ubicacion: linea.ubicacion,
     fechaCaducidad: null,
+    categoria: linea.categoria,
   });
 }
 
@@ -133,11 +142,27 @@ export function crearLineaTicket({ linea, numero, alCambiar, alEliminar }) {
         alCambiar();
       },
     });
+    // La categoría (D-65), en un <select> nativo: diez chips por línea harían el ticket eterno.
+    const categoria = crearCampo({
+      etiqueta: 'Categoría',
+      nombre: `categoria-${numero}`,
+      elemento: 'select',
+      valor: linea.categoria,
+      opciones: CATEGORIAS_PRODUCTO.map((valor) => ({ valor, etiqueta: ETIQUETAS_CATEGORIA[valor] })),
+      atributos: {
+        onchange: (evento) => {
+          linea.categoria = evento.target.value;
+          linea.categoriaAMano = true;
+          alCambiar();
+        },
+      },
+    });
     const CAMPOS = [
       ['nombre', nombre],
       ['cantidad', cantidad],
       ['unidad', unidad],
       ['ubicacion', ubicacion],
+      ['categoria', categoria],
     ];
 
     /** "¿Dónde lo guardas?" si aún no hay ubicación y puede ir en varias. */
@@ -160,6 +185,11 @@ export function crearLineaTicket({ linea, numero, alCambiar, alEliminar }) {
       if (linea.ubicacion === null && linea.posibles.length === 1) {
         linea.ubicacion = linea.posibles[0];
         elegirEnSelector(ubicacion, linea.ubicacion);
+      }
+      // La categoría sigue al nombre mientras no la hayas cambiado tú.
+      if (!linea.categoriaAMano) {
+        linea.categoria = categoriaPorNombre(linea.nombre);
+        categoria.querySelector('select').value = linea.categoria;
       }
       actualizarPregunta();
       alCambiar();
@@ -192,7 +222,7 @@ export function crearLineaTicket({ linea, numero, alCambiar, alEliminar }) {
       el('button', { class: 'boton boton--secundario boton--ajustado', type: 'button', onclick: confirmar }, conMarca('✓ Confirmar'))
     );
     actualizarPregunta();
-    return [nombre, cantidad, unidad, el('div', {}, pregunta, ubicacion), acciones];
+    return [nombre, cantidad, unidad, el('div', {}, pregunta, ubicacion), categoria, acciones];
   }
 
   pintar();

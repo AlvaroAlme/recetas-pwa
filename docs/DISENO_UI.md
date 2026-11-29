@@ -755,7 +755,7 @@ ELEGIR                              REVISAR
 └──────────────────────────────┘   └──────────────────────────────┘
 ```
 La primera vez, antes de "Elegir", se abre la **ventana del aviso de privacidad** (SEC-04, §7.1, D-57); si dices "Ahora no", el pie dice `[Ver el aviso]`. Un **solo botón** con un `<input type="file">` sin `capture` (R-08): el menú del sistema ofrece cámara, fotos y archivo.
-- **Fase 18 (D-65):** cada línea del ticket lleva su **categoría** propuesta por el nombre (como al escribir a mano) en un `<select>` nativo junto a la ubicación, para cambiarla al revisar. El prompt no cambia.
+- **Fase 18 (D-65):** cada línea del ticket lleva su **categoría** propuesta por el nombre (`categoriaPorNombre()`; sin el historial de la casa, que pediría una consulta por línea) en un `<select>` nativo junto a la ubicación, para cambiarla al revisar. El prompt no cambia.
 
 #### P-09 · Recetas — `/recetas` · E-1 (sin IA, D-48; filtros y datos, D-63)
 ```
@@ -1222,7 +1222,7 @@ Pública; la abre el enlace del correo. Al cargar, `POST /api/auth/confirmar-ema
 - **Quinta pestaña**, detrás de Inventario (icono de lista con marcas, en `index.html` como los de las otras pestañas). En la cabecera, el botón del avatar como en las demás pestañas.
 - **Añadir arriba**, no en el pie: es lo que más se hace y así el teclado no tapa el botón. Nombre con el autocompletado de D-42 (al elegir un nombre del historial **no** se rellena la cantidad: es opcional); cantidad y unidad en una fila, las dos o ninguna (el mismo error que en P-05 si solo hay una). Enter en el nombre añade. Tras añadir, el campo se vacía y **mantiene el foco** para apuntar otra cosa seguida. Si ya está sin tachar, aviso suave "«Pan» ya está en la lista." (no es un error).
 - **Cada línea:** un botón grande a la izquierda (todo el ancho del nombre, 44 px de alto) que tacha o destacha, con `aria-pressed` y el nombre en su `aria-label` ("Leche entera, comprado"); la cantidad a la derecha con `formatearCantidad()`; y `[✗]` (`.boton-icono`, `aria-label="Quitar «Leche entera»"`) que la borra sin preguntar (se puede volver a añadir). Las automáticas llevan debajo "Añadida sola" (tono tenue), para saber por qué está ahí.
-- **Fase 18 (D-65): agrupada por categoría.** Lo que falta por comprar va en grupos (un `h3` con el dibujo y el nombre: "Verduras", "Lácteos"…), en el orden de `CATEGORIAS_PRODUCTO`; dentro de cada grupo, las más nuevas arriba. Comprados, abajo y sin agrupar.
+- **Fase 18 (D-65): agrupada por categoría.** Lo que falta por comprar va en grupos (un `h2` con el dibujo y el nombre: "Verduras", "Lácteos"…; `h2` y no `h3`, porque son hermanos de "Comprados"), en el orden de `CATEGORIAS_PRODUCTO`; dentro de cada grupo, las más nuevas arriba. Comprados, abajo y sin agrupar.
 - **Orden:** sin tachar, las más nuevas arriba; **Comprados (N)** debajo, con `text-decoration: line-through` y tono tenue, los últimos tachados arriba. Al tachar, la fila sale (`salir`) y entra en Comprados (`entrar`), D-56. Las que se tacharon solas porque el producto entró en el inventario se ven igual.
 - `[Borrar comprados]` (secundario, ajustado) solo si hay alguna; sin confirmar (son cosas ya compradas). Las de más de 7 días desaparecen solas (D-54).
 - **Compartida:** la lista es del hogar. Se recarga al entrar en la pestaña y al volver a la app (`visibilitychange`); no hay tiempo real.

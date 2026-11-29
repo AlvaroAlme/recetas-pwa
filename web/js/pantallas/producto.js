@@ -45,7 +45,7 @@ function pantallaNuevo(consulta) {
     alGuardar: async (datos) => {
       await api.post('/productos', datos);
       // Reemplazar: así "Atrás" desde el inventario no vuelve al formulario ya guardado.
-      navegar(urlVuelta(datos.ubicacion), {
+      navegar(urlVuelta(datos.ubicacion, datos.categoria), {
         reemplazar: true,
         mensaje: { tick: true, texto: `«${datos.nombre}» añadido al inventario.` },
       });
@@ -96,7 +96,7 @@ function pantallaEditar(id) {
       buscarHistorial,
       alGuardar: async (datos) => {
         await api.put(`/productos/${id}`, datos);
-        navegar(urlVuelta(datos.ubicacion), { reemplazar: true, mensaje: { tick: true, texto: 'Cambios guardados.' } });
+        navegar(urlVuelta(datos.ubicacion, datos.categoria), { reemplazar: true, mensaje: { tick: true, texto: 'Cambios guardados.' } });
       },
     });
     zona.replaceChildren(formulario, ...crearAcciones(producto));
@@ -135,7 +135,7 @@ function pantallaEditar(id) {
       ponerCargando(boton, true, 'Moviendo…');
       try {
         await api.patch(`/productos/${id}`, { ubicacion: destino });
-        navegar(urlVuelta(destino), {
+        navegar(urlVuelta(destino, producto.categoria), {
           reemplazar: true,
           mensaje: { tick: true, texto: `«${producto.nombre}» movido a ${ETIQUETAS_UBICACION[destino]}.` },
         });
@@ -157,7 +157,7 @@ function pantallaEditar(id) {
       ponerCargando(botonBorrar, true, 'Borrando…');
       try {
         await api.borrar(`/productos/${id}`);
-        navegar(urlVuelta(producto.ubicacion), {
+        navegar(urlVuelta(producto.ubicacion, producto.categoria), {
           reemplazar: true,
           mensaje: { tick: true, texto: `«${producto.nombre}» borrado del inventario.` },
         });
