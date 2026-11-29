@@ -1535,7 +1535,7 @@ Reglas para todas las fases de la Versión 2 (D-60):
 - **10 categorías** (`CATEGORIAS_PRODUCTO`, lista propia, no los grupos del
   cuadrante): Verduras, Fruta, Carne, Pescado, Lácteos, Huevos, Legumbres,
   Pasta y arroz, Despensa y Otros.
-- `013_categorias.sql`: `productos.categoria` y `lista_compra.categoria`
+- `013_categorias.js` (la primera migración en JS, cambio de D-65): `productos.categoria` y `lista_compra.categoria`
   (`NOT NULL`, `'otros'` por defecto); lo que ya existe se rellena por el
   nombre y, si no encaja, "Otros".
 - `categoriaPorNombre()` en `compartido/`: la lista fija de D-42
@@ -1585,9 +1585,8 @@ Reglas para todas las fases de la Versión 2 (D-60):
   consulta por línea); la Lista agrupada con un `h2` y su dibujo por
   categoría; `sw.js` en `app-v64`; axe con 0 fallos en Inventario, su menú,
   "Usar pronto" filtrado, Inicio, Nuevo producto y la Lista, claro y
-  oscuro, a 375 px); 3 API (productos, lote,
-  nombres y lista); 4 formulario, ticket, Inventario, Lista y dibujos; 5
-  `sw.js`, desplegar e iPhone.
+  oscuro, a 375 px); 5 desplegado el 2026-11-29 (`app-v64`, con
+  `013_categorias.js`). **Aprobada el 2026-11-29.**
 
 **Hecho cuando:**
 - al escribir "Espinacas" se propone Verduras, y un nombre que el hogar ya

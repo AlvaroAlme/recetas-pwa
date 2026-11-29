@@ -172,7 +172,8 @@ D-59). Arreglado con `drop_block` (cambio de D-64, elección del autor):
 `thinking-binding-controls-2026-08-01`. Probado todo el "Hecho cuando".
 Para leer un 400 de Claude sin gastar: `anthropic.messages.countTokens`
 con la misma petición (no se cobra) da el mensaje entero.
-**Fase 18 (Categorías y dibujos, D-65): paso 1 hecho** (2026-11-28, la
+**Fase 18 (Categorías y dibujos, D-65): aprobada** (2026-11-29, "ok" del
+autor con `app-v64` desplegada; paso 1, 2026-11-28, la
 documentación: D-65, P-04, P-05, P-08, P-30 y la tabla de dibujos en
 DISENO_UI). El autor eligió: 10 categorías propias (no los grupos del
 cuadrante), siempre una, filtro en el mismo menú que la ubicación, la
@@ -202,8 +203,10 @@ orden de Recetas es un grupo `unica`), `?categoria=` en
 el ticket y la Lista agrupada. `sw.js` en `app-v64`. axe 0. Ojo: un
 `const` con flecha no se puede usar antes de su línea (zona muerta
 temporal); `function` sí.
-**Siguiente:** paso 5, desplegar (con la migración 013, la primera en JS)
-y probar en el iPhone.
+Paso 5 hecho (2026-11-29): desplegada `app-v64` (`da50088` en `main`),
+con `013_categorias.js` aplicada al arrancar en Render.
+**Siguiente:** fase 19 (Temporada, V2-02): leer su apartado de §10,
+contestar con el autor sus "Preguntas para el paso 1" y apuntarlas como D-66.
 
 **Rebranding a Stockpot (D-59): hecho, desplegado y probado en el
 iPhone** (2026-11-25, lo escribió Claude a petición del autor; fases 0 a 7
