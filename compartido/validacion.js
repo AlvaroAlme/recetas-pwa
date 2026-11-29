@@ -6,8 +6,10 @@
  * El servidor valida SIEMPRE, aunque el formulario ya lo haya hecho: una
  * petición se puede fabricar sin pasar por el formulario.
  */
+import { categoriaPorNombre } from './categorias.js';
 import {
   ALFABETO_CODIGO,
+  CATEGORIAS_PRODUCTO,
   DIFICULTADES,
   GRUPOS_ALIMENTOS,
   LONGITUD_CODIGO,
@@ -48,6 +50,7 @@ function esObjeto(valor) {
  * @property {import('./constantes.js').Unidad} unidad
  * @property {import('./constantes.js').Ubicacion} ubicacion
  * @property {string | null} fechaCaducidad AAAA-MM-DD, o null si no tiene.
+ * @property {import('./constantes.js').Categoria} categoria Siempre una (D-65).
  */
 
 /**
@@ -82,7 +85,7 @@ export function validarProducto(entrada) {
     return { ok: false, errores: { general: 'Los datos del producto no son válidos.' } };
   }
 
-  const { nombre, cantidad, unidad, ubicacion, fechaCaducidad = null } = entrada;
+  const { nombre, cantidad, unidad, ubicacion, fechaCaducidad = null, categoria = null } = entrada;
   /** @type {Record<string, string>} */
   const errores = {};
 
@@ -108,12 +111,25 @@ export function validarProducto(entrada) {
     errores.fechaCaducidad = 'La fecha de caducidad no es válida.';
   }
 
+  // La categoría (D-65): si viene, una de la lista. Si no viene (una app con
+  // el código de antes de la fase 18), la saco del nombre: siempre hay una.
+  if (categoria !== null && !CATEGORIAS_PRODUCTO.includes(categoria)) {
+    errores.categoria = 'Elige una categoría.';
+  }
+
   if (Object.keys(errores).length > 0) {
     return { ok: false, errores };
   }
   return {
     ok: true,
-    datos: { nombre: nombreLimpio, cantidad: cantidadLeida.valor, unidad, ubicacion, fechaCaducidad },
+    datos: {
+      nombre: nombreLimpio,
+      cantidad: cantidadLeida.valor,
+      unidad,
+      ubicacion,
+      fechaCaducidad,
+      categoria: categoria ?? categoriaPorNombre(nombreLimpio),
+    },
   };
 }
 // ============ Tuppers ============

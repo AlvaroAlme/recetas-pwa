@@ -10,32 +10,40 @@
  */
 import { normalizar } from './texto.js';
 
-/** @type {readonly string[]} */
-export const ALIMENTOS_COMUNES = Object.freeze([
-  // Lácteos y huevos
-  'Leche entera', 'Leche semidesnatada', 'Leche desnatada', 'Yogur natural', 'Yogur griego',
-  'Queso fresco', 'Queso curado', 'Queso rallado', 'Mantequilla', 'Nata para cocinar', 'Huevos',
-  // Carne y embutido
-  'Pechuga de pollo', 'Muslos de pollo', 'Pollo entero', 'Carne picada', 'Filetes de ternera',
-  'Lomo de cerdo', 'Costillas de cerdo', 'Chuletas de cordero', 'Hamburguesas', 'Salchichas',
-  'Jamón serrano', 'Jamón cocido', 'Pavo en lonchas', 'Chorizo', 'Bacon',
-  // Pescado y marisco
-  'Merluza', 'Salmón', 'Bacalao', 'Gambas', 'Langostinos', 'Calamares', 'Mejillones',
-  // Fruta
-  'Manzanas', 'Plátanos', 'Naranjas', 'Mandarinas', 'Peras', 'Fresas', 'Uvas', 'Limones',
-  'Kiwis', 'Melón', 'Sandía', 'Aguacates',
-  // Verdura
-  'Tomates', 'Lechuga', 'Cebollas', 'Ajos', 'Patatas', 'Zanahorias', 'Pimientos rojos',
-  'Pimientos verdes', 'Calabacín', 'Berenjena', 'Pepino', 'Espinacas', 'Brócoli', 'Coliflor',
-  'Champiñones', 'Judías verdes', 'Puerros',
-  // Despensa
-  'Arroz', 'Macarrones', 'Espaguetis', 'Fideos', 'Lentejas', 'Garbanzos', 'Alubias', 'Harina',
-  'Azúcar', 'Sal', 'Aceite de oliva', 'Vinagre', 'Pan de molde', 'Pan', 'Galletas', 'Cereales',
-  'Café', 'Cacao en polvo', 'Tomate frito', 'Caldo de pollo', 'Atún en lata', 'Sardinas en lata',
-  'Maíz en lata',
-  // Congelados
-  'Guisantes congelados', 'Pizza congelada', 'Croquetas congeladas', 'Helado',
-]);
+/**
+ * La lista fija, por categorías (D-65): así "Espinacas" ya sabe que es
+ * Verduras. Lo que no está aquí lo decide categoriaPorNombre() con sus
+ * palabras clave (categorias.js).
+ * @type {Readonly<Record<import('./constantes.js').Categoria, readonly string[]>>}
+ */
+export const ALIMENTOS_POR_CATEGORIA = Object.freeze({
+  lacteos: ['Leche entera', 'Leche semidesnatada', 'Leche desnatada', 'Yogur natural', 'Yogur griego', 'Queso fresco', 'Queso curado', 'Queso rallado', 'Mantequilla', 'Nata para cocinar'],
+  huevos: ['Huevos'],
+  carne: [
+    'Pechuga de pollo', 'Muslos de pollo', 'Pollo entero', 'Carne picada', 'Filetes de ternera', 'Lomo de cerdo', 'Costillas de cerdo',
+    'Chuletas de cordero', 'Hamburguesas', 'Salchichas', 'Jamón serrano', 'Jamón cocido', 'Pavo en lonchas', 'Chorizo', 'Bacon',
+  ],
+  pescado: ['Merluza', 'Salmón', 'Bacalao', 'Gambas', 'Langostinos', 'Calamares', 'Mejillones'],
+  fruta: ['Manzanas', 'Plátanos', 'Naranjas', 'Mandarinas', 'Peras', 'Fresas', 'Uvas', 'Limones', 'Kiwis', 'Melón', 'Sandía', 'Aguacates'],
+  verduras: [
+    'Tomates', 'Lechuga', 'Cebollas', 'Ajos', 'Patatas', 'Zanahorias', 'Pimientos rojos', 'Pimientos verdes', 'Calabacín', 'Berenjena',
+    'Pepino', 'Espinacas', 'Brócoli', 'Coliflor', 'Champiñones', 'Judías verdes', 'Puerros', 'Guisantes congelados',
+  ],
+  legumbres: ['Lentejas', 'Garbanzos', 'Alubias'],
+  pasta_arroz: ['Arroz', 'Macarrones', 'Espaguetis', 'Fideos'],
+  despensa: [
+    'Harina', 'Azúcar', 'Sal', 'Aceite de oliva', 'Vinagre', 'Pan de molde', 'Pan', 'Galletas', 'Cereales', 'Café', 'Cacao en polvo',
+    'Tomate frito', 'Caldo de pollo', 'Atún en lata', 'Sardinas en lata', 'Maíz en lata',
+  ],
+  otros: ['Pizza congelada', 'Croquetas congeladas', 'Helado'],
+});
+
+/**
+ * Todos los nombres de la lista fija, en una sola lista (para sugerir al
+ * escribir, D-42).
+ * @type {readonly string[]}
+ */
+export const ALIMENTOS_COMUNES = Object.freeze(Object.values(ALIMENTOS_POR_CATEGORIA).flat());
 
 // Normalizo cada nombre UNA vez, al cargar el archivo, y no en cada tecla.
 const INDICE = ALIMENTOS_COMUNES.map((nombre) => [nombre, normalizar(nombre)]);

@@ -15,6 +15,41 @@
 export const UBICACIONES = Object.freeze(['nevera', 'despensa', 'congelador']);
 
 /**
+ * Las categorías de un producto (D-65): para comprar y ordenar la casa, no
+ * para el menú (eso son los grupos del cuadrante, GRUPOS_ALIMENTOS). Un
+ * producto siempre tiene una; "otros" cuando no se sabe. Este orden es el de
+ * los chips, el del filtro y el de los grupos de la Lista de la compra.
+ * @typedef {'verduras' | 'fruta' | 'carne' | 'pescado' | 'lacteos' | 'huevos' | 'legumbres' | 'pasta_arroz' | 'despensa' | 'otros'} Categoria
+ * @type {readonly Categoria[]}
+ */
+export const CATEGORIAS_PRODUCTO = Object.freeze([
+  'verduras',
+  'fruta',
+  'carne',
+  'pescado',
+  'lacteos',
+  'huevos',
+  'legumbres',
+  'pasta_arroz',
+  'despensa',
+  'otros',
+]);
+
+/** Lo que se ve de cada categoría. @type {Readonly<Record<Categoria, string>>} */
+export const ETIQUETAS_CATEGORIA = Object.freeze({
+  verduras: 'Verduras',
+  fruta: 'Fruta',
+  carne: 'Carne',
+  pescado: 'Pescado',
+  lacteos: 'Lácteos',
+  huevos: 'Huevos',
+  legumbres: 'Legumbres',
+  pasta_arroz: 'Pasta y arroz',
+  despensa: 'Despensa',
+  otros: 'Otros',
+});
+
+/**
  * Unidad de una cantidad. g/kg son peso, ml/l volumen y "unidades" se cuentan.
  * @typedef {'g' | 'kg' | 'ml' | 'l' | 'unidades'} Unidad
  */

@@ -178,7 +178,17 @@ DISENO_UI). El autor eligió: 10 categorías propias (no los grupos del
 cuadrante), siempre una, filtro en el mismo menú que la ubicación, la
 categoría del ticket por el nombre (sin cambiar el prompt), la Lista
 agrupada por categoría y los dibujos de línea de Claude (aprobados).
-**Siguiente:** paso 2, `013_categorias.sql` y `compartido/` con pruebas.
+Paso 2 hecho (2026-11-29, lo escribió Claude a petición del autor):
+`categoriaPorNombre()` en `compartido/categorias.js` (nombre entero de la
+lista fija y si no la PRIMERA palabra conocida, en singular; si no,
+'otros'), `ALIMENTOS_POR_CATEGORIA` en `sugerencias.js`,
+`validarProducto()` con `categoria` (si no llega, la del nombre: una app
+vieja no rompe), y la primera **migración en JS** (`013_categorias.js`; el
+autor la eligió frente a copiar las palabras en SQL): `migrar.js` acepta
+`.js` con `migrar(cliente)` en la misma transacción. Aplicada SOLO en
+desarrollo y comprobada; 299 pruebas.
+**Siguiente:** paso 3, la API (productos, lote, nombres y lista con su
+categoría).
 
 **Rebranding a Stockpot (D-59): hecho, desplegado y probado en el
 iPhone** (2026-11-25, lo escribió Claude a petición del autor; fases 0 a 7

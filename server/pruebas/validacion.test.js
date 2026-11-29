@@ -28,7 +28,8 @@ const BUENO = {
 describe('validarProducto', () => {
   it('acepta un producto válido y limpia el nombre', () => {
     const resultado = validarProducto({ ...BUENO, nombre: '  Leche  ' });
-    assert.deepEqual(resultado, { ok: true, datos: BUENO });
+    // Sin categoría, la saca del nombre (D-65): "Leche" es Lácteos.
+    assert.deepEqual(resultado, { ok: true, datos: { ...BUENO, categoria: 'lacteos' } });
   });
 
   it('la caducidad es opcional', () => {

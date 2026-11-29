@@ -9,19 +9,25 @@
  *
  * Todo va por UNA sola conexión porque el bloqueo consultivo es de la conexión:
  * si dos arranques del servidor migran a la vez, el segundo espera al primero.
+ *
+ * Desde la fase 18 (D-65) una migración también puede ser un archivo .js
+ * (013_categorias.js) cuando necesita la lógica de compartido/: exporta
+ * `migrar(cliente)` y la ejecuto en la MISMA transacción que una .sql, con
+ * el mismo cliente. Si falla, ROLLBACK, igual.
  */
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { pool } from './pool.js';
 
-/** Carpeta con los archivos .sql. */
+/** Carpeta con los archivos de migración (.sql o .js). */
 const CARPETA = path.join(import.meta.dirname, '..', 'migraciones');
 
 /** Número del bloqueo consultivo. Da igual cuál, pero siempre el mismo. */
 const BLOQUEO = 7_301_202;
 
-/** Forma del nombre: 3 cifras, guion bajo, descripción y .sql. */
-const PATRON = /^(\d{3})_([a-z0-9_]+)\.sql$/;
+/** Forma del nombre: 3 cifras, guion bajo, descripción y .sql o .js. */
+const PATRON = /^(\d{3})_([a-z0-9_]+)\.(sql|js)$/;
 
 /**
  * Aplica las migraciones pendientes.
@@ -46,21 +52,27 @@ export async function migrar() {
     const { rows } = await cliente.query('SELECT version FROM schema_migrations');
     const yaAplicadas = new Set(rows.map((fila) => fila.version));
 
-    const archivos = (await readdir(CARPETA)).filter((a) => a.endsWith('.sql')).sort();
+    const archivos = (await readdir(CARPETA)).filter((a) => a.endsWith('.sql') || a.endsWith('.js')).sort();
     const aplicadasAhora = [];
 
     for (const archivo of archivos) {
       const partes = archivo.match(PATRON);
       if (!partes) {
-        throw new Error(`Nombre de migración no válido: ${archivo} (usa 001_descripcion.sql).`);
+        throw new Error(`Nombre de migración no válido: ${archivo} (usa 001_descripcion.sql o .js).`);
       }
       const version = Number(partes[1]);
       if (yaAplicadas.has(version)) continue;
 
-      const sql = await readFile(path.join(CARPETA, archivo), 'utf8');
+      const ruta = path.join(CARPETA, archivo);
       try {
         await cliente.query('BEGIN');
-        await cliente.query(sql);
+        if (partes[3] === 'sql') {
+          await cliente.query(await readFile(ruta, 'utf8'));
+        } else {
+          // import() quiere una URL (file:///…), no una ruta de Windows.
+          const modulo = await import(pathToFileURL(ruta).href);
+          await modulo.migrar(cliente);
+        }
         await cliente.query(
           'INSERT INTO schema_migrations (version, nombre) VALUES ($1, $2)',
           [version, partes[2]]
