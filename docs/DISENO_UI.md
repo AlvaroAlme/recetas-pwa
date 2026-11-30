@@ -631,6 +631,11 @@ Trazo de 1,8 en una cuadrícula de 24 × 24, `fill: none`, `stroke: currentColor
 │ │ Comida · Lentejas   Tienes│ │  → /plan/2026-11-26
 │ │ Cena · sin planificar Elegir│ │  → /plan/2026-11-26/cena
 │ └──────────────────────────┘ │
+│ ┌──────────────────────────┐ │
+│ │ [ foto del momento, 2:1 ]│ │  → /temporada (fase 19, D-66)
+│ │ Productos de temporada   │ │
+│ │ Navidad y Reyes · dic.   │ │
+│ └──────────────────────────┘ │
 │ ┌ USAR PRONTO ─────────────┐ │
 │ │ Pechuga de pollo Caducado│ │  → su ficha
 │ │ Espinacas            Hoy │ │
@@ -650,6 +655,7 @@ Trazo de 1,8 en una cuadrícula de 24 × 24, `fill: none`, `stroke: currentColor
 ```
 - Los cuatro bloques son `Tarjeta` con su título (`h2`, estilo `titulo-seccion`) y un enlace o varios; cada fila que lleva a otra pantalla es un enlace entero (≥ 44 px de alto).
 - **Hoy comes**: la comida y la cena de hoy (`GET /api/plan/:fecha`), con `nombrePlato()` y el resumen de "qué me falta" de P-15 ("Tienes todo" / "Te falta: …", sin contar los básicos, D-61); "Fuera de casa" con su nota; un hueco vacío dice "Sin planificar" con el enlace "Elegir" a P-14.
+- **Productos de temporada** (fase 19, D-66): una tarjeta entera que es un enlace a P-33, entre "Hoy comes" y "Usar pronto". Arriba, la **foto del momento** (`<img srcset>` con las de 600 y 1200 px, proporción 2:1, `alt=""` porque el texto ya lo dice, y un fondo `--color-superficie-2` mientras carga o si no hay foto); debajo, el título "Productos de temporada" (`h2`) y el momento en tenue ("Navidad y Reyes · diciembre", "Otoño · noviembre"). El texto va **debajo** de la foto, nunca encima: así no hace falta oscurecerla para que se lea, en claro y en oscuro.
 - **Usar pronto**: las 3 primeras de `usarPronto()` (con su etiqueta de caducidad); "Ver las N" solo si hay más de 3. Sin nada: "Nada caduca pronto" en tenue.
 - **Inventario**: tres cifras (productos y tuppers de cada ubicación) que son enlaces a `/inventario?ubicacion=…` ("Nevera, 12 cosas"), "Ver todo el inventario" y un `.boton-icono` "+" (`aria-label` "Añadir producto") a Nuevo producto.
 - **Lista de la compra**: "N cosas por comprar" (las líneas sin tachar) o "No falta nada" si está vacía.
@@ -1229,6 +1235,67 @@ Pública; la abre el enlace del correo. Al cargar, `POST /api/auth/confirmar-ema
 - **Vacía:** `EstadoVacio` "La lista está vacía" / "Apunta lo que te falta. Cuando algo se esté acabando en casa, Stockpot lo añadirá solo." (el formulario de arriba sigue visible).
 - **Sin red:** se ve la última copia (SW, §8.1) con la franja de "datos de las…"; añadir y tachar dan el error de siempre.
 
+#### P-33 · Temporada — `/temporada` · E-2 (fase 19, D-66)
+```
+┌──────────────────────────────┐
+│  ‹              Temporada     │
+│  Diciembre · Navidad en 9 días│  tenue
+│ ┌──────────────────────────┐ │
+│ │ [ foto: puesto de fruta ]│ │  → /temporada/productos
+│ │ Productos de temporada   │ │
+│ │ Explora los productos de │ │
+│ │ temporada para estas fechas│
+│ └──────────────────────────┘ │
+│ ┌──────────────────────────┐ │
+│ │ [ foto: la receta del    │ │  → /temporada/recetas
+│ │   momento, p. ej. roscón]│ │
+│ │ Recetario típico         │ │
+│ │ Roscón de Reyes, lombarda…│ │
+│ └──────────────────────────┘ │
+└──────────────────────────────┘
+```
+- Se llega desde la tarjeta de Inicio (P-32). La cabecera es de pantalla de detalle, con la flecha Atrás a `/`.
+- Debajo del título, el momento: "Diciembre · Navidad en 9 días" mientras falta para la fiesta, "Navidad y Reyes" del 25 de diciembre al 6 de enero, y en el resto del año la estación ("Otoño · noviembre").
+- **Dos banners**: cada uno es una tarjeta entera que es un enlace (como la de Inicio), con la foto arriba (2:1) y el texto debajo: un título (`h2`) y una línea en tenue. El de productos usa una foto fija (un puesto de fruta); el del recetario, la foto de la primera receta típica del momento, y debajo los nombres de las primeras.
+
+#### P-34 · Productos de temporada — `/temporada/productos` · E-2 (fase 19, D-66)
+```
+┌──────────────────────────────┐
+│  ‹   Productos de temporada   │
+│  DULCES DE NAVIDAD            │  solo si hay fiesta
+│  (◯) Turrón          + Lista  │
+│  (◯) Roscón de Reyes En la lista│
+│  FRUTA                        │
+│  (◯) Mandarina        En casa │
+│  (◯) Granada         + Lista  │
+│  VERDURA · PESCADO …          │
+└──────────────────────────────┘
+```
+- Grupos con su `h2` (estilo `titulo-seccion`): los **dulces y productos de la fiesta** (si hay), **Fruta**, **Verdura** y **Pescado**, en ese orden; dentro, el orden de la lista fija.
+- Cada fila: el **dibujo** de su categoría (D-65, `categoriaPorNombre()`), el nombre y, a la derecha, uno de tres estados:
+  - **En casa** (tono éxito, sin botón) si hay un producto con ese nombre en el inventario (`claveNombre()`, como la Lista);
+  - **En la lista** (tenue, sin botón) si ya está apuntado sin tachar;
+  - **+ Lista**: un botón (`.boton` secundario pequeño, `aria-label` "Apuntar «Granada» en la lista") que hace `POST /api/lista` y pasa a "En la lista" al momento. Nunca se repite una línea (D-54).
+- Se piden a la vez el inventario y la lista (`Promise.allSettled`); si falla uno, las filas salen sin ese estado y con "+ Lista" (el servidor no repite).
+
+#### P-35 · Recetario típico — `/temporada/recetas` · `/temporada/recetas/:clave` · E-2 (fase 19, D-66)
+```
+┌──────────────────────────────┐       ┌──────────────────────────────┐
+│  ‹      Recetario típico      │       │  ‹      Roscón de Reyes       │
+│ ┌ [foto] ──────────────────┐ │       │  [ foto, 2:1 ]               │
+│ │ Roscón de Reyes          │ │  →    │  2 h 30 min · Difícil · 8 rac.│
+│ │ 2 h 30 min · Difícil     │ │       │  Tienes 4 de 9                │
+│ └──────────────────────────┘ │       │  INGREDIENTES / PASOS         │
+│ ┌ [foto] ──────────────────┐ │       │ [ Guardar en mi recetario ]   │  principal
+│ │ Lombarda con manzana     │ │       │ [ Adaptarla con el Ayudante ] │  secundario
+└──────────────────────────────┘       └──────────────────────────────┘
+```
+- **Lista**: las recetas típicas del momento (de 2 a 4), cada una una tarjeta-enlace con su foto (2:1, `loading="lazy"`), el nombre y "2 h 30 min · Difícil" (`textoMinutos()`, `ETIQUETAS_DIFICULTAD`).
+- **Una receta** (`:clave`, una de las claves de `temporada.js`; si no existe, P-19): la foto, los datos, "Tienes N de M" (`ingredientesQueFaltan()`, sin los básicos, D-61) y los ingredientes y pasos como en P-11, de solo lectura. En el pie:
+  - **Guardar en mi recetario** (principal): `POST /api/recetas` con los datos de la receta (origen `manual`) y lleva a la receta guardada (P-11) con el tick de guardado. Si ya hay en el recetario una con el mismo nombre (`claveNombre()`), el botón dice **Ver en mi recetario** y lleva a ella, sin copiar.
+  - **Adaptarla con el Ayudante** (secundario): abre el Ayudante con "¿Me adaptas la receta de roscón de Reyes a lo que tengo?" escrito y sin enviar (`tomarMensaje()`, como "Usar pronto", D-61).
+- Las fotos de las recetas no van en `ARCHIVOS` del SW: se guardan en la caché la primera vez que se ven. Sin red y sin foto, se ve el fondo `--color-superficie-2`.
+
 #### P-17 · Invitar / unirse — `/hogar/invitar` · `/hogar/unirse` · E-2
 ```
 INVITAR                             UNIRSE
@@ -1287,6 +1354,10 @@ Express devuelve `index.html` para cualquier ruta que no sea `/api/*` ni un arch
 | `/plan/:fecha` | P-15 | Semana | `fecha`: fecha ISO dentro del margen | `/semana/:lunes` de esa fecha |
 | `/plan/:fecha/:tipo` | P-14 | Semana | `fecha` igual, `tipo` ∈ `TIPOS_COMIDA` | `/semana/:lunes` de esa fecha |
 | `/ayudante` | P-21 | Ayudante | — | — |
+| `/temporada` | P-33 (fase 19, D-66) | Inicio | — | `/` |
+| `/temporada/productos` | P-34 | Inicio | — | `/temporada` |
+| `/temporada/recetas` | P-35 | Inicio | — | `/temporada` |
+| `/temporada/recetas/:clave` | P-35 | Inicio | `clave`: una de las recetas típicas de `temporada.js`; si no, P-19 | `/temporada/recetas` |
 | `/perfil` | P-16 | — (el avatar de la cabecera, D-52) | — | `/` |
 | `/perfil/datos` | P-22 | — | — | `/perfil` |
 | `/perfil/seguridad` | P-23 | — | — | `/perfil` |

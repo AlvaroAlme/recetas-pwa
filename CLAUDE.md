@@ -53,7 +53,7 @@ Proyecto de portfolio de un estudiante de DAW.
 3 (2026-11-08), 4 (2026-11-09), 5 (2026-11-12), 6 (2026-11-15), 7
 (2026-11-16), 8 (2026-11-17), 9 (2026-11-18), 10 (2026-11-18), 11
 (2026-11-23), 12 (2026-11-25), 13 (2026-11-25), 14 (2026-11-28), 15
-(2026-11-28), 16 (2026-11-28) y 17 (2026-11-28). El
+(2026-11-28), 16 (2026-11-28), 17 (2026-11-28) y 18 (2026-11-29). El
 detalle de cada paso está en los commits (`git log`).
 
 **Versión 2 (D-60, 2026-11-25; renumerada por D-62):** fases (ARQUITECTURA
@@ -205,8 +205,20 @@ el ticket y la Lista agrupada. `sw.js` en `app-v64`. axe 0. Ojo: un
 temporal); `function` sí.
 Paso 5 hecho (2026-11-29): desplegada `app-v64` (`da50088` en `main`),
 con `013_categorias.js` aplicada al arrancar en Render.
-**Siguiente:** fase 19 (Temporada, V2-02): leer su apartado de §10,
-contestar con el autor sus "Preguntas para el paso 1" y apuntarlas como D-66.
+**Fase 19 (Productos de temporada, D-66): paso 1 hecho** (2026-11-30, la
+documentación: D-66, P-32, P-33, P-34 y P-35). El autor eligió, tras ver
+maquetas: fruta y verdura del MAPA y pescado de dos calendarios de
+divulgación contrastados; Navidad y Reyes, Semana Santa (Pascua calculada)
+y Todos los Santos, 21 días antes, y si no la estación; una tarjeta en
+Inicio que lleva a Temporada con dos banners (productos con "+ Lista" y
+recetario típico con "Guardar en mi recetario" y "Adaptarla con el
+Ayudante"); **fotos reales** de Unsplash y Pexels (unas 29, también las
+recetas) en WebP con un script con sharp (dependencia de desarrollo: se
+instala en el paso 3, preguntando la versión) y créditos en
+`docs/creditos-fotos.md`; y "De temporada: …" en `bloqueFecha()`, sin
+tocar las instrucciones del chat.
+**Siguiente:** paso 2, `compartido/temporada.js` con pruebas (meses,
+Pascua, momentos y recetas típicas).
 
 **Rebranding a Stockpot (D-59): hecho, desplegado y probado en el
 iPhone** (2026-11-25, lo escribió Claude a petición del autor; fases 0 a 7

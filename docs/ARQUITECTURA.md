@@ -1599,27 +1599,65 @@ Reglas para todas las fases de la Versión 2 (D-60):
 - los dibujos tienen contraste en claro y en oscuro, y el lector no los
   lee.
 
-### Fase 19 — Productos de temporada (V2-02, sin IA)
-- `compartido/temporada.js`: una **lista fija** por mes de fruta, verdura y
-  pescado de temporada, sacada de una fuente española verificada (se elige
-  en el paso 1), y las fiestas con sus dulces (Navidad, Reyes, Semana Santa,
-  Todos los Santos…). Semana Santa cambia cada año: se calcula la fecha de
-  Pascua con su algoritmo, sin librerías y con pruebas. Sin IA ni red.
-- **Preguntas para el paso 1:** ¿qué fuente? ¿Dónde se ve (tarjeta en
-  Inventario, en la Lista con "Añadir a la lista", pantalla propia)? ¿El
-  Ayudante lo sabe? Sin romper D-51, se podría añadir "De temporada: …"
-  junto a la fecha que ya va en cada mensaje (`bloqueFecha()`), no en las
-  instrucciones. ¿Cuántos días antes de una fiesta se avisa?
-- Pasos: 1 documentación; 2 `temporada.js` con pruebas (meses y Pascua); 3
-  dónde se ve; 4 `sw.js`, desplegar e iPhone.
+### Fase 19 — Productos de temporada (V2-02, sin IA; D-66)
+- `compartido/temporada.js`, una **lista fija** sin IA ni red:
+  - fruta y verdura por mes, del calendario del Ministerio de Agricultura
+    (MAPA);
+  - pescado por mes, de dos calendarios de divulgación contrastados (no hay
+    uno oficial); las fuentes, en un comentario del archivo;
+  - los **momentos**: tres fiestas (Navidad y Reyes, Semana Santa, Todos los
+    Santos), con sus dulces y productos, que salen **21 días antes** del día
+    de la fiesta; el resto del año, la estación (primavera de marzo a mayo,
+    verano de junio a agosto, otoño de septiembre a noviembre, invierno de
+    diciembre a febrero);
+  - Semana Santa cambia cada año: la fecha de Pascua se calcula con su
+    algoritmo (el "anónimo gregoriano"), sin librerías y con pruebas;
+  - las **recetas típicas** de cada momento (de 2 a 4: gazpacho andaluz en
+    verano, roscón de Reyes en Navidad…), escritas con ingredientes, pasos,
+    tiempo, dificultad y raciones, en el mismo formato que `validarReceta()`.
+- **Fotos reales** (no ilustraciones), de Unsplash y Pexels, cuyas licencias
+  dejan usarlas gratis sin pedir permiso. Unas 29: una por momento (7), dos
+  para los banners y una por receta típica. Recortadas a 2:1 y en WebP de
+  600 y 1200 px de ancho, con un script de desarrollo que usa **sharp**
+  (`devDependencies`, versión fija, se instala en el paso 3 preguntando).
+  Van en `web/img/temporada/`; los créditos (autor, enlace y licencia de
+  cada foto), en `docs/creditos-fotos.md`.
+- Sin red: las 9 fotos de los momentos y los banners van en `ARCHIVOS` de
+  `sw.js`; las de las recetas se guardan en la caché la primera vez que se
+  ven. Si no hay foto, se ve un fondo de color.
+- **Inicio (P-32): tarjeta "Productos de temporada"** con la foto del
+  momento y el texto debajo ("Navidad y Reyes · diciembre"). Lleva a
+  **Temporada** (P-33, `/temporada`), con dos banners con foto:
+  "Productos de temporada" (P-34, `/temporada/productos`) y "Recetario
+  típico" (P-35, `/temporada/recetas` y `/temporada/recetas/:clave`).
+- P-34: los productos agrupados (dulces de la fiesta, fruta, verdura y
+  pescado), cada fila con su dibujo de categoría (D-65) y "En casa", "En la
+  lista" o "+ Lista" (apunta sin repetir, D-54).
+- P-35: la receta típica se ve como una receta (con "Tienes N de M") y lleva
+  "Guardar en mi recetario" (la copia con `POST /api/recetas`, origen
+  `manual`; si ya hay una con el mismo nombre, el botón lleva a ella) y
+  "Adaptarla con el Ayudante" (escribe la pregunta sin enviarla, como "Usar
+  pronto", D-61).
+- **Ayudante:** `bloqueFecha()` añade "De temporada: …" (los productos del
+  mes y la fiesta, si está cerca) dentro del bloque de la fecha que ya va en
+  cada mensaje. Las instrucciones y las herramientas no cambian (D-51), así
+  que no se pierde la caché.
+- Preguntas para el paso 1: contestadas por el autor el 2026-11-30 (D-66).
+- Pasos: 1 documentación (D-66, P-32, P-33, P-34 y P-35); 2 `temporada.js`
+  con pruebas (meses, Pascua, momentos y recetas típicas); 3 fotos (elegirlas
+  con el autor, el script con sharp y los créditos); 4 pantallas (tarjeta,
+  Temporada, productos, recetario típico, "Guardar" y "Adaptarla"); 5
+  Ayudante (`bloqueFecha()`); 6 `sw.js`, desplegar e iPhone.
 
 **Hecho cuando:**
-- en noviembre salen los productos de noviembre de la fuente, y en
-  diciembre los dulces de Navidad;
+- en noviembre salen los productos de noviembre de la fuente, y desde el 4
+  de diciembre, Navidad con sus dulces y sus recetas;
 - Semana Santa de 2027 y 2028 cae en su fecha (pruebas);
-- funciona sin red;
-- si se elige "Añadir a la lista", apunta el producto sin repetirlo
-  (D-54).
+- funciona sin red, con las fotos de los momentos;
+- "+ Lista" apunta el producto sin repetirlo (D-54);
+- "Guardar en mi recetario" no copia dos veces la misma receta;
+- el Ayudante sabe qué está de temporada sin que cambien sus instrucciones;
+- todas las fotos tienen su autor y su licencia en los créditos.
 
 ### Fase 20 — Importar el calendario (V2-03)
 - La **dirección iCal privada** de Google Calendar se pega en Perfil y se
@@ -1733,6 +1771,7 @@ Reglas para todas las fases de la Versión 2 (D-60):
 | D-63 | 2026-11-28 | Recetario con datos y filtros (fase 16; contesta sus preguntas del paso 1) | **Migración** `012_recetas_datos.sql` en `recetas`: `minutos SMALLINT` (opcional, **1 a 600**), `dificultad TEXT` (opcional, `facil`, `media` o `dificil`), `origen TEXT NOT NULL DEFAULT 'manual'` (`manual` o `ayudante`; rellena `ayudante` en las recetas que `tarjetas_chat` guardó, por su `resultado.recetaId`) y `favorita BOOLEAN NOT NULL DEFAULT false`. **"Guardadas" son las favoritas de la casa** y el chip se llama **"Favoritas"**: una estrella en Receta (`PATCH /api/recetas/:id/favorita`), la misma para todos los miembros, como el resto del recetario. **Sin etiquetas** (vegetariana, sin gluten…) por ahora. **Recetas (P-09):** chips en una fila que se desliza de lado, "Todas", "Favoritas", "Puedo hacerla ya" y "Del Ayudante", con su número, y a la derecha, fijo, el **icono de ordenar** (Recientes, como hasta ahora y por defecto; Más rápidas, con las que no tienen tiempo al final; y A-Z). Filtro y orden van en la URL. "Puedo hacerla ya" = sin nada en `ingredientesQueFaltan()` (fase 15: sin básicos ni "otra unidad"); cada fila dice "Tienes todo" o "Falta: cebolla y ajo" (hasta 2 nombres; si son más, "Faltan N ingredientes"). `GET /api/recetas` devuelve ya los ingredientes y los datos nuevos (una consulta con `json_agg`, como `leer_recetas`); el inventario, con `cargarInventarioCompleto()`. **Formulario (P-20):** tiempo en minutos (número, opcional) y dificultad (lista con "Sin indicar"). Guardar una tarjeta del Ayudante pone `origen = 'ayudante'` sin cambiar las herramientas (D-51); el tiempo y la dificultad de la IA, en la fase 17 | Elección del autor (2026-11-28). Las recetas son de la casa (D-49): una estrella compartida es una columna y no una tabla, y "Favoritas" va con la estrella (todo el recetario ya está guardado). Las etiquetas calculadas fallarían sin las categorías de los productos (fase 18). 600 minutos cubren un cocido largo o una olla lenta. El orden, en un menú como el filtro del Inventario (D-61), para no añadir otra fila. Con cuatro chips y su número, a 375 px no cabían en una fila: el scroll lateral ocupa poco alto, como en las apps de compras. |
 | D-64 | 2026-11-28 | Ayudante con contexto (fase 17; contesta sus preguntas del paso 1; excepción a D-51) | **Cabecera de contexto** sin IA en P-21: "Cocinando con lo que tienes · N ingredientes" y chips con lo que caduca antes (`usarPronto()`, hasta 5) que, al tocarlos, **escriben** "¿Qué puedo cocinar con …?" sin enviarla. **Preguntas rápidas**, en una fila que se desliza **encima del cuadro de texto** (siempre a mano): "¿Qué hago en 20 minutos?", "Cocina con lo que caduca", "Una cena ligera" y "Planifica mi semana"; se **envían** como un mensaje normal y gastan cuota. Se quitan los 3 ejemplos del estado vacío. **Herramientas:** `proponer_receta` con `minutos` (1 a 600 o null) y `dificultad` (o null), validados con `validarReceta()` (D-63); `leer_recetas` con minutos, dificultad y favorita. Las **instrucciones no cambian**. **Tarjeta de receta:** "40 min · Fácil · Para 2", "Tienes los N ingredientes" o lo que falta, y **"Cocinar esta →"**: la guarda (`origen = 'ayudante'`, como "Guardar receta") y abre el modo cocina `/receta/:id/cocinando` (P-31); ya guardada, "Cocinar esta" abre el modo cocina sin volver a guardar. **Conversaciones abiertas: siguen**, y pierden la caché una vez. **Cambio del 2026-11-28 (paso 4):** perder la caché no era lo único: cada bloque de razonamiento queda atado a las instrucciones, las herramientas y los mensajes que tenía delante, y si cambian Claude rechaza la conversación con un 400 ("Invalid `signature` in `thinking` block… bound to a different conversation"). Ya pasaba en producción desde D-59 (cambiaron las instrucciones) con las conversaciones de antes. El autor eligió **`drop_block` siempre**: `llamarClaude()` usa `anthropic.beta.messages.stream` con la beta `thinking-binding-controls-2026-08-01` y `thinking: { type: 'adaptive', block_binding: { prefix_mismatch_behavior: 'drop_block' } }`; Claude tira el razonamiento que ya no vale (y el de después) y vuelve a pensar una vez, y la conversación sigue. Si el historial no ha cambiado, no tira nada | Elección del autor (2026-11-28), tras ver las tres posiciones de los botones (encima del cuadro, solo con la conversación vacía o bajo la cabecera) en el Ayudante de Ana: encima del cuadro están siempre a mano, también en una conversación larga. Las preguntas rápidas se envían porque son preguntas cerradas (para eso son rápidas); los chips de lo que caduca solo escriben, porque son un punto de partida que la persona termina. "Cocinar esta" lleva al modo cocina, que es para lo que se elige una receta en el momento. Borrar las conversaciones al desplegar perdería el historial sin necesidad: perder la caché una vez cuesta unos céntimos. Dejar las instrucciones igual hace que solo cambien las herramientas (D-51). |
 | D-65 | 2026-11-28 | Categorías de producto y dibujos (fase 18; contesta sus preguntas del paso 1) | **Lista propia de 10** (`CATEGORIAS_PRODUCTO`, claves sin tilde, `ETIQUETAS_CATEGORIA`): `verduras`, `fruta`, `carne`, `pescado`, `lacteos`, `huevos`, `legumbres`, `pasta_arroz`, `despensa` (conservas, aceite, especias, harina…) y `otros`; **no** se une con los 8 grupos del cuadrante (D-50). **Siempre hay una:** columna `categoria TEXT NOT NULL DEFAULT 'otros'` en `productos` y en `lista_compra` (migración `013_categorias`, que rellena lo que hay por el nombre; cambio del autor del 2026-11-29: es una **migración en JS**, `013_categorias.js`, que usa la misma `categoriaPorNombre()` que la app en vez de una copia de sus palabras en SQL, y `migrar.js` acepta desde entonces archivos `.js`). **Propuesta:** el historial del hogar (el último producto con esa clave de nombre) y, si no, `categoriaPorNombre()` (`ALIMENTOS_COMUNES` con su categoría y palabras clave); se elige sola al escribir el nombre mientras la persona no la toque. **Ticket:** la misma propuesta en cada línea y un `<select>` para cambiarla; el prompt y el esquema del ticket **no cambian** (R-17, D-47). **Inventario:** el filtro por categoría va **en el mismo menú** que la ubicación (otro grupo de casillas, `?categoria=carne&categoria=pescado`, y "Carne ✗" debajo), se combina con la ubicación y también vale en "Usar pronto"; los tuppers no tienen categoría (salen sin filtro de categoría). **Dibujos:** 10 SVG propios de trazo (24 × 24, como los iconos de D-55), más uno de tupper, en un círculo de 44 px con `--color-superficie-2` y el trazo `--color-primario-texto`, `aria-hidden`, en cada fila del Inventario, de Inicio y de la Lista. **Lista de la compra:** lo que falta, agrupado por categoría en el orden de la lista (título y dibujo por grupo); lo comprado, abajo sin agrupar. Las herramientas del chat no cambian | Elección del autor (2026-11-28). Las categorías sirven para comprar y ordenar la casa; los grupos del cuadrante, para el equilibrio del menú (carne blanca y roja no ayudan en el súper, y ahí faltan fruta y lácteos). Que siempre haya una hace que el filtro y el dibujo funcionen siempre ("Otros" cuando no se sabe). En el menú del filtro no se añade otra fila a una pantalla ya llena, como dejó previsto D-61. Proponerla por el nombre no gasta IA ni toca el prompt del ticket. Los dibujos, aprobados en una muestra a 375 px en claro y oscuro. |
+| D-66 | 2026-11-30 | Productos de temporada (fase 19; contesta sus preguntas del paso 1) | **Fuente:** fruta y verdura del calendario del Ministerio de Agricultura (MAPA); pescado de dos calendarios de divulgación contrastados, porque no hay uno oficial. Todo en una lista fija en `compartido/temporada.js`, sin IA ni red. **Momentos:** Navidad y Reyes, Semana Santa (Pascua calculada) y Todos los Santos, que salen **21 días antes** del día de la fiesta (Navidad hasta Reyes); el resto del año, la estación por meses. Cada momento con sus productos, sus dulces y de 2 a 4 **recetas típicas** escritas en la app. **Dónde:** una tarjeta "Productos de temporada" en Inicio con la foto del momento, que lleva a Temporada (P-33) con dos banners: productos (P-34, con "+ Lista" sin repetir) y recetario típico (P-35, con "Guardar en mi recetario" y "Adaptarla con el Ayudante"). **Fotos reales** de Unsplash y Pexels (unas 29, también una por receta), en WebP de 600 y 1200 px hechas con un script con **sharp** (dependencia de desarrollo, versión fija), con sus créditos en `docs/creditos-fotos.md`; las de los momentos y los banners, en la caché del SW. **Ayudante:** "De temporada: …" va dentro del bloque de la fecha de cada mensaje (`bloqueFecha()`), sin tocar las instrucciones ni las herramientas (D-51). | Elección del autor (2026-11-30), que vio en una maqueta tres tarjetas (dibujo de línea, horizontal e ilustración en color) y eligió la de color, y luego pidió **fotos reales** en vez de ilustraciones; también pidió que la sección tuviera dos banners en vez de una sola página o dos pestañas. Unsplash y Pexels no obligan a citar (Wikimedia sí, con un aviso visible), y las fotos van dentro de la app: pedirlas a su API necesitaría key y red, y avisaría a un tercero con cada foto. La fecha de la fiesta menos 21 días da tiempo a comprar. Las recetas típicas se guardan con origen `manual` para no cambiar el `CHECK` de `origen` (D-63). |
 
 ### 11.2 Propuestas (aceptadas el 2026-10-19 como D-16 a D-26; P-12 pasa a la fase B)
 
