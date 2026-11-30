@@ -28,10 +28,13 @@ const PALABRAS_CATEGORIA = Object.freeze({
     'verdura', 'tomate', 'lechuga', 'cebolla', 'cebolleta', 'ajo', 'patata', 'zanahoria', 'pimiento', 'calabacin', 'berenjena', 'pepino',
     'espinaca', 'brocoli', 'coliflor', 'champinon', 'seta', 'puerro', 'guisante', 'acelga', 'alcachofa', 'apio', 'calabaza', 'col', 'repollo',
     'rucula', 'canonigo', 'esparrago', 'remolacha', 'nabo', 'rabano', 'perejil', 'cilantro', 'albahaca', 'ensalada', 'judia',
+    // Las de temporada (D-66) que aún no estaban.
+    'cardo', 'lombarda', 'endibia', 'escarola', 'boniato',
   ],
   fruta: [
     'fruta', 'manzana', 'platano', 'naranja', 'mandarina', 'pera', 'fresa', 'uva', 'limon', 'lima', 'kiwi', 'melon', 'sandia', 'aguacate',
     'pina', 'melocoton', 'nectarina', 'albaricoque', 'cereza', 'mango', 'ciruela', 'frambuesa', 'arandano', 'higo', 'granada', 'coco',
+    'breva', 'caqui', 'chirimoya', 'membrillo', 'nispero', 'paraguaya', 'pomelo', 'castana',
   ],
   carne: [
     'carne', 'pollo', 'pavo', 'ternera', 'vaca', 'buey', 'cerdo', 'cordero', 'conejo', 'pato', 'hamburguesa', 'salchicha', 'jamon',
@@ -40,6 +43,7 @@ const PALABRAS_CATEGORIA = Object.freeze({
   pescado: [
     'pescado', 'marisco', 'merluza', 'salmon', 'bacalao', 'atun', 'sardina', 'boqueron', 'anchoa', 'dorada', 'lubina', 'rape', 'trucha',
     'caballa', 'gamba', 'langostino', 'calamar', 'sepia', 'pulpo', 'mejillon', 'almeja', 'surimi', 'gula',
+    'besugo', 'bacaladilla', 'mero', 'pez', 'jurel', 'bonito', 'palometa', 'salmonete',
   ],
   lacteos: ['leche', 'yogur', 'queso', 'mantequilla', 'nata', 'kefir', 'cuajada', 'natilla', 'flan', 'requeson', 'mozzarella'],
   huevos: ['huevo'],
@@ -48,7 +52,7 @@ const PALABRAS_CATEGORIA = Object.freeze({
   despensa: [
     'harina', 'azucar', 'sal', 'aceite', 'vinagre', 'pan', 'galleta', 'cereal', 'avena', 'cafe', 'cacao', 'te', 'infusion', 'caldo',
     'conserva', 'especia', 'pimienta', 'oregano', 'canela', 'levadura', 'miel', 'mermelada', 'chocolate', 'salsa', 'mayonesa', 'ketchup',
-    'mostaza', 'almendra', 'nuez', 'cacahuete', 'bizcocho', 'tostada',
+    'mostaza', 'almendra', 'nuez', 'cacahuete', 'bizcocho', 'tostada', 'turron', 'polvoron', 'mazapan',
   ],
   otros: [],
 });

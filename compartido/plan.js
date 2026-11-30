@@ -13,7 +13,8 @@ import { esFechaIso, sumarDias } from './fechas.js';
 
 const MS_POR_DIA = 24 * 60 * 60 * 1000;
 
-const MESES = Object.freeze([
+/** Los meses en minúscula, como van en mitad de una frase (también los usa temporada.js). */
+export const MESES = Object.freeze([
   'enero',
   'febrero',
   'marzo',

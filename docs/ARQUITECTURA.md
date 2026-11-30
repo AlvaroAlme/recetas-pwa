@@ -1643,8 +1643,19 @@ Reglas para todas las fases de la Versión 2 (D-60):
   cada mensaje. Las instrucciones y las herramientas no cambian (D-51), así
   que no se pierde la caché.
 - Preguntas para el paso 1: contestadas por el autor el 2026-11-30 (D-66).
-- Pasos: 1 documentación (D-66, P-32, P-33, P-34 y P-35); 2 `temporada.js`
-  con pruebas (meses, Pascua, momentos y recetas típicas); 3 fotos (elegirlas
+- Pasos: 1 documentación (D-66, P-32, P-33, P-34 y P-35; hecho el
+  2026-11-30); 2 `temporada.js` con pruebas (meses, Pascua, momentos y
+  recetas típicas; hecho el 2026-11-30: los calendarios del MAPA de 2017
+  (los PDFs de fruta y hortalizas, leídos a mano) como 12 letras por
+  producto, "X" mayor y "x" menor comercialización; solo cuenta "X", y lo
+  que tiene "X" los 12 meses (tomate, plátano…) no es de temporada; el
+  pescado, lo que coincide en Bacalalo (2026) y Casacochecurro (2023): en
+  noviembre, ninguno; `fechaDePascua()` (anónimo gregoriano),
+  `momentoDe()` (el día de Semana Santa es el Domingo de Ramos),
+  `textoCuando()` y `productosDeTemporada()`; las 22 recetas en
+  `compartido/recetasTipicas.js`, que pasan `validarReceta()`; palabras
+  nuevas en `categoriaPorNombre()` (caqui, besugo, jurel, turrón…);
+  `MESES` exportado de `plan.js`; 318 pruebas); 3 fotos (elegirlas
   con el autor, el script con sharp y los créditos); 4 pantallas (tarjeta,
   Temporada, productos, recetario típico, "Guardar" y "Adaptarla"); 5
   Ayudante (`bloqueFecha()`); 6 `sw.js`, desplegar e iPhone.

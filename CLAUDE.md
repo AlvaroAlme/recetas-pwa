@@ -217,8 +217,16 @@ recetas) en WebP con un script con sharp (dependencia de desarrollo: se
 instala en el paso 3, preguntando la versión) y créditos en
 `docs/creditos-fotos.md`; y "De temporada: …" en `bloqueFecha()`, sin
 tocar las instrucciones del chat.
-**Siguiente:** paso 2, `compartido/temporada.js` con pruebas (meses,
-Pascua, momentos y recetas típicas).
+Paso 2 hecho (2026-11-30, lo escribió Claude a petición del autor):
+`compartido/temporada.js` (calendarios del MAPA como "XXXx....xXXX": solo
+"X" y nunca lo de los 12 meses; pescado que coincide en las dos fuentes,
+ninguno en noviembre; `fechaDePascua()`, `momentoDe()`, `textoCuando()`,
+`productosDeTemporada()`) y `compartido/recetasTipicas.js` (22 recetas que
+pasan `validarReceta()`); palabras nuevas en `categoriaPorNombre()`; 318
+pruebas. Los PDFs del MAPA (2017) solo se pueden leer mirándolos: son una
+tabla de puntos de colores.
+**Siguiente:** paso 3, las fotos (elegirlas con el autor en Unsplash y
+Pexels, el script con sharp y `docs/creditos-fotos.md`).
 
 **Rebranding a Stockpot (D-59): hecho, desplegado y probado en el
 iPhone** (2026-11-25, lo escribió Claude a petición del autor; fases 0 a 7
