@@ -3,6 +3,7 @@
  * app con la lista entera del inventario, abro con lo de hoy, en cuatro
  * bloques y en este orden:
  * - Hoy comes: la comida y la cena del cuadrante, con lo que me falta.
+ * - Desde la fase 19 (D-66), la tarjeta "Productos de temporada".
  * - Usar pronto: las 3 cosas más urgentes (y "Ver las N" si hay más).
  * - Inventario: cuántas cosas hay en cada ubicación, con su enlace filtrado.
  * - Lista de la compra: cuántas cosas quedan por comprar.
@@ -17,11 +18,13 @@ import { ingredientesQueFaltan, productosDelPlato, usarPronto } from '/compartid
 import { TIPOS_COMIDA, UBICACIONES } from '/compartido/constantes.js';
 import { hoyIso } from '/compartido/fechas.js';
 import { avisoCaducidad, formatearCantidad } from '/compartido/formato.js';
-import { ETIQUETAS_TIPO, nombrePlato, textoDiaLargo } from '/compartido/plan.js';
+import { ETIQUETAS_TIPO, MESES, nombrePlato, textoDiaLargo } from '/compartido/plan.js';
+import { momentoDe } from '/compartido/temporada.js';
 import { ETIQUETAS_UBICACION } from '/compartido/ubicaciones.js';
 import { api } from '../api.js';
 import { crearDibujo } from '../componentes/dibujos.js';
 import { crearIcono } from '../componentes/iconos.js';
+import { crearTarjetaFoto } from '../componentes/tarjetaFoto.js';
 import { crearAviso, crearCarga, crearFila } from '../componentes/ui/index.js';
 import { el } from '../dom.js';
 import { navegar, ponerTitulo, tomarMensaje } from '../router.js';
@@ -112,6 +115,7 @@ export function pantallaInicio() {
     ranuraCocinar.replaceChildren(...(pronto.length > 0 ? [crearBotonCocinar(pronto)] : []));
     zona.replaceChildren(
       crearHoyComes(plan.status === 'fulfilled' ? plan.value.huecos : null, datosInventario),
+      crearTemporada(),
       crearUsarPronto(datosInventario),
       crearInventario(datosInventario),
       crearLista(lista.status === 'fulfilled' ? lista.value.lineas : null)
@@ -198,6 +202,25 @@ export function pantallaInicio() {
     // Sin repetir: dos paquetes de "Pechuga de pollo" se dicen una vez.
     const nombres = new Set(encontrados.map((producto) => producto.nombre.toLocaleLowerCase('es')));
     return { subtitulo: `En casa: ${listaEnEspanol.format(nombres)}`, tono: null };
+  }
+
+  /**
+   * La tarjeta "Productos de temporada" (fase 19, D-66): la foto del momento
+   * (la fiesta si está cerca; si no, la estación) y, debajo, "Navidad y
+   * Reyes · diciembre". Lleva a Temporada (P-33). No pide nada a la API.
+   */
+  function crearTemporada() {
+    const momento = momentoDe(hoy);
+    return el(
+      'div',
+      { class: 'inicio__bloque inicio__temporada' },
+      crearTarjetaFoto({
+        href: '/temporada',
+        clave: momento.clave,
+        titulo: 'Productos de temporada',
+        subtitulo: `${momento.nombre} · ${MESES[Number(hoy.slice(5, 7)) - 1]}`,
+      })
+    );
   }
 
   /**

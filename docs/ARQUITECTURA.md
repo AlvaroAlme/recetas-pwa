@@ -1671,7 +1671,21 @@ Reglas para todas las fases de la Versión 2 (D-60):
   van una de alcachofas y otra de dulces parecidos, elegidas por el autor) (elegirlas
   con el autor, el script con sharp y los créditos); 4 pantallas (tarjeta,
   Temporada, productos, recetario típico, "Guardar" y "Adaptarla"); 5
-  Ayudante (`bloqueFecha()`); 6 `sw.js`, desplegar e iPhone.
+  Ayudante (`bloqueFecha()`); 6 `sw.js`, desplegar e iPhone. Paso 4 hecho
+  el 2026-11-30: `componentes/tarjetaFoto.js` (`crearFoto()` con `srcset`
+  de 600 y 1200 y `sizes`, `alt=""`, y si falla se quita y queda el fondo;
+  `crearTarjetaFoto()`, la tarjeta entera es el enlace con un `h2`), la
+  tarjeta en Inicio entre "Hoy comes" y "Usar pronto", `pantallas/
+  temporada.js`, `productosTemporada.js` (inventario y lista con
+  `allSettled`; "En casa", "En la lista" o "+ Lista", que se cambia por "En
+  la lista" con el foco en él), `recetarioTipico.js` y `recetaTipica.js`
+  (`crearVistaReceta()` con raciones; "Ver en mi recetario" si ya hay una
+  con el mismo `claveNombre()`; "Adaptarla" con `tomarMensaje()`); las
+  rutas, con `Object.hasOwn(RECETAS_TIPICAS, clave)`; `sw.js` en `app-v65`
+  con las 16 fotos de momentos y banner en `ARCHIVOS` y `guardarFoto()`
+  para las demás. Probado con Ana (axe 0 en claro y oscuro, "+ Lista" y
+  "Guardar" con los datos borrados después); sin probar aún, la caché sin
+  red (en la prueba el SW está bloqueado).
 
 **Hecho cuando:**
 - en noviembre salen los productos de noviembre de la fuente, y desde el 4

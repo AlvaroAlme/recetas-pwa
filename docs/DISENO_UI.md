@@ -1262,7 +1262,7 @@ Pública; la abre el enlace del correo. Al cargar, `POST /api/auth/confirmar-ema
 ```
 ┌──────────────────────────────┐
 │  ‹   Productos de temporada   │
-│  DULCES DE NAVIDAD            │  solo si hay fiesta
+│  PARA NAVIDAD                 │  solo si hay fiesta
 │  (◯) Turrón          + Lista  │
 │  (◯) Roscón de Reyes En la lista│
 │  FRUTA                        │
@@ -1271,7 +1271,7 @@ Pública; la abre el enlace del correo. Al cargar, `POST /api/auth/confirmar-ema
 │  VERDURA · PESCADO …          │
 └──────────────────────────────┘
 ```
-- Grupos con su `h2` (estilo `titulo-seccion`): los **dulces y productos de la fiesta** (si hay), **Fruta**, **Verdura** y **Pescado**, en ese orden; dentro, el orden de la lista fija.
+- Grupos con su `h2` (estilo `titulo-seccion`): lo de la fiesta, con el título "Para Navidad", "Para Semana Santa"… (si hay), **Fruta**, **Verdura** y **Pescado**, en ese orden; dentro, el orden de la lista fija.
 - Cada fila: el **dibujo** de su categoría (D-65, `categoriaPorNombre()`), el nombre y, a la derecha, uno de tres estados:
   - **En casa** (tono éxito, sin botón) si hay un producto con ese nombre en el inventario (`claveNombre()`, como la Lista);
   - **En la lista** (tenue, sin botón) si ya está apuntado sin tachar;
@@ -1292,7 +1292,7 @@ Pública; la abre el enlace del correo. Al cargar, `POST /api/auth/confirmar-ema
 ```
 - **Lista**: las recetas típicas del momento (de 2 a 4), cada una una tarjeta-enlace con su foto (2:1, `loading="lazy"`), el nombre y "2 h 30 min · Difícil" (`textoMinutos()`, `ETIQUETAS_DIFICULTAD`).
 - **Una receta** (`:clave`, una de las claves de `temporada.js`; si no existe, P-19): la foto, los datos, "Tienes N de M" (`ingredientesQueFaltan()`, sin los básicos, D-61) y los ingredientes y pasos como en P-11, de solo lectura. En el pie:
-  - **Guardar en mi recetario** (principal): `POST /api/recetas` con los datos de la receta (origen `manual`) y lleva a la receta guardada (P-11) con el tick de guardado. Si ya hay en el recetario una con el mismo nombre (`claveNombre()`), el botón dice **Ver en mi recetario** y lleva a ella, sin copiar.
+  - **Guardar en mi recetario** (principal): `POST /api/recetas` con los datos de la receta (origen `manual`) y lleva a la receta guardada (P-11) con el aviso "«Crema de calabaza» guardada en tu recetario." (el tick de D-58 solo sale en el Inventario). Si ya hay en el recetario una con el mismo nombre (`claveNombre()`), el botón dice **Ver en mi recetario** y lleva a ella, sin copiar.
   - **Adaptarla con el Ayudante** (secundario): abre el Ayudante con "¿Me adaptas la receta de roscón de Reyes a lo que tengo?" escrito y sin enviar (`tomarMensaje()`, como "Usar pronto", D-61).
 - Las fotos de las recetas no van en `ARCHIVOS` del SW: se guardan en la caché la primera vez que se ven. Sin red y sin foto, se ve el fondo `--color-superficie-2`.
 
@@ -1354,7 +1354,7 @@ Express devuelve `index.html` para cualquier ruta que no sea `/api/*` ni un arch
 | `/plan/:fecha` | P-15 | Semana | `fecha`: fecha ISO dentro del margen | `/semana/:lunes` de esa fecha |
 | `/plan/:fecha/:tipo` | P-14 | Semana | `fecha` igual, `tipo` ∈ `TIPOS_COMIDA` | `/semana/:lunes` de esa fecha |
 | `/ayudante` | P-21 | Ayudante | — | — |
-| `/temporada` | P-33 (fase 19, D-66) | Inicio | — | `/` |
+| `/temporada` | P-33 (fase 19, D-66); las cuatro, sin pestaña (pantallas de detalle: en el móvil se oculta la barra, como Receta) | Inicio | — | `/` |
 | `/temporada/productos` | P-34 | Inicio | — | `/temporada` |
 | `/temporada/recetas` | P-35 | Inicio | — | `/temporada` |
 | `/temporada/recetas/:clave` | P-35 | Inicio | `clave`: una de las recetas típicas de `temporada.js`; si no, P-19 | `/temporada/recetas` |

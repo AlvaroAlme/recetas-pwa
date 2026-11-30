@@ -2,6 +2,7 @@
  * @file Arranque del navegador: aquí digo qué pantalla va en cada URL.
  * También registro el Service Worker (sw.js), que guarda la app para abrirla sin red.
  */
+import { RECETAS_TIPICAS } from '/compartido/recetasTipicas.js';
 import { escucharInstalacion } from './avisos.js';
 import { iniciarConexion } from './conexion.js';
 import { iniciarGestoAtras } from './gestoAtras.js';
@@ -30,12 +31,16 @@ import { pantallaPlanDia } from './pantallas/planDia.js';
 import { pantallaPlanificarHueco } from './pantallas/planificarHueco.js';
 import { pantallaPrivacidad } from './pantallas/privacidad.js';
 import { pantallaProducto } from './pantallas/producto.js';
+import { pantallaProductosTemporada } from './pantallas/productosTemporada.js';
 import { pantallaReceta } from './pantallas/receta.js';
+import { pantallaRecetaTipica } from './pantallas/recetaTipica.js';
+import { pantallaRecetarioTipico } from './pantallas/recetarioTipico.js';
 import { pantallaRecetas } from './pantallas/recetas.js';
 import { pantallaRecuperar } from './pantallas/recuperar.js';
 import { pantallaRegistro } from './pantallas/registro.js';
 import { pantallaRestablecer } from './pantallas/restablecer.js';
 import { pantallaSemana } from './pantallas/semana.js';
+import { pantallaTemporada } from './pantallas/temporada.js';
 import { pantallaTicket } from './pantallas/ticket.js';
 import { pantallaTupper } from './pantallas/tupper.js';
 import { pantallaUnirse } from './pantallas/unirse.js';
@@ -99,6 +104,12 @@ iniciarRouter({
     // y /plan/2026-11-24/cena. Cada pantalla comprueba la fecha (y el tipo).
     { patron: '/plan/:fecha', pantalla: pantallaPlanDia },
     { patron: '/plan/:fecha/:tipo', pantalla: pantallaPlanificarHueco },
+    // Temporada (fase 19, D-66): se llega desde la tarjeta de Inicio.
+    { patron: '/temporada', pantalla: pantallaTemporada },
+    { patron: '/temporada/productos', pantalla: pantallaProductosTemporada },
+    { patron: '/temporada/recetas', pantalla: pantallaRecetarioTipico },
+    // Object.hasOwn y no "in": así "toString" o "constructor" no valen como clave.
+    { patron: '/temporada/recetas/:clave', pantalla: pantallaRecetaTipica, validar: ({ clave }) => Object.hasOwn(RECETAS_TIPICAS, clave) },
   ],
   noExiste: pantallaNoExiste,
 });

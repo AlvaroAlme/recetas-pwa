@@ -2634,3 +2634,87 @@ html[data-sentido='pestana']::view-transition-new(root) {
     animation-delay: 0s !important;
   }
 }
+
+/* ============ Temporada (fase 19, D-66): tarjetas con foto ============ */
+/* El marco de la foto: 2:1 siempre (aunque la foto aún no haya llegado, así
+   la página no salta) y el fondo hundido si no hay foto. */
+.foto-temporada {
+  aspect-ratio: 2 / 1;
+  overflow: hidden;
+  background: var(--color-superficie-2);
+}
+.foto-temporada__imagen {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Fuera de una tarjeta (la foto de la receta típica), con sus esquinas. */
+.temporada > .foto-temporada {
+  border-radius: var(--radio-m);
+}
+/* La tarjeta entera es el enlace: la foto arriba y el texto debajo. */
+.tarjeta-foto {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-m);
+  box-shadow: var(--sombra-1);
+  color: var(--color-texto);
+  text-decoration: none;
+  transition: background-color var(--duracion-rapida) ease-out;
+}
+.tarjeta-foto__textos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-xs);
+  padding: var(--espacio-m) var(--espacio-l);
+}
+.tarjeta-foto__titulo {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-subtitulo);
+  line-height: var(--linea-subtitulo);
+  font-weight: var(--peso-titulo);
+}
+.tarjeta-foto__subtitulo {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-secundario);
+  line-height: var(--linea-secundario);
+}
+.tarjeta-foto:active {
+  background: var(--color-superficie-2);
+}
+@media (hover: hover) {
+  .tarjeta-foto:hover {
+    background: var(--color-superficie-2);
+  }
+}
+.tarjeta-foto:focus-visible {
+  outline: var(--foco);
+  outline-offset: var(--foco-separacion);
+}
+/* Temporada (P-33), el recetario (P-35) y los productos (P-34): las
+   tarjetas, una debajo de otra. */
+.temporada {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-l);
+}
+.temporada__cuando {
+  margin: 0;
+}
+.temporada__grupo {
+  margin-block: var(--espacio-s) 0;
+}
+/* "En casa", "En la lista" y "+ Lista", a la derecha de la fila. */
+.temporada__estado {
+  flex: none;
+  font-size: var(--texto-secundario);
+  white-space: nowrap;
+}
+.temporada__apuntar {
+  flex: none;
+}

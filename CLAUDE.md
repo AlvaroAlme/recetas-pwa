@@ -233,8 +233,16 @@ local); las originales en `fotos-originales/` (en `.gitignore`); sharp
 0.35.5 en `devDependencies`; `herramientas/fotos.js` (`npm.cmd run fotos`)
 con recorte automático y `ENCUADRES` a mano para las verticales; 60 WebP
 (3,1 MB) en `web/img/temporada/`; créditos en `docs/creditos-fotos.md`.
-**Siguiente:** paso 4, las pantallas (tarjeta de Inicio, Temporada,
-productos, recetario típico, "Guardar en mi recetario" y "Adaptarla").
+Paso 4 hecho (2026-11-30, lo escribió Claude a petición del autor):
+`componentes/tarjetaFoto.js`, la tarjeta en Inicio, `pantallas/temporada.js`,
+`productosTemporada.js`, `recetarioTipico.js` y `recetaTipica.js`, las
+rutas `/temporada…` (sin pestaña) y su CSS (`.tarjeta-foto`,
+`.foto-temporada`, `.temporada`); `sw.js` en `app-v65` (fotos de los
+momentos en `ARCHIVOS`, las de recetas con `guardarFoto()`). axe 0 en
+claro y oscuro. Ana quedó como estaba (receta y línea de prueba borradas,
+`aviso_chat_aceptado_en = NULL`). Ojo al probar con Playwright: tras un
+clic el ratón se queda encima y la tarjeta sale con el fondo de `:hover`.
+**Siguiente:** paso 5, el Ayudante (`bloqueFecha()` con "De temporada: …").
 
 **Rebranding a Stockpot (D-59): hecho, desplegado y probado en el
 iPhone** (2026-11-25, lo escribió Claude a petición del autor; fases 0 a 7

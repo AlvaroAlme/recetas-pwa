@@ -7,7 +7,7 @@
  * el navegador ve que este archivo es distinto, instala el nuevo y borra la
  * caché vieja.
  */
-const VERSION = 'app-v64';
+const VERSION = 'app-v65';
 
 /** La copia de las respuestas de la API. Mismo nombre que en api.js. */
 const CACHE_API = 'api-v1';
@@ -54,6 +54,7 @@ const ARCHIVOS = [
   '/js/componentes/avisoPrivacidad.js',
   '/js/componentes/tickGuardado.js',
   '/js/componentes/sugerenciasNombre.js',
+  '/js/componentes/tarjetaFoto.js',
   '/js/componentes/tarjetaHuecos.js',
   '/js/componentes/tarjetaReceta.js',
   '/js/componentes/ui/index.js',
@@ -82,12 +83,16 @@ const ARCHIVOS = [
   '/js/pantallas/planificarHueco.js',
   '/js/pantallas/privacidad.js',
   '/js/pantallas/producto.js',
+  '/js/pantallas/productosTemporada.js',
   '/js/pantallas/receta.js',
+  '/js/pantallas/recetaTipica.js',
+  '/js/pantallas/recetarioTipico.js',
   '/js/pantallas/recuperar.js',
   '/js/pantallas/recetas.js',
   '/js/pantallas/registro.js',
   '/js/pantallas/restablecer.js',
   '/js/pantallas/semana.js',
+  '/js/pantallas/temporada.js',
   '/js/pantallas/ticket.js',
   '/js/pantallas/tupper.js',
   '/js/pantallas/unirse.js',
@@ -98,7 +103,9 @@ const ARCHIVOS = [
   '/compartido/formato.js',
   '/compartido/horas.js',
   '/compartido/plan.js',
+  '/compartido/recetasTipicas.js',
   '/compartido/sugerencias.js',
+  '/compartido/temporada.js',
   '/compartido/texto.js',
   '/compartido/ubicaciones.js',
   '/compartido/validacion.js',
@@ -112,7 +119,17 @@ const ARCHIVOS = [
   '/vendor/blobatar/internal.js',
   '/vendor/blobatar/expression.js',
   '/vendor/blobatar/motion.css',
+  // Fase 19 (D-66): las fotos de los 7 momentos y la del banner de
+  // productos, en sus dos medidas (unos 1,1 MB): la tarjeta de Inicio y
+  // Temporada se ven con foto también sin red. Las de las recetas, no:
+  // se guardan la primera vez que se ven (guardarFoto).
+  ...['navidad', 'semana_santa', 'todos_los_santos', 'primavera', 'verano', 'otono', 'invierno', 'banner-productos'].flatMap(
+    (clave) => [`/img/temporada/${clave}-600.webp`, `/img/temporada/${clave}-1200.webp`]
+  ),
 ];
+
+/** Las fotos de temporada que no están en ARCHIVOS se guardan al verse (D-66). */
+const FOTOS_TEMPORADA = '/img/temporada/';
 
 self.addEventListener('install', (evento) => {
   evento.waitUntil(precachear());
@@ -134,6 +151,11 @@ self.addEventListener('fetch', (evento) => {
     // Aunque conteste con la copia, sigo vivo hasta guardar lo que llegue de la red.
     evento.waitUntil(red.catch(() => {}));
     evento.respondWith(primeroLaRed(peticion, red));
+    return;
+  }
+
+  if (url.pathname.startsWith(FOTOS_TEMPORADA)) {
+    evento.respondWith(guardarFoto(peticion));
     return;
   }
 
@@ -226,6 +248,23 @@ async function desdeLaCache(clave, peticion) {
   const cache = await caches.open(VERSION);
   const guardada = await cache.match(clave);
   return guardada ?? fetch(peticion);
+}
+
+/**
+ * Una foto de temporada (D-66): de la caché si ya la tengo (las de ARCHIVOS,
+ * o una receta que ya se vio); si no, de la red, y me guardo una copia para
+ * la próxima vez sin red. Las fotos no cambian sin cambiar VERSION, así que
+ * no hace falta volver a pedirlas.
+ * @param {Request} peticion
+ * @returns {Promise<Response>}
+ */
+async function guardarFoto(peticion) {
+  const cache = await caches.open(VERSION);
+  const guardada = await cache.match(peticion);
+  if (guardada) return guardada;
+  const respuesta = await fetch(peticion);
+  if (respuesta.ok) await cache.put(peticion, respuesta.clone());
+  return respuesta;
 }
 
 /**
