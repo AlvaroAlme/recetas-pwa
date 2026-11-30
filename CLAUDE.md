@@ -212,7 +212,7 @@ divulgación contrastados; Navidad y Reyes, Semana Santa (Pascua calculada)
 y Todos los Santos, 21 días antes, y si no la estación; una tarjeta en
 Inicio que lleva a Temporada con dos banners (productos con "+ Lista" y
 recetario típico con "Guardar en mi recetario" y "Adaptarla con el
-Ayudante"); **fotos reales** de Unsplash y Pexels (unas 29, también las
+Ayudante"); **fotos reales** de Unsplash y Pexels (30, también las
 recetas) en WebP con un script con sharp (dependencia de desarrollo: se
 instala en el paso 3, preguntando la versión) y créditos en
 `docs/creditos-fotos.md`; y "De temporada: …" en `bloqueFecha()`, sin
@@ -225,8 +225,16 @@ ninguno en noviembre; `fechaDePascua()`, `momentoDe()`, `textoCuando()`,
 pasan `validarReceta()`); palabras nuevas en `categoriaPorNombre()`; 318
 pruebas. Los PDFs del MAPA (2017) solo se pueden leer mirándolos: son una
 tabla de puntos de colores.
-**Siguiente:** paso 3, las fotos (elegirlas con el autor en Unsplash y
-Pexels, el script con sharp y `docs/creditos-fotos.md`).
+Paso 3 hecho (2026-11-30, lo escribió Claude a petición del autor): el
+autor eligió las 30 fotos en una galería (`fotos-originales/galeria.html`,
+servida con `python -m http.server` desde `.claude/launch.json`,
+"galeria-fotos": el panel no carga imágenes de internet en un archivo
+local); las originales en `fotos-originales/` (en `.gitignore`); sharp
+0.35.5 en `devDependencies`; `herramientas/fotos.js` (`npm.cmd run fotos`)
+con recorte automático y `ENCUADRES` a mano para las verticales; 60 WebP
+(3,1 MB) en `web/img/temporada/`; créditos en `docs/creditos-fotos.md`.
+**Siguiente:** paso 4, las pantallas (tarjeta de Inicio, Temporada,
+productos, recetario típico, "Guardar en mi recetario" y "Adaptarla").
 
 **Rebranding a Stockpot (D-59): hecho, desplegado y probado en el
 iPhone** (2026-11-25, lo escribió Claude a petición del autor; fases 0 a 7

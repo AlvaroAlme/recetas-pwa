@@ -738,9 +738,11 @@ La conversación es **de la persona** (no del hogar). Las herramientas leen siem
 recetas-nevera-pwa/
 ├── .gitignore                 .env, .env.*, node_modules/ (desde el primer commit, SEC-10)
 ├── .env.ejemplo               Nombres de las variables SIN valores (sí va al repo)
-├── package.json               "type": "module", scripts (start, dev, migrar, test), engines.node
+├── package.json               "type": "module", scripts (start, dev, migrar, test, fotos), engines.node
+├── herramientas/              Scripts que lanzo a mano, fuera de la app
+│   └── fotos.js               Fotos de temporada → WebP 2:1 de 600 y 1200 px (sharp, fase 19, D-66)
 ├── README.md
-├── docs/                      ARQUITECTURA.md, DISENO_UI.md
+├── docs/                      ARQUITECTURA.md, DISENO_UI.md, creditos-fotos.md
 │
 ├── compartido/                Módulos ES PUROS (sin DOM, sin Node): los usan el navegador Y el servidor
 │   ├── constantes.js          UNIDADES, UBICACIONES, TIPOS_COMIDA, GRUPOS_ALIMENTOS, límites SEC-05,
@@ -1616,13 +1618,14 @@ Reglas para todas las fases de la Versión 2 (D-60):
     verano, roscón de Reyes en Navidad…), escritas con ingredientes, pasos,
     tiempo, dificultad y raciones, en el mismo formato que `validarReceta()`.
 - **Fotos reales** (no ilustraciones), de Unsplash y Pexels, cuyas licencias
-  dejan usarlas gratis sin pedir permiso. Unas 29: una por momento (7), dos
-  para los banners y una por receta típica. Recortadas a 2:1 y en WebP de
+  dejan usarlas gratis sin pedir permiso. Son 30: una por momento (7), la
+  del banner de productos y una por receta típica (22; el banner del
+  recetario usa la de la primera receta del momento). Recortadas a 2:1 y en WebP de
   600 y 1200 px de ancho, con un script de desarrollo que usa **sharp**
   (`devDependencies`, versión fija, se instala en el paso 3 preguntando).
   Van en `web/img/temporada/`; los créditos (autor, enlace y licencia de
   cada foto), en `docs/creditos-fotos.md`.
-- Sin red: las 9 fotos de los momentos y los banners van en `ARCHIVOS` de
+- Sin red: las 8 fotos de los momentos y del banner de productos van en `ARCHIVOS` de
   `sw.js`; las de las recetas se guardan en la caché la primera vez que se
   ven. Si no hay foto, se ve un fondo de color.
 - **Inicio (P-32): tarjeta "Productos de temporada"** con la foto del
@@ -1655,7 +1658,17 @@ Reglas para todas las fases de la Versión 2 (D-60):
   `textoCuando()` y `productosDeTemporada()`; las 22 recetas en
   `compartido/recetasTipicas.js`, que pasan `validarReceta()`; palabras
   nuevas en `categoriaPorNombre()` (caqui, besugo, jurel, turrón…);
-  `MESES` exportado de `plan.js`; 318 pruebas); 3 fotos (elegirlas
+  `MESES` exportado de `plan.js`; 318 pruebas); 3 fotos (hecho el
+  2026-11-30: el autor eligió las 30 en una galería con 2 o 3 candidatas
+  por foto, buscadas solo entre las de licencia libre; las originales, en
+  `fotos-originales/<clave>.jpg` (en `.gitignore`); **sharp 0.35.5** en
+  `devDependencies` y `herramientas/fotos.js` (`npm run fotos`): recorte
+  2:1 automático (`sharp.strategy.attention`) salvo cuatro con encuadre a
+  mano (`ENCUADRES`: Semana Santa, salmorejo, roscón y panellets) y WebP
+  de calidad 75 en `web/img/temporada/`, 3,1 MB las 60; el nombre de
+  archivo es la clave del momento o de la receta; los créditos, en
+  `docs/creditos-fotos.md`. Sin foto de verdad de cardo ni de panellets:
+  van una de alcachofas y otra de dulces parecidos, elegidas por el autor) (elegirlas
   con el autor, el script con sharp y los créditos); 4 pantallas (tarjeta,
   Temporada, productos, recetario típico, "Guardar" y "Adaptarla"); 5
   Ayudante (`bloqueFecha()`); 6 `sw.js`, desplegar e iPhone.

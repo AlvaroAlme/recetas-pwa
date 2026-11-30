@@ -27,3 +27,7 @@ web/js/muestraAvatares.css
 # capturas y los JSON de Lighthouse se regeneran con la skill ui-ux-audit
 audit/screenshots/
 audit/*.json
+
+# Fotos de temporada (fase 19, D-66): las originales descargadas y la galería
+# para elegirlas. Solo se suben las WebP de web/img/temporada/.
+fotos-originales/
