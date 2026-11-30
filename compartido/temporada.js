@@ -24,6 +24,7 @@
  */
 import { MESES, diasEntre } from './plan.js';
 import { sumarDias } from './fechas.js';
+import { RECETAS_TIPICAS } from './recetasTipicas.js';
 
 /**
  * Días antes del día de la fiesta en que empieza a salir (D-66): da tiempo a
@@ -331,4 +332,51 @@ export function productosDeTemporada(fecha) {
     verdura: deTemporada(CALENDARIO_VERDURA, mes),
     pescado: [...PESCADO_POR_MES[mes - 1]],
   };
+}
+
+/** "tomate, cebolla y ajo": une una lista como se dice en español. */
+const listaEnEspanol = new Intl.ListFormat('es', { style: 'long', type: 'conjunction' });
+
+/**
+ * La inicial en minúscula, sin tocar el resto: "Roscón de Reyes" va en
+ * mitad de una frase como "roscón de Reyes" (no "roscón de reyes").
+ * @param {string} nombre
+ */
+function enMinuscula(nombre) {
+  return nombre[0].toLocaleLowerCase('es') + nombre.slice(1);
+}
+
+/**
+ * @param {string[]} nombres
+ * @param {string} vacio Lo que digo si no hay ninguno.
+ */
+function lista(nombres, vacio) {
+  return nombres.length > 0 ? listaEnEspanol.format(nombres.map(enMinuscula)) : vacio;
+}
+
+/**
+ * Lo que le cuento al Ayudante de la temporada (paso 5, D-66). Va dentro
+ * del bloque de la fecha de cada mensaje (bloqueFecha() en vistaChat.js) y
+ * NO en las instrucciones, que no cambian nunca (D-51): así el modelo sabe
+ * qué está de temporada sin perder la caché ni el razonamiento guardado.
+ *
+ * Primero la fiesta, si está cerca ("Navidad en 9 días: turrón…"); luego
+ * lo del mes y las recetas típicas del momento. Unas 60 palabras.
+ * @param {string} fecha AAAA-MM-DD
+ * @returns {string}
+ */
+export function textoTemporada(fecha) {
+  const { momento, fiesta, fruta, verdura, pescado } = productosDeTemporada(fecha);
+  const datos = MOMENTOS[momento.clave];
+  const partes = [];
+  if (momento.fiesta) {
+    const cuando = momento.dias === 0 ? `Es ${datos.nombre}` : `${datos.corto} ${momento.dias === 1 ? 'mañana' : `en ${momento.dias} días`}`;
+    partes.push(`${cuando}: ${lista(fiesta, '')}.`);
+  }
+  const mes = MESES[Number(fecha.slice(5, 7)) - 1];
+  partes.push(
+    `De temporada en ${mes}: fruta: ${lista(fruta, 'ninguna')}; verdura: ${lista(verdura, 'ninguna')}; pescado: ${lista(pescado, 'ninguno este mes')}.`
+  );
+  partes.push(`Recetas típicas: ${lista(datos.recetas.map((clave) => RECETAS_TIPICAS[clave].nombre), 'ninguna')}.`);
+  return partes.join(' ');
 }

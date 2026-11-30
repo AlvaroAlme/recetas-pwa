@@ -16,6 +16,7 @@ import {
   momentoDe,
   productosDeTemporada,
   textoCuando,
+  textoTemporada,
 } from '../../compartido/temporada.js';
 import { validarReceta } from '../../compartido/validacion.js';
 
@@ -134,6 +135,25 @@ describe('productosDeTemporada()', () => {
   it('lo que devuelve es una copia: cambiarla no toca la lista fija', () => {
     productosDeTemporada('2026-12-10').fiesta.push('Otra cosa');
     assert.equal(MOMENTOS.navidad.productos.length, 4);
+  });
+});
+
+describe('textoTemporada() (lo que sabe el Ayudante, paso 5)', () => {
+  it('en una estación: lo del mes, "ninguno" si no hay pescado, y las recetas típicas', () => {
+    assert.equal(
+      textoTemporada('2026-11-15'),
+      'De temporada en noviembre: fruta: aguacate, caqui, chirimoya, frambuesa, granada, kiwi, limón, mandarina, mango, manzana, naranja, pera y uva; ' +
+        'verdura: acelga, apio, brócoli, calabaza, col lombarda, coliflor, endibia, escarola, espinaca, nabo y repollo; pescado: ninguno este mes. ' +
+        'Recetas típicas: revuelto de setas, crema de calabaza y membrillo casero.'
+    );
+  });
+
+  it('con una fiesta cerca, primero la fiesta, y "de Reyes" sigue con mayúscula', () => {
+    const texto = textoTemporada('2026-12-16');
+    assert.ok(texto.startsWith('Navidad en 9 días: turrón, polvorones, mazapán y roscón de Reyes. De temporada en diciembre:'), texto);
+    assert.ok(texto.includes('pescado: besugo, bacalao y lubina.'), texto);
+    assert.ok(textoTemporada('2026-12-24').startsWith('Navidad mañana:'));
+    assert.ok(textoTemporada('2026-12-30').startsWith('Es Navidad y Reyes:'));
   });
 });
 

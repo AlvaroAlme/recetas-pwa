@@ -9,6 +9,7 @@
  */
 import { TIPOS_COMIDA } from '../../compartido/constantes.js';
 import { nombrePlato, textoDiaLargo } from '../../compartido/plan.js';
+import { textoTemporada } from '../../compartido/temporada.js';
 import { validarPropuestaReceta } from './herramientasChat.js';
 
 /** Vueltas de herramientas por mensaje como mucho (D-51). */
@@ -33,12 +34,16 @@ const MARCA_FECHA = '<hoy>';
  * El bloque con la fecha de hoy que va delante de cada mensaje tuyo. La
  * fecha va aquí y NO en las instrucciones: así estas no cambian nunca y no
  * pierdo la caché ni el razonamiento guardado (D-51).
+ *
+ * Desde la fase 19 (D-66) lleva también lo que está de temporada
+ * (textoTemporada()), por lo mismo: los mensajes viejos se reenvían tal
+ * cual se guardaron, y solo el nuevo trae el texto de hoy.
  * @param {string} hoy AAAA-MM-DD, el de la casa.
  * @returns {{ type: 'text', text: string }}
  */
 export function bloqueFecha(hoy) {
   const dia = textoDiaLargo(hoy).toLocaleLowerCase('es');
-  return { type: 'text', text: `${MARCA_FECHA}Hoy es ${dia} de ${hoy.slice(0, 4)} (${hoy}).</hoy>` };
+  return { type: 'text', text: `${MARCA_FECHA}Hoy es ${dia} de ${hoy.slice(0, 4)} (${hoy}). ${textoTemporada(hoy)}</hoy>` };
 }
 
 /**

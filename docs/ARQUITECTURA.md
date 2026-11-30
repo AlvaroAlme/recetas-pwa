@@ -1685,7 +1685,12 @@ Reglas para todas las fases de la Versión 2 (D-60):
   con las 16 fotos de momentos y banner en `ARCHIVOS` y `guardarFoto()`
   para las demás. Probado con Ana (axe 0 en claro y oscuro, "+ Lista" y
   "Guardar" con los datos borrados después); sin probar aún, la caché sin
-  red (en la prueba el SW está bloqueado).
+  red (en la prueba el SW está bloqueado). Paso 5 hecho el 2026-11-30:
+  `textoTemporada(fecha)` en `temporada.js` (la fiesta si está cerca,
+  "Navidad en 9 días: turrón…"; lo del mes, con "ninguno" si no hay; y las
+  recetas típicas; unas 80 palabras; la elección del autor: productos y
+  recetas) y `bloqueFecha()` lo añade dentro de `<hoy>…</hoy>`; las
+  instrucciones y las herramientas no cambian; 320 pruebas.
 
 **Hecho cuando:**
 - en noviembre salen los productos de noviembre de la fuente, y desde el 4

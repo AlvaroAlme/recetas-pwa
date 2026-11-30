@@ -242,7 +242,13 @@ momentos en `ARCHIVOS`, las de recetas con `guardarFoto()`). axe 0 en
 claro y oscuro. Ana quedó como estaba (receta y línea de prueba borradas,
 `aviso_chat_aceptado_en = NULL`). Ojo al probar con Playwright: tras un
 clic el ratón se queda encima y la tarjeta sale con el fondo de `:hover`.
-**Siguiente:** paso 5, el Ayudante (`bloqueFecha()` con "De temporada: …").
+Paso 5 hecho (2026-11-30, lo escribió Claude a petición del autor):
+`textoTemporada()` en `compartido/temporada.js` (fiesta cercana, productos
+del mes y recetas típicas) dentro del bloque `<hoy>` de `bloqueFecha()`; las
+instrucciones del chat no cambian; 320 pruebas.
+**Siguiente:** paso 6, desplegar `app-v65` y probar en el iPhone (con la
+caché de las fotos sin red y, si el autor da permiso, una pregunta real al
+Ayudante sobre lo de temporada).
 
 **Rebranding a Stockpot (D-59): hecho, desplegado y probado en el
 iPhone** (2026-11-25, lo escribió Claude a petición del autor; fases 0 a 7

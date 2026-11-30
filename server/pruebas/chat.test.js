@@ -62,8 +62,11 @@ const FILAS = [
 ];
 
 describe('bloqueFecha()', () => {
-  it('dice la fecha en palabras y en ISO', () => {
-    assert.deepEqual(bloqueFecha(HOY), { type: 'text', text: '<hoy>Hoy es martes 17 de noviembre de 2026 (2026-11-17).</hoy>' });
+  it('dice la fecha en palabras y en ISO, y lo que está de temporada (D-66)', () => {
+    const { type, text } = bloqueFecha(HOY);
+    assert.equal(type, 'text');
+    assert.ok(text.startsWith('<hoy>Hoy es martes 17 de noviembre de 2026 (2026-11-17). De temporada en noviembre: fruta: aguacate, '), text);
+    assert.ok(text.endsWith('Recetas típicas: revuelto de setas, crema de calabaza y membrillo casero.</hoy>'), text);
   });
 });
 
