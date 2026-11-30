@@ -1690,7 +1690,9 @@ Reglas para todas las fases de la Versión 2 (D-60):
   "Navidad en 9 días: turrón…"; lo del mes, con "ninguno" si no hay; y las
   recetas típicas; unas 80 palabras; la elección del autor: productos y
   recetas) y `bloqueFecha()` lo añade dentro de `<hoy>…</hoy>`; las
-  instrucciones y las herramientas no cambian; 320 pruebas.
+  instrucciones y las herramientas no cambian; 320 pruebas. Paso 6:
+  desplegado el 2026-11-30 (`app-v65`, `1be1b7d` en `main`, sin
+  migraciones); falta probarlo en el iPhone.
 
 **Hecho cuando:**
 - en noviembre salen los productos de noviembre de la fuente, y desde el 4
