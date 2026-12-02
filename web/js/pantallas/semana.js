@@ -3,6 +3,11 @@
  * Los 7 días de lunes a domingo, cada uno con su comida y su cena; lo que
  * caduca pronto arriba y el equilibrio frente a AESAN abajo. Una semana
  * nueva aparece vacía. Todo se calcula aquí, sin IA.
+ *
+ * Desde la fase 20 (D-67), al abrirla pido también que se sincronice el
+ * calendario de la casa. Lo decide el servidor (como mucho cada 30 minutos,
+ * y nada si no hay calendario): si algo cambia, vuelvo a pintar la semana
+ * sin "Cargando…". Si falla, aquí no digo nada (se ve en Perfil › Hogar).
  */
 import { diasHasta, hoyIso, sumarDias } from '/compartido/fechas.js';
 import { TIPOS_COMIDA } from '/compartido/constantes.js';
@@ -62,8 +67,12 @@ export function pantallaSemana({ parametros }) {
   const mensaje = tomarMensaje();
   const zona = el('div', { class: 'semana' });
 
-  async function cargar() {
-    zona.replaceChildren(crearCarga('Cargando el plan…'));
+  /**
+   * @param {{ sinCarga?: boolean }} [opciones] sinCarga: al repintar tras
+   *   sincronizar el calendario, sin la rueda de "Cargando…" (la semana ya se ve).
+   */
+  async function cargar({ sinCarga = false } = {}) {
+    if (!sinCarga) zona.replaceChildren(crearCarga('Cargando el plan…'));
     // Lo que caduca solo importa si la semana no ha pasado ya.
     const semanaPasada = sumarDias(lunes, 6) < hoy;
     let huecos;
@@ -74,7 +83,8 @@ export function pantallaSemana({ parametros }) {
         semanaPasada ? null : cargarInventarioCompleto(),
       ]);
     } catch (error) {
-      zona.replaceChildren(crearError(error));
+      // Si falla al repintar, me quedo con lo que ya se veía.
+      if (!sinCarga) zona.replaceChildren(crearError(error));
       return;
     }
 
@@ -132,7 +142,25 @@ export function pantallaSemana({ parametros }) {
     });
   }
 
+  /**
+   * Le pido al servidor que sincronice el calendario (D-67). Con
+   * postSinAviso: no lo ha pedido la persona, así que el avatar no reacciona.
+   * Solo si la semana no ha pasado del todo (lo de antes de hoy no se toca).
+   */
+  function sincronizarCalendario() {
+    if (sumarDias(lunes, 6) < hoy) return;
+    api
+      .postSinAviso('/hogar/calendario/sincronizar', {})
+      .then(({ sincronizado, cambios }) => {
+        const hayCambios = sincronizado && cambios && cambios.nuevas + cambios.cambiadas + cambios.quitadas > 0;
+        // Si ya me he ido de la pantalla, no la toco.
+        if (hayCambios && zona.isConnected) cargar({ sinCarga: true });
+      })
+      .catch(() => {});
+  }
+
   cargar();
+  sincronizarCalendario();
   return {
     titulo: 'Semana',
     contenido: el('div', {}, crearNavegacion(lunes, hoy, lunesDeHoy), zona),

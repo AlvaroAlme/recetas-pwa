@@ -308,6 +308,10 @@ function avisarEscritura(ok) {
 export const api = {
   get: (ruta) => peticion('GET', ruta),
   post: (ruta, cuerpo) => escribir('POST', ruta, cuerpo),
+  // Un POST que hace la app sola, no la persona (sincronizar el calendario al
+  // abrir Semana, D-67): sin el aviso "vigia:escritura", o el avatar se
+  // alegraría cada vez que abres la semana.
+  postSinAviso: (ruta, cuerpo) => peticion('POST', ruta, cuerpo),
   put: (ruta, cuerpo) => escribir('PUT', ruta, cuerpo),
   patch: (ruta, cuerpo) => escribir('PATCH', ruta, cuerpo),
   borrar: (ruta, cuerpo) => escribir('DELETE', ruta, cuerpo),

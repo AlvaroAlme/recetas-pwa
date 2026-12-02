@@ -1785,7 +1785,17 @@ Reglas para todas las fases de la Versión 2 (D-60):
   desarrollo y solo 127.0.0.1). Probado contra el servidor con Ana y un
   `.ics` servido en local: todo el "Hecho cuando" menos el iPhone, la
   dirección cifrada en la base de datos y fuera de las respuestas y de los
-  registros, y Ana como estaba; 339 pruebas.
+  registros, y Ana como estaba; 339 pruebas. Paso 4 hecho el 2026-12-02:
+  `componentes/seccionCalendario.js` en Perfil › Hogar (conectar con
+  "Comprobando…" y el error del servidor en el campo, "Dónde la encuentro",
+  conectado con `textoHace()` y el motivo si falló, "Sincronizar ahora"
+  con `textoCambios()`, "Quitar" con confirmación y el foco al campo, y las
+  horas de comer con `validarFranjas()`); Semana sincroniza al abrir con
+  `api.postSinAviso()` y se repinta sin "Cargando…" si hay cambios; "Del
+  calendario" en el hueco (`hueco.js`) y en P-15; `sw.js` en `app-v66`.
+  Probado con Ana y el `.ics` local (axe 0 en claro y oscuro en Hogar,
+  Semana y Plan del día; el avatar no reacciona al abrir Semana); Ana como
+  estaba.
 
 **Hecho cuando:**
 - al pegar la dirección y abrir Semana, la "Comida de empresa" del jueves

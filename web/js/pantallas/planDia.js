@@ -95,7 +95,9 @@ export function pantallaPlanDia({ parametros }) {
     if (!hueco) {
       cuerpo = [el('p', { class: 'tono--tenue' }, 'Sin planificar.')];
     } else if (hueco.fueraDeCasa) {
-      cuerpo = [el('p', { class: 'texto--fuerte' }, 'Fuera de casa'), hueco.texto && el('p', { class: 'tono--tenue' }, hueco.texto)];
+      // La nota y, si vino del calendario (D-67), "Del calendario".
+      const nota = [hueco.texto, hueco.delCalendario && 'Del calendario'].filter(Boolean).join(' · ');
+      cuerpo = [el('p', { class: 'texto--fuerte' }, 'Fuera de casa'), nota && el('p', { class: 'tono--tenue' }, nota)];
     } else if (hueco.receta) {
       cuerpo = [
         el(

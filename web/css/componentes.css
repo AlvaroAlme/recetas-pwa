@@ -2718,3 +2718,53 @@ html[data-sentido='pestana']::view-transition-new(root) {
 .temporada__apuntar {
   flex: none;
 }
+
+/* ============ Calendario (Perfil › Hogar, fase 20, D-67) ============ */
+.calendario__zona {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-s);
+}
+.calendario__zona > p {
+  margin: 0;
+}
+/* "Dónde la encuentro": un desplegable con los pasos de Google. */
+.calendario__ayuda summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--tactil);
+  color: var(--color-primario-texto);
+  font-weight: var(--peso-fuerte);
+  cursor: pointer;
+}
+.calendario__ayuda ol {
+  margin: 0 0 var(--espacio-s);
+  padding-left: 1.25em;
+}
+.calendario__ayuda p {
+  margin: 0;
+}
+/* "Quitar el calendario": fantasma, pero con el color de peligro (como Borrar receta). */
+.calendario__quitar {
+  color: var(--color-peligro);
+}
+/* Las horas de comer, separadas del calendario y con su leyenda como título. */
+.calendario__horas {
+  margin-top: var(--espacio-l);
+}
+.calendario__franjas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-s);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.calendario__franjas legend {
+  padding: 0;
+  margin-bottom: var(--espacio-xs);
+}
+.calendario__franjas > p {
+  margin: 0;
+}

@@ -275,8 +275,14 @@ Para probar sin Google: `CALENDARIO_PRUEBAS_ORIGEN=http://127.0.0.1:8765`
 en `.env` (solo en desarrollo; quitarla al acabar) y "calendario-prueba"
 en `.claude/launch.json` (un `.ics` en el scratchpad). Ana quedó como
 estaba. 339 pruebas.
-**Siguiente:** paso 4, Perfil › Hogar (sección Calendario y horas de
-comer) y Semana (sincronizar al abrir y "Del calendario").
+Paso 4 hecho (2026-12-02, lo escribió Claude a petición del autor):
+`componentes/seccionCalendario.js` en Perfil › Hogar, Semana sincroniza al
+abrir (`api.postSinAviso()`: sin `vigia:escritura`) y se repinta si hay
+cambios, "Del calendario" en Semana y en el Plan del día; `sw.js` en
+`app-v66`. axe 0. Ana quedó como estaba.
+**Siguiente:** paso 5, `/privacidad`, `CLAVE_CALENDARIO` en Render (la
+genera el autor, distinta de la de desarrollo) ANTES del push, desplegar
+(con la migración 014) y probar en el iPhone con un calendario de verdad.
 
 **Rebranding a Stockpot (D-59): hecho, desplegado y probado en el
 iPhone** (2026-11-25, lo escribió Claude a petición del autor; fases 0 a 7

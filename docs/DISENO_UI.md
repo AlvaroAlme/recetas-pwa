@@ -980,7 +980,7 @@ Reglas de formularios (skill reglas-diseno-web): etiqueta siempre visible (la fl
 │[▢]Inv [⑂]Rec [▦]Sem [◌]Ayu [⚙]Aj│
 └──────────────────────────────┘
 ```
-- **Fase 20 (D-67):** al abrir Semana, si la casa tiene calendario, se pide `POST /api/hogar/calendario/sincronizar` a la vez que la semana (el servidor decide si toca: como mucho cada 30 minutos). Si cambia algo de la semana que se ve, se vuelve a pintar sin "Cargando…". Si falla, no se dice nada aquí (se ve en Perfil › Hogar). Un hueco importado lleva debajo, en tenue, **"Del calendario"** junto a su nota ("Comida de empresa · Del calendario"); al editarlo o vaciarlo deja de serlo.
+- **Fase 20 (D-67):** al abrir Semana (si la semana no ha pasado del todo) se pide `POST /api/hogar/calendario/sincronizar` con `api.postSinAviso()` (sin el aviso `vigia:escritura`: no lo ha pedido la persona y el avatar no debe alegrarse) a la vez que la semana (el servidor decide si toca: como mucho cada 30 minutos). Si cambia algo de la semana que se ve, se vuelve a pintar sin "Cargando…". Si falla, no se dice nada aquí (se ve en Perfil › Hogar). Un hueco importado lleva debajo, en tenue, **"Del calendario"** junto a su nota ("Comida de empresa · Del calendario"); al editarlo o vaciarlo deja de serlo.
 - `/semana` muestra la semana de hoy (en la zona del navegador); `/semana/:lunes` tiene que ser un lunes dentro del margen de un año (si no, "Semana no válida" + `‹Ir a esta semana›`).
 - Los 7 días se ven siempre, aunque estén vacíos: una semana nueva aparece vacía.
 - ‹ y › cambian de semana con `navegar()` (sin "reemplazar": "Atrás" vuelve a la semana anterior vista). Al llegar al margen, el botón se deshabilita con su motivo.
@@ -1164,7 +1164,7 @@ Sin barra de pestañas (es una pantalla secundaria). El avatar grande es el **vi
 #### P-24 · Hogar — `/perfil/hogar` · E-2 (D-52)
 Lo que era la sección "Tu casa" de Ajustes: nombre de la casa con `‹Cambiar nombre›`, las personas (**cada una con su avatar de 24 px**, "(tú)" y su rol), `[Invitar a alguien]`, `‹Tengo un código›` y `‹Salir de esta casa›`.
 
-**Fase 20 (D-67): sección "Calendario"**, entre las personas y `‹Salir de esta casa›`:
+**Fase 20 (D-67): sección "Calendario"**, después de "Tu casa" (`componentes/seccionCalendario.js`):
 ```
 │  CALENDARIO                   │
 │  Las citas a la hora de comer │  tenue

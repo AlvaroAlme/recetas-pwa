@@ -7,7 +7,7 @@
  * el navegador ve que este archivo es distinto, instala el nuevo y borra la
  * caché vieja.
  */
-const VERSION = 'app-v65';
+const VERSION = 'app-v66';
 
 /** La copia de las respuestas de la API. Mismo nombre que en api.js. */
 const CACHE_API = 'api-v1';
@@ -53,6 +53,7 @@ const ARCHIVOS = [
   '/js/componentes/ruleta.js',
   '/js/componentes/avisoPrivacidad.js',
   '/js/componentes/tickGuardado.js',
+  '/js/componentes/seccionCalendario.js',
   '/js/componentes/sugerenciasNombre.js',
   '/js/componentes/tarjetaFoto.js',
   '/js/componentes/tarjetaHuecos.js',

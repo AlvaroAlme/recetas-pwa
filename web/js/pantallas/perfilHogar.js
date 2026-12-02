@@ -1,11 +1,13 @@
 /**
  * @file Hogar (P-24, D-52): lo que era "Tu casa" en Ajustes. El nombre de
  * la casa (con "Cambiar nombre"), quién vive en ella con su avatar, invitar,
- * unirse a otra y salir.
+ * unirse a otra y salir. Desde la fase 20 (D-67), debajo, su calendario y
+ * sus horas de comer (componentes/seccionCalendario.js).
  */
 import { validarNombreCasa } from '/compartido/validacion.js';
 import { api, mensajeDeError } from '../api.js';
 import { crearAvatarVivo } from '../componentes/avatar.js';
+import { crearSeccionCalendario } from '../componentes/seccionCalendario.js';
 import { confirmar, crearAviso, crearCampo, leerCampo, ponerCargando, ponerErrorCampo } from '../componentes/ui/index.js';
 import { el } from '../dom.js';
 import { navegar } from '../router.js';
@@ -19,8 +21,14 @@ export function pantallaPerfilHogar() {
     titulo: 'Hogar',
     atras: '/perfil',
     mensajeError: 'No se ha podido cargar tu casa.',
-    pintar({ usuario, hogar }) {
-      return [crearSeccionCasa(usuario, hogar)];
+    async pintar({ usuario, hogar }) {
+      // El estado del calendario va aparte de /api/yo. Si falla, la casa se
+      // ve igual y la sección lo dice.
+      const estado = await api.get('/hogar/calendario').then(
+        ({ calendario }) => calendario,
+        () => null
+      );
+      return [crearSeccionCasa(usuario, hogar), crearSeccionCalendario({ estado, hogar })];
     },
   });
 }
