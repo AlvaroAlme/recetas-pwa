@@ -487,6 +487,7 @@ Nada sensible va a `localStorage`.
 | `011_lista_clave.sql` | 12 | Recalcula `lista_compra.nombre_normalizado` con `claveNombre()` (D-54) |
 | `012_recetas_datos.sql` | 16 | `ALTER TABLE recetas ADD COLUMN minutos, dificultad, origen, favorita` y `origen = 'ayudante'` en las que `tarjetas_chat` guardó (D-63) |
 | `013_categorias.js` | 18 | `ALTER TABLE productos` y `lista_compra` `ADD COLUMN categoria`, rellenada con `categoriaPorNombre()` y luego `NOT NULL DEFAULT 'otros'` (D-65; primera migración en JS) |
+| `014_calendario.sql` | 20 | `CREATE TABLE calendarios_hogar` (una fila por casa: `direccion_cifrada` "v1.<iv>.<etiqueta>.<cifrado>", `sincronizado_en`, `intentado_en`, `error`); en `hogares`, `comida_desde/hasta` y `cena_desde/hasta` (13–16 y 20–23, desde < hasta); en `cuadrante`, `evento_uid` ("<UID>\|<fecha>", NULL si no es importado; si lo hay, `fuera_de_casa`) (D-67) |
 
 ---
 
@@ -767,6 +768,7 @@ recetas-nevera-pwa/
 │   ├── app.js                 Express: helmet + CSP, trust proxy, JSON, estáticos, rutas, errores
 │   ├── config.js              Lee y COMPRUEBA las variables de entorno; si falta alguna, no arranca
 │   ├── log.js                 logError(): nunca cuerpos, cabeceras, cookies ni archivos (SEC-09)
+│   ├── cifrado.js             cifrar()/descifrar() con AES-256-GCM (node:crypto), para la dirección del calendario (D-67)
 │   ├── bd/
 │   │   ├── pool.js            new Pool({ connectionString, ssl }) de pg
 │   │   ├── transaccion.js     conTransaccion(async (cliente) => …): BEGIN / COMMIT / ROLLBACK
@@ -797,6 +799,7 @@ recetas-nevera-pwa/
 │   │   │                      streaming, ver la conversación y guardar o descartar tarjetas
 │   │   ├── conversaciones.js  Tablas del chat: leer, guardar el turno, reclamar tarjetas
 │   │   ├── vistaChat.js       De los bloques guardados a lo que ve la persona (sin SQL)
+│   │   ├── leerCalendario.js  citasEnFranjas(): del .ics a las citas de la comida y la cena, con ical.js (D-67, sin SQL ni red)
 │   │   ├── herramientasChat.js Las 5 herramientas: esquemas, validación y resúmenes (sin SQL)
 │   │   ├── usarHerramienta.js Ejecuta una herramienta: lee la base de datos del hogar de la sesión
 │   │   ├── cuotaIa.js  operaciones.js  limpieza.js (la limpieza diaria, D-51)
@@ -1754,7 +1757,17 @@ Reglas para todas las fases de la Versión 2 (D-60):
   `014_calendario.sql`, el cifrado y la lectura del iCal con pruebas (con
   ical.js); 3 API (guardar, quitar, sincronizar y las franjas); 4 Perfil ›
   Hogar y Semana; 5 `/privacidad`, `sw.js`, `CLAVE_CALENDARIO` en Render,
-  desplegar e iPhone.
+  desplegar e iPhone. Paso 2 hecho el 2026-12-02: **ical.js 2.2.1** en
+  `dependencies`; `CLAVE_CALENDARIO` obligatoria en `config.js` (32 bytes;
+  la de desarrollo, en `.env`) y en `.env.ejemplo`; `014_calendario.sql`,
+  aplicada solo en desarrollo y comprobada (sus CHECK de franja y de
+  importado); `server/cifrado.js` (IV nuevo cada vez, etiqueta de GCM y el
+  contexto "calendario:<hogarId>" como datos adicionales, para que el
+  cifrado de una casa no sirva en otra); `servicios/leerCalendario.js`
+  (`citasEnFranjas()`: agrupa por UID, `relateException()` para las veces
+  cambiadas, recorre las reglas con tope de 20000 y salta de largo las de
+  hace más de dos días; un viaje de varios días llena cada día); 15
+  pruebas en `calendario.test.js`, 335 en total.
 
 **Hecho cuando:**
 - al pegar la dirección y abrir Semana, la "Comida de empresa" del jueves

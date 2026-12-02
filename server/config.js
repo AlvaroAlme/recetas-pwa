@@ -154,6 +154,20 @@ if (correoRemitente !== null && !/^[^<>]+ <[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+>$/.tes
 }
 
 /**
+ * Clave con la que cifro la dirección privada del calendario de cada casa
+ * (D-67, AES-256-GCM). Es un SECRETO: sin ella no se puede leer ninguna
+ * dirección guardada, y si cambia, las guardadas dejan de servir (hay que
+ * volver a pegarlas). Son 32 bytes al azar en base64 (44 caracteres).
+ * Obligatoria siempre, como las de VAPID: la de mi PC y la de Render son
+ * distintas.
+ * @type {Buffer}
+ */
+const claveCalendario = Buffer.from(obligatoria('CLAVE_CALENDARIO'), 'base64');
+if (claveCalendario.length !== 32) {
+  throw new Error('CLAVE_CALENDARIO debe ser 32 bytes en base64 (mira .env.ejemplo para generarla).');
+}
+
+/**
  * Configuración ya comprobada y congelada: nadie la puede cambiar sin querer
  * desde otro archivo.
  *
@@ -168,7 +182,8 @@ if (correoRemitente !== null && !/^[^<>]+ <[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+>$/.tes
  *   cronSecreto: string,
  *   anthropicApiKey: string | null,
  *   resendApiKey: string | null,
- *   correoRemitente: string | null
+ *   correoRemitente: string | null,
+ *   claveCalendario: Buffer
  * }>}
  */
 export const config = Object.freeze({
@@ -186,4 +201,5 @@ export const config = Object.freeze({
   anthropicApiKey,
   resendApiKey,
   correoRemitente,
+  claveCalendario,
 });

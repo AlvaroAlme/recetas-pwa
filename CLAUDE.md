@@ -260,8 +260,14 @@ Perfil (13–16 y 20–23 por defecto), "Fuera de casa" con el título como
 nota y `evento_uid` para lo importado, que se actualiza solo salvo lo
 tocado a mano, sincronizar al abrir Semana (cada 30 min como mucho, 8
 semanas) y "Sincronizar ahora", y comprobar la dirección al pegarla.
-**Siguiente:** paso 2, `014_calendario.sql`, el cifrado y la lectura del
-iCal con pruebas.
+Paso 2 hecho (2026-12-02, lo escribió Claude a petición del autor):
+ical.js 2.2.1; `CLAVE_CALENDARIO` en `config.js`, `.env` (generada por
+Claude; el autor la copia a Bitwarden) y `.env.ejemplo`; `014_calendario.sql`
+aplicada SOLO en desarrollo; `server/cifrado.js` (AES-256-GCM con el
+contexto "calendario:<hogarId>") y `servicios/leerCalendario.js`
+(`citasEnFranjas()`); 335 pruebas.
+**Siguiente:** paso 3, la API (guardar, quitar y sincronizar el
+calendario, y las franjas en `PATCH /api/hogar`).
 
 **Rebranding a Stockpot (D-59): hecho, desplegado y probado en el
 iPhone** (2026-11-25, lo escribió Claude a petición del autor; fases 0 a 7
