@@ -60,6 +60,9 @@ export async function pedirCalendario(direccion, { origenPruebas = null } = {}) 
   if (respuesta.status === 404 || respuesta.status === 401 || respuesta.status === 403) throw errorCalendario('NO_ENCONTRADO');
   if (!respuesta.ok) throw errorCalendario('SIN_RESPUESTA'); // 5xx, y también las redirecciones (3xx)
 
+  // Un 200 sin cuerpo (o un 204) no es un calendario.
+  if (!respuesta.body) throw errorCalendario('NO_ES_CALENDARIO');
+
   // Leo a trozos y corto si pasa de 2 MB (aunque diga otra cosa en Content-Length).
   const trozos = [];
   let leidos = 0;

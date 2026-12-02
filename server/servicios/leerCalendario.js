@@ -24,6 +24,15 @@ const MAX_TITULO = 80;
  */
 const MAX_VECES = 20000;
 
+/**
+ * Tope de vueltas para el calendario ENTERO (revisión de seguridad de la
+ * fase 21): con el tope por evento, 100 eventos que se repiten cada minuto
+ * bloquearían el servidor unos 14 segundos (Node hace una cosa cada vez, y
+ * mientras tanto nadie más recibe respuesta). 50000 son menos de 0,4 s.
+ * Si se pasa, el calendario es "demasiado grande".
+ */
+const MAX_VUELTAS_CALENDARIO = 50000;
+
 /** Minutos de un día: el final de un evento que sigue al día siguiente. */
 const MINUTOS_DIA = 24 * 60;
 
@@ -125,7 +134,31 @@ function tituloDe(resumen) {
  * @returns {Cita[]} Ordenadas por fecha y tipo.
  * @throws {Error} Si el texto no es un calendario (lo digo con `codigo = 'NO_ES_CALENDARIO'`).
  */
-export function citasEnFranjas(ics, { desde, hasta, zona, franjas }) {
+export function citasEnFranjas(ics, opciones) {
+  // ical.js guarda las zonas horarias en un registro COMÚN a todo el
+  // servidor: si no lo vacío, el VTIMEZONE de una casa (uno falso, a
+  // propósito) cambiaría las horas del calendario de otra. Esta función no
+  // espera a nada (no hay await), así que nadie más lee entre medias.
+  ICAL.TimezoneService.reset();
+  try {
+    return leerCitas(ics, opciones);
+  } catch (error) {
+    // Lo que no sea uno de mis motivos es un archivo raro (una regla que
+    // ical.js no entiende…): para quien conecta, "no es un calendario", no un 500.
+    if (error.codigo) throw error;
+    throw Object.assign(new Error('No es un calendario iCal.'), { codigo: 'NO_ES_CALENDARIO' });
+  } finally {
+    ICAL.TimezoneService.reset();
+  }
+}
+
+/**
+ * Lo de dentro de citasEnFranjas(), con el registro de zonas ya limpio.
+ * @param {string} ics
+ * @param {{ desde: string, hasta: string, zona: string, franjas: Franjas }} opciones
+ * @returns {Cita[]}
+ */
+function leerCitas(ics, { desde, hasta, zona, franjas }) {
   let calendario;
   try {
     calendario = new ICAL.Component(ICAL.parse(ics));
@@ -189,7 +222,15 @@ export function citasEnFranjas(ics, { desde, hasta, zona, franjas }) {
     }
   }
 
+  // Las vueltas de todos los eventos juntos (MAX_VUELTAS_CALENDARIO).
+  let vueltas = 0;
+  const otraVuelta = () => {
+    vueltas += 1;
+    if (vueltas > MAX_VUELTAS_CALENDARIO) throw Object.assign(new Error('Calendario demasiado grande.'), { codigo: 'DEMASIADO_GRANDE' });
+  };
+
   for (const [uid, { maestro, cambios }] of porUid) {
+    otraVuelta();
     if (!maestro) {
       // Solo hay veces cambiadas (raro): las tomo como eventos sueltos.
       for (const cambio of cambios) {
@@ -207,6 +248,7 @@ export function citasEnFranjas(ics, { desde, hasta, zona, franjas }) {
     }
     const iterador = evento.iterator();
     for (let veces = 0, hora = iterador.next(); hora && veces < MAX_VECES; veces++, hora = iterador.next()) {
+      otraVuelta();
       // Las de hace mucho, de largo (si no hay veces cambiadas que las puedan traer aquí).
       if (cambios.length === 0 && hora.toJSDate().getTime() < limite) continue;
       // getOccurrenceDetails ya me da la vez cambiada si la hay (otra hora, otro título).

@@ -175,6 +175,48 @@ describe('citasEnFranjas()', () => {
     assert.equal(dos.titulo, 'Cita');
   });
 
+  it('el VTIMEZONE de un calendario no cambia las horas del de otra casa (revisión de seguridad)', () => {
+    // Una casa manda una "Europe/Madrid" falsa, a +05:00...
+    const falsa = `BEGIN:VTIMEZONE
+TZID:Europe/Madrid
+BEGIN:STANDARD
+TZOFFSETFROM:+0500
+TZOFFSETTO:+0500
+TZNAME:X
+DTSTART:19700101T000000
+END:STANDARD
+END:VTIMEZONE`;
+    const evento = `BEGIN:VEVENT
+UID:a@prueba
+DTSTART;TZID=Europe/Madrid:20261203T140000
+DTEND;TZID=Europe/Madrid:20261203T150000
+SUMMARY:Comida
+END:VEVENT`;
+    citasEnFranjas(`BEGIN:VCALENDAR
+VERSION:2.0
+${falsa}
+${evento}
+END:VCALENDAR`, OPCIONES);
+    // ...y otra, sin VTIMEZONE: sus 14:00 siguen siendo las 14:00 de la casa.
+    const otra = citasEnFranjas(`BEGIN:VCALENDAR
+VERSION:2.0
+${evento}
+END:VCALENDAR`, OPCIONES);
+    assert.deepEqual(resumen(otra), ['2026-12-03 comida Comida']);
+  });
+
+  it('un calendario que haría trabajar demasiado al servidor da DEMASIADO_GRANDE (revisión de seguridad)', () => {
+    // Seis eventos que se repiten cada minuto desde el año 2000.
+    const eventos = Array.from({ length: 6 }, (_, i) => `UID:m${i}@prueba
+DTSTART:20000101T000000Z
+DTEND:20000101T000100Z
+RRULE:FREQ=MINUTELY
+SUMMARY:x`);
+    const inicio = Date.now();
+    assert.throws(() => citasEnFranjas(calendario(...eventos), OPCIONES), { codigo: 'DEMASIADO_GRANDE' });
+    assert.ok(Date.now() - inicio < 1500, 'tarda demasiado');
+  });
+
   it('lo que no es un calendario da NO_ES_CALENDARIO', () => {
     assert.throws(() => citasEnFranjas('<html>Iniciar sesión</html>', OPCIONES), { codigo: 'NO_ES_CALENDARIO' });
     assert.throws(() => citasEnFranjas('BEGIN:VCARD\nVERSION:3.0\nEND:VCARD', OPCIONES), { codigo: 'NO_ES_CALENDARIO' });

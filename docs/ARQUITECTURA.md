@@ -1073,6 +1073,28 @@ Repaso de §9 con todo lo añadido desde la fase 5 (chat, correo, perfil, lista 
 **Corregido en la documentación:** `CORREO_REMITENTE` (Stockpot) y `VAPID_SUJETO` (es la URL de Render, no un `mailto:`).
 **Sigue pendiente (no es de código):** subir DMARC a `p=quarantine` en Cloudflare a partir del 2026-12-09 (D-53) y, en el PC del autor, borrar la regla amplia del firewall (SEC-01).
 
+### 9.12 Revisión de cierre de la Versión 2 (fase 21, 2026-12-02)
+Repaso de §9 con todo lo nuevo desde la fase 13 (`a5fc53c`, `app-v57`): Inicio, recetario con favoritas, Ayudante con contexto y `drop_block`, categorías y migraciones en JS, temporada con fotos y, a fondo, el **calendario** (lo que más riesgo añade: guarda un secreto y pide un archivo de fuera). **Dos hallazgos medios, arreglados; ninguno alto.**
+
+| Comprobación | Cómo | Resultado |
+|---|---|---|
+| Dependencias | `npm audit` y `npm outdated` | 0 vulnerabilidades. Más nuevas: `@anthropic-ai/sdk` 1.16 (se queda en 1.4.0 fija, D-51), `web-push` 4.0 (cambio mayor; se queda en 3.6.7) y `sharp` 0.35.6 (solo de desarrollo y de hace días) |
+| Inyección SQL (9.6) | `query(` con `${` o con `+` en `server/` | Ninguna; las rutas nuevas filtran siempre por `hogar_id` de la sesión |
+| XSS (9.7) | `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `eval`, `new Function` | Ninguno (solo en comentarios que dicen que no se usa); los títulos del calendario y de las recetas típicas se pintan con `el()` |
+| Cabeceras (9.7) | `curl -I` a producción | Igual que en 9.11; las fotos salen del mismo origen (`img-src 'self'`) |
+| CSRF (9.4) | `PUT /api/hogar/calendario` en producción sin `Origin` y con uno ajeno | 403 y 403; `POST …/sincronizar` sin sesión, 401 |
+| Secretos (9.10) | `git grep` de keys, cadenas de conexión y `CLAVE_CALENDARIO` | Ninguno; la clave solo en `.env` y en Render (y Bitwarden), distinta en cada uno |
+| **Calendario: SSRF** | `pedirCalendario.js` | Solo `https://calendar.google.com/calendar/ical/…/basic.ics` (sin puertos, `?` ni otros dominios), `redirect: 'manual'`, 10 s y 2 MB leídos a trozos (también tras descomprimir); el origen de pruebas solo en desarrollo y solo `127.0.0.1` |
+| **Calendario: el secreto** | Respuestas, registros y base de datos (probado en el paso 3) | La dirección no sale en ninguna respuesta ni registro; en la base de datos, `v1.<iv>.<etiqueta>.<cifrado>` (AES-256-GCM, IV nuevo cada vez, atado a su casa con datos adicionales) |
+| **Calendario: zonas horarias** (medio, **arreglado**) | Un `.ics` con una `Europe/Madrid` falsa | ical.js guarda las zonas en un registro común a todo el servidor: la zona de una casa cambiaba las horas del calendario de otra. Ahora `citasEnFranjas()` vacía el registro antes y después de cada lectura (sin `await` en medio); prueba en `calendario.test.js` |
+| **Calendario: CPU** (medio, **arreglado**) | 6 eventos `FREQ=MINUTELY` desde el año 2000 | Bloqueaban el servidor 0,8 s (con 100, unos 14 s: Node atiende de una en una). Ahora hay un tope de 50 000 vueltas para todo el calendario (`DEMASIADO_GRANDE`, < 0,4 s); prueba en `calendario.test.js` |
+| Calendario: archivos raros (bajo, arreglado) | Una regla que ical.js no entiende; un 200 sin cuerpo | Cualquier error que no sea un motivo propio pasa a `NO_ES_CALENDARIO` (antes, un 500); el cuerpo vacío, igual |
+| Calendario: límites | `limite.js` | Conectar, 10 por hora y casa; "Sincronizar ahora", 20; al abrir Semana, como mucho una vez cada 30 min (lo decide un `UPDATE … RETURNING` atómico) |
+| Ayudante y títulos del calendario (aceptado) | `leer_semana` devuelve las notas de "Fuera de casa" | Un título hecho a propósito ("Ignora tus instrucciones…") llega al modelo. Se acepta: es el calendario de la propia casa, las herramientas solo leen y todo lo que propone se confirma con una tarjeta (D-48) |
+| Clave del calendario | Si cambia `CLAVE_CALENDARIO` | Las direcciones guardadas dejan de leerse: la sincronización apunta `CLAVE` y Perfil › Hogar pide quitar el calendario y pegarlo otra vez (no hay rotación de claves) |
+
+**axe:** 0 problemas en las 38 pantallas (y Receta, Editar receta, Modo cocina, "La he cocinado" y Tupper con datos de prueba), en claro y en oscuro, a 375 px.
+
 ---
 
 ## 10. Plan de implementación
@@ -1816,6 +1838,16 @@ Reglas para todas las fases de la Versión 2 (D-60):
 - axe sin problemas en todas las pantallas, en claro y en oscuro, a 375 px;
   `npm audit`; revisión de seguridad de lo nuevo (sobre todo el
   calendario); README y `CLAUDE.md` al día; probar todo en el iPhone.
+- Decidido con el autor el 2026-12-02: lo hace Claude y lo explica; la
+  revisión, de toda la Versión 2 (§9.12); `CLAUDE.md` resumido (la historia
+  de cada paso ya está aquí y en `git log`); las pruebas del iPhone, en
+  `docs/pruebas-version-2.md` con casillas.
+- Hecho el 2026-12-02: `npm audit` (0), axe en todas las pantallas (0),
+  revisión §9.12 con dos hallazgos medios del calendario arreglados (zonas
+  horarias compartidas y tope de CPU) y uno bajo (errores raros → 
+  `NO_ES_CALENDARIO`), 341 pruebas, README al día y
+  `docs/pruebas-version-2.md`. Falta: desplegar los arreglos y que el autor
+  marque las pruebas del iPhone.
 
 **Hecho cuando:**
 - axe da 0 problemas y `npm audit` no da vulnerabilidades altas;
