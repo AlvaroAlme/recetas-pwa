@@ -59,16 +59,16 @@ modo cocina, D-61), 15 (Inicio "Hoy" y seis pestañas, D-62), 16 (Recetario
 con datos y filtros, D-63), 17 (Ayudante con contexto, D-64), 18
 (Categorías y dibujos, D-65), 19 (Temporada con fotos, D-66) y 20
 (Calendario de Google, D-67), entre el 2026-11-28 y el 2026-12-02.
-En producción: `app-v66` (`55f6c8e` en `main`, migraciones hasta la 014).
+En producción: `app-v66` (`2c64de1` en `main`, migraciones hasta la 014).
 **Fase 21 (Cierre de la Versión 2): en marcha** (2026-12-02, lo hace Claude
 a petición del autor). Hecho: `npm audit` (0), axe en todas las pantallas
 (0, claro y oscuro, 375 px), revisión de seguridad de toda la Versión 2
 (ARQUITECTURA §9.12: dos hallazgos medios del calendario arreglados, las
 zonas horarias compartidas de ical.js y un tope de CPU), README al día,
 `docs/pruebas-version-2.md` y este archivo resumido.
-**Siguiente:** desplegar los arreglos de la revisión y que el autor marque
-`docs/pruebas-version-2.md` en el iPhone; con su "ok", la Versión 2 queda
-cerrada.
+Los arreglos de la revisión, subidos el 2026-12-02 (`2c64de1`).
+**Siguiente:** que el autor marque `docs/pruebas-version-2.md` en el
+iPhone; con su "ok", la Versión 2 queda cerrada.
 **Pendiente fuera del código:** subir DMARC a `p=quarantine` en Cloudflare
 a partir del 2026-12-09 (D-53) y borrar la regla amplia del firewall del PC
 (SEC-01).
