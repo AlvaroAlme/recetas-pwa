@@ -1692,7 +1692,7 @@ Reglas para todas las fases de la Versión 2 (D-60):
   recetas) y `bloqueFecha()` lo añade dentro de `<hoy>…</hoy>`; las
   instrucciones y las herramientas no cambian; 320 pruebas. Paso 6:
   desplegado el 2026-11-30 (`app-v65`, `1be1b7d` en `main`, sin
-  migraciones); falta probarlo en el iPhone.
+  migraciones). **Aprobada el 2026-12-02.**
 
 **Hecho cuando:**
 - en noviembre salen los productos de noviembre de la fuente, y desde el 4
@@ -1704,35 +1704,70 @@ Reglas para todas las fases de la Versión 2 (D-60):
 - el Ayudante sabe qué está de temporada sin que cambien sus instrucciones;
 - todas las fotos tienen su autor y su licencia en los créditos.
 
-### Fase 20 — Importar el calendario (V2-03)
-- La **dirección iCal privada** de Google Calendar se pega en Perfil y se
-  guarda en el servidor (`014_calendario.sql`); nunca vuelve entera al
-  navegador ni sale en los logs (SEC-09).
-- El servidor solo pide `https://calendar.google.com/…` (SSRF, §9.8), con
-  tiempo y tamaño máximos.
-- Se sincroniza **al abrir Semana** (como mucho una vez cada cierto
-  tiempo), nunca en la tarea de cada 5 minutos (D-14).
-- Los eventos de la hora de la comida o de la cena llenan ese hueco (por
-  ejemplo, como "fuera de casa" con el título como nota), **sin pisar** lo
-  que ya hay, y quedan marcados como importados.
-- `/privacidad` (P-18) dice qué se guarda y para qué.
-- **Preguntas para el paso 1:** ¿por persona o por hogar? ¿Se cifra la
-  dirección en la base de datos (con una variable de entorno)? Los eventos
-  que se repiten (RRULE): ¿una librería (paquete nuevo, preguntando antes)
-  o solo los eventos sueltos? ¿Qué horas son comida y cena? ¿"Fuera de
-  casa" o texto? ¿Qué pasa si el evento cambia o se borra en Google?
-- Pasos: 1 documentación; 2 `014_calendario.sql` y la lectura del iCal con
-  pruebas; 3 API (guardar, quitar y sincronizar); 4 Perfil y Semana; 5
-  `/privacidad`, `sw.js`, desplegar e iPhone.
+### Fase 20 — Importar el calendario (V2-03; D-67)
+- **Un calendario por casa** (el cuadrante es de la casa): la **dirección
+  iCal privada** de Google Calendar se pega en Perfil › Hogar (P-24); la
+  puede poner, cambiar o quitar cualquiera de la casa.
+- **Cifrada** en la base de datos con AES-256-GCM (`node:crypto`, sin
+  paquetes) y la clave en la variable de entorno `CLAVE_CALENDARIO` (32
+  bytes en base64; en `.env` y en Render, ANTES del push: `config.js` no
+  arranca sin ella). Nunca vuelve al navegador ni sale en los logs
+  (SEC-09): la API solo dice si hay calendario.
+- `014_calendario.sql`:
+  - `calendarios_hogar` (una fila por casa: la dirección cifrada,
+    `sincronizado_en` y el último error, sin la dirección);
+  - en `hogares`, las **franjas** de la comida y la cena (`comida_desde`,
+    `comida_hasta`, `cena_desde`, `cena_hasta`; por defecto 13:00–16:00 y
+    20:00–23:00), que se eligen en P-24;
+  - en `cuadrante`, `evento_uid` (NULL si no es importado): el UID del
+    evento y la fecha de esa vez, para reconocerlo al sincronizar.
+- **Lectura:** **ical.js** (de Mozilla, sin dependencias, MPL-2.0; versión
+  fija, se instala en el paso 2 preguntando): eventos sueltos y los que se
+  repiten (RRULE, con sus excepciones), en la zona horaria de la casa.
+  Los de día entero no cuentan. Un evento llena la comida o la cena si
+  **pisa su franja**.
+- **El hueco:** "Fuera de casa" con el título del evento como nota (D-50:
+  no avisa la víspera ni cuenta en el equilibrio), **sin pisar** un hueco
+  que ya tenga algo, y marcado como importado ("Del calendario" en P-13 y
+  P-15). Si dos eventos caen en el mismo hueco, va el que empieza antes.
+- **Cambios en Google:** al sincronizar, lo importado que ya no está se
+  quita y lo que cambió de título o de hora se mueve. Lo que la persona
+  toca en la app (editar o vaciar el hueco) deja de ser importado
+  (`evento_uid = NULL`) y ya no se toca nunca.
+- **Cuándo:** al abrir Semana (P-13), si han pasado más de 30 minutos desde
+  la última vez (lo decide el servidor), desde hoy hasta **8 semanas**
+  adelante; y "Sincronizar ahora" en P-24. Nunca en la tarea de cada 5
+  minutos (D-14).
+- **Al pegarla**, la leo una vez: si no es una dirección
+  `https://calendar.google.com/calendar/ical/…/basic.ics`, 400 sin
+  pedirla; si Google no responde o no es un calendario, no se guarda.
+  Si va bien: "Calendario conectado: 12 eventos en las próximas 8
+  semanas".
+- **SSRF (§9.8):** solo `calendar.google.com` por HTTPS, sin seguir
+  redirecciones, 10 s y 2 MB como mucho.
+- **Quitar el calendario** borra la dirección y los huecos importados de
+  hoy en adelante que nadie ha tocado; los pasados se quedan.
+- `/privacidad` (P-18) dice qué se guarda (la dirección cifrada y los
+  títulos de los eventos que caen en la comida o la cena) y para qué.
+- Preguntas para el paso 1: contestadas por el autor el 2026-12-02 (D-67).
+- Pasos: 1 documentación (D-67, P-13, P-15, P-18 y P-24); 2
+  `014_calendario.sql`, el cifrado y la lectura del iCal con pruebas (con
+  ical.js); 3 API (guardar, quitar, sincronizar y las franjas); 4 Perfil ›
+  Hogar y Semana; 5 `/privacidad`, `sw.js`, `CLAVE_CALENDARIO` en Render,
+  desplegar e iPhone.
 
 **Hecho cuando:**
 - al pegar la dirección y abrir Semana, la "Comida de empresa" del jueves
-  sale en su hueco, y un hueco que ya tenía algo no cambia;
-- un evento que se repite cada semana sale todas las semanas (si se elige
-  leer RRULE);
+  sale en su hueco como "Fuera de casa", y un hueco que ya tenía algo no
+  cambia;
+- un evento que se repite cada semana sale todas las semanas;
+- si el evento se borra o cambia de hora en Google, el hueco se quita o se
+  mueve; si lo había tocado en la app, no;
 - con una dirección que no es de Google Calendar → 400, sin pedirla;
-- la dirección no aparece en ninguna respuesta de la API ni en los logs;
-- "Quitar el calendario" la borra.
+- la dirección no aparece en ninguna respuesta de la API, ni en los logs,
+  ni sin cifrar en la base de datos;
+- "Quitar el calendario" la borra, con los huecos importados que no se
+  habían tocado.
 
 ### Fase 21 — Cierre de la Versión 2
 - axe sin problemas en todas las pantallas, en claro y en oscuro, a 375 px;
@@ -1817,6 +1852,7 @@ Reglas para todas las fases de la Versión 2 (D-60):
 | D-64 | 2026-11-28 | Ayudante con contexto (fase 17; contesta sus preguntas del paso 1; excepción a D-51) | **Cabecera de contexto** sin IA en P-21: "Cocinando con lo que tienes · N ingredientes" y chips con lo que caduca antes (`usarPronto()`, hasta 5) que, al tocarlos, **escriben** "¿Qué puedo cocinar con …?" sin enviarla. **Preguntas rápidas**, en una fila que se desliza **encima del cuadro de texto** (siempre a mano): "¿Qué hago en 20 minutos?", "Cocina con lo que caduca", "Una cena ligera" y "Planifica mi semana"; se **envían** como un mensaje normal y gastan cuota. Se quitan los 3 ejemplos del estado vacío. **Herramientas:** `proponer_receta` con `minutos` (1 a 600 o null) y `dificultad` (o null), validados con `validarReceta()` (D-63); `leer_recetas` con minutos, dificultad y favorita. Las **instrucciones no cambian**. **Tarjeta de receta:** "40 min · Fácil · Para 2", "Tienes los N ingredientes" o lo que falta, y **"Cocinar esta →"**: la guarda (`origen = 'ayudante'`, como "Guardar receta") y abre el modo cocina `/receta/:id/cocinando` (P-31); ya guardada, "Cocinar esta" abre el modo cocina sin volver a guardar. **Conversaciones abiertas: siguen**, y pierden la caché una vez. **Cambio del 2026-11-28 (paso 4):** perder la caché no era lo único: cada bloque de razonamiento queda atado a las instrucciones, las herramientas y los mensajes que tenía delante, y si cambian Claude rechaza la conversación con un 400 ("Invalid `signature` in `thinking` block… bound to a different conversation"). Ya pasaba en producción desde D-59 (cambiaron las instrucciones) con las conversaciones de antes. El autor eligió **`drop_block` siempre**: `llamarClaude()` usa `anthropic.beta.messages.stream` con la beta `thinking-binding-controls-2026-08-01` y `thinking: { type: 'adaptive', block_binding: { prefix_mismatch_behavior: 'drop_block' } }`; Claude tira el razonamiento que ya no vale (y el de después) y vuelve a pensar una vez, y la conversación sigue. Si el historial no ha cambiado, no tira nada | Elección del autor (2026-11-28), tras ver las tres posiciones de los botones (encima del cuadro, solo con la conversación vacía o bajo la cabecera) en el Ayudante de Ana: encima del cuadro están siempre a mano, también en una conversación larga. Las preguntas rápidas se envían porque son preguntas cerradas (para eso son rápidas); los chips de lo que caduca solo escriben, porque son un punto de partida que la persona termina. "Cocinar esta" lleva al modo cocina, que es para lo que se elige una receta en el momento. Borrar las conversaciones al desplegar perdería el historial sin necesidad: perder la caché una vez cuesta unos céntimos. Dejar las instrucciones igual hace que solo cambien las herramientas (D-51). |
 | D-65 | 2026-11-28 | Categorías de producto y dibujos (fase 18; contesta sus preguntas del paso 1) | **Lista propia de 10** (`CATEGORIAS_PRODUCTO`, claves sin tilde, `ETIQUETAS_CATEGORIA`): `verduras`, `fruta`, `carne`, `pescado`, `lacteos`, `huevos`, `legumbres`, `pasta_arroz`, `despensa` (conservas, aceite, especias, harina…) y `otros`; **no** se une con los 8 grupos del cuadrante (D-50). **Siempre hay una:** columna `categoria TEXT NOT NULL DEFAULT 'otros'` en `productos` y en `lista_compra` (migración `013_categorias`, que rellena lo que hay por el nombre; cambio del autor del 2026-11-29: es una **migración en JS**, `013_categorias.js`, que usa la misma `categoriaPorNombre()` que la app en vez de una copia de sus palabras en SQL, y `migrar.js` acepta desde entonces archivos `.js`). **Propuesta:** el historial del hogar (el último producto con esa clave de nombre) y, si no, `categoriaPorNombre()` (`ALIMENTOS_COMUNES` con su categoría y palabras clave); se elige sola al escribir el nombre mientras la persona no la toque. **Ticket:** la misma propuesta en cada línea y un `<select>` para cambiarla; el prompt y el esquema del ticket **no cambian** (R-17, D-47). **Inventario:** el filtro por categoría va **en el mismo menú** que la ubicación (otro grupo de casillas, `?categoria=carne&categoria=pescado`, y "Carne ✗" debajo), se combina con la ubicación y también vale en "Usar pronto"; los tuppers no tienen categoría (salen sin filtro de categoría). **Dibujos:** 10 SVG propios de trazo (24 × 24, como los iconos de D-55), más uno de tupper, en un círculo de 44 px con `--color-superficie-2` y el trazo `--color-primario-texto`, `aria-hidden`, en cada fila del Inventario, de Inicio y de la Lista. **Lista de la compra:** lo que falta, agrupado por categoría en el orden de la lista (título y dibujo por grupo); lo comprado, abajo sin agrupar. Las herramientas del chat no cambian | Elección del autor (2026-11-28). Las categorías sirven para comprar y ordenar la casa; los grupos del cuadrante, para el equilibrio del menú (carne blanca y roja no ayudan en el súper, y ahí faltan fruta y lácteos). Que siempre haya una hace que el filtro y el dibujo funcionen siempre ("Otros" cuando no se sabe). En el menú del filtro no se añade otra fila a una pantalla ya llena, como dejó previsto D-61. Proponerla por el nombre no gasta IA ni toca el prompt del ticket. Los dibujos, aprobados en una muestra a 375 px en claro y oscuro. |
 | D-66 | 2026-11-30 | Productos de temporada (fase 19; contesta sus preguntas del paso 1) | **Fuente:** fruta y verdura del calendario del Ministerio de Agricultura (MAPA); pescado de dos calendarios de divulgación contrastados, porque no hay uno oficial. Todo en una lista fija en `compartido/temporada.js`, sin IA ni red. **Momentos:** Navidad y Reyes, Semana Santa (Pascua calculada) y Todos los Santos, que salen **21 días antes** del día de la fiesta (Navidad hasta Reyes); el resto del año, la estación por meses. Cada momento con sus productos, sus dulces y de 2 a 4 **recetas típicas** escritas en la app. **Dónde:** una tarjeta "Productos de temporada" en Inicio con la foto del momento, que lleva a Temporada (P-33) con dos banners: productos (P-34, con "+ Lista" sin repetir) y recetario típico (P-35, con "Guardar en mi recetario" y "Adaptarla con el Ayudante"). **Fotos reales** de Unsplash y Pexels (unas 29, también una por receta), en WebP de 600 y 1200 px hechas con un script con **sharp** (dependencia de desarrollo, versión fija), con sus créditos en `docs/creditos-fotos.md`; las de los momentos y los banners, en la caché del SW. **Ayudante:** "De temporada: …" va dentro del bloque de la fecha de cada mensaje (`bloqueFecha()`), sin tocar las instrucciones ni las herramientas (D-51). | Elección del autor (2026-11-30), que vio en una maqueta tres tarjetas (dibujo de línea, horizontal e ilustración en color) y eligió la de color, y luego pidió **fotos reales** en vez de ilustraciones; también pidió que la sección tuviera dos banners en vez de una sola página o dos pestañas. Unsplash y Pexels no obligan a citar (Wikimedia sí, con un aviso visible), y las fotos van dentro de la app: pedirlas a su API necesitaría key y red, y avisaría a un tercero con cada foto. La fecha de la fiesta menos 21 días da tiempo a comprar. Las recetas típicas se guardan con origen `manual` para no cambiar el `CHECK` de `origen` (D-63). |
+| D-67 | 2026-12-02 | Importar el calendario (fase 20; contesta sus preguntas del paso 1) | **De la casa**: una dirección iCal privada de Google Calendar por hogar, en Perfil › Hogar; la pone o la quita cualquiera de la casa. **Cifrada** con AES-256-GCM (`node:crypto`) y `CLAVE_CALENDARIO` en las variables de entorno; nunca vuelve al navegador ni a los logs. **ical.js** (Mozilla, sin dependencias, versión fija) para leer también los eventos que se repiten. **Franjas de comida y cena elegidas en Perfil** (por defecto 13–16 h y 20–23 h): un evento que pisa la franja llena el hueco; los de día entero, no. **"Fuera de casa" con el título como nota**, sin pisar lo que ya hay y marcado como importado (`evento_uid`). **Se actualiza solo**: lo que se borra o cambia en Google se quita o se mueve, salvo lo que se ha tocado en la app. **Al abrir Semana, como mucho cada 30 minutos, 8 semanas adelante**, y "Sincronizar ahora". **Se comprueba al pegarla** (una lectura). Quitar el calendario borra los importados futuros sin tocar | Elección del autor (2026-12-02). De la casa porque el cuadrante lo es: un calendario por persona llenaría el hueco de todos con la cita de uno. La dirección privada da acceso a todo el calendario, como una contraseña: cifrada, una copia de la base de datos no la enseña. Las reglas de repetición (RRULE, EXDATE, zonas horarias) son fáciles de leer mal a mano; ical.js es la librería de Thunderbird. "Fuera de casa" reutiliza D-50 (no avisa ni cuenta en el equilibrio) y una cita no es un plato. Lo que se toca a mano manda sobre lo importado, para no deshacer lo que decide la persona. |
 
 ### 11.2 Propuestas (aceptadas el 2026-10-19 como D-16 a D-26; P-12 pasa a la fase B)
 

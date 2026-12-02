@@ -980,6 +980,7 @@ Reglas de formularios (skill reglas-diseno-web): etiqueta siempre visible (la fl
 │[▢]Inv [⑂]Rec [▦]Sem [◌]Ayu [⚙]Aj│
 └──────────────────────────────┘
 ```
+- **Fase 20 (D-67):** al abrir Semana, si la casa tiene calendario, se pide `POST /api/hogar/calendario/sincronizar` a la vez que la semana (el servidor decide si toca: como mucho cada 30 minutos). Si cambia algo de la semana que se ve, se vuelve a pintar sin "Cargando…". Si falla, no se dice nada aquí (se ve en Perfil › Hogar). Un hueco importado lleva debajo, en tenue, **"Del calendario"** junto a su nota ("Comida de empresa · Del calendario"); al editarlo o vaciarlo deja de serlo.
 - `/semana` muestra la semana de hoy (en la zona del navegador); `/semana/:lunes` tiene que ser un lunes dentro del margen de un año (si no, "Semana no válida" + `‹Ir a esta semana›`).
 - Los 7 días se ven siempre, aunque estén vacíos: una semana nueva aparece vacía.
 - ‹ y › cambian de semana con `navegar()` (sin "reemplazar": "Atrás" vuelve a la semana anterior vista). Al llegar al margen, el botón se deshabilita con su motivo.
@@ -1013,6 +1014,7 @@ Reglas de formularios (skill reglas-diseno-web): etiqueta siempre visible (la fl
 - ‹Dejar este hueco vacío› → `DELETE` sin confirmar (se deshace volviendo a planificarlo) → vuelve con "✓ Hueco vaciado."
 
 #### P-15 · Plan del día — `/plan/:fecha` · E-2 (**la abre el aviso**)
+Desde la fase 20 (D-67), un hueco que vino del calendario dice "Del calendario" bajo su nota, como en P-13.
 ```
 ┌──────────────────────────────┐
 │  ‹ Semana   Mañana (martes 24)│
@@ -1161,6 +1163,30 @@ Sin barra de pestañas (es una pantalla secundaria). El avatar grande es el **vi
 
 #### P-24 · Hogar — `/perfil/hogar` · E-2 (D-52)
 Lo que era la sección "Tu casa" de Ajustes: nombre de la casa con `‹Cambiar nombre›`, las personas (**cada una con su avatar de 24 px**, "(tú)" y su rol), `[Invitar a alguien]`, `‹Tengo un código›` y `‹Salir de esta casa›`.
+
+**Fase 20 (D-67): sección "Calendario"**, entre las personas y `‹Salir de esta casa›`:
+```
+│  CALENDARIO                   │
+│  Las citas a la hora de comer │  tenue
+│  o cenar salen solas en la    │
+│  semana como "Fuera de casa". │
+│  [ Dirección iCal privada   ] │  sin calendario: el campo y
+│  ‹Dónde la encuentro›         │  [Conectar] (principal)
+│  [Conectar]                   │
+│  — con calendario —           │
+│  ✓ Calendario conectado.      │  tono éxito
+│  Sincronizado hace 5 minutos. │  tenue ("Aún no se ha sincronizado")
+│  [Sincronizar ahora] [Quitar] │  secundario · fantasma peligro
+│  HORAS DE COMER               │  (legend)
+│  Comida de [13:00] a [16:00]  │  <input type="time">
+│  Cena   de [20:00] a [23:00]  │
+│  [Guardar horas]              │
+```
+- **Sin calendario:** un campo de texto (`type="url"`, `inputmode="url"`, `autocomplete="off"`, `spellcheck="false"`) con la etiqueta "Dirección iCal privada" y el botón `[Conectar]`. `‹Dónde la encuentro›` despliega (un `<details>`) los pasos: Google Calendar en el ordenador › Configuración › tu calendario › "Dirección secreta en formato iCal", y el aviso de que **es privada como una contraseña**.
+- **Conectar:** "Comprobando…" en el botón (la leo una vez); si va bien, el campo se vacía y sale "✓ Calendario conectado: 12 eventos en las próximas 8 semanas."; si no, el error en el campo ("Esa dirección no es de Google Calendar." / "Google no ha respondido. Prueba otra vez.").
+- **Con calendario:** nunca se enseña la dirección (ni un trozo): solo que está conectado, cuándo se sincronizó (`textoHace()`: "hace 5 minutos", "hoy a las 9:30") y, si la última vez falló, el motivo en tono aviso ("La última vez Google no respondió."). `[Sincronizar ahora]` (secundario, `data-escribe`) dice al acabar "✓ 2 citas nuevas, 1 quitada." o "Todo estaba al día." `[Quitar el calendario]` (fantasma de peligro) pide confirmación: "Se dejará de leer tu calendario y se quitarán de la semana las citas que vinieron de él (de hoy en adelante), salvo las que hayas cambiado."
+- **Horas de comer** (un `<fieldset>`): la franja de la comida y la de la cena, con `<input type="time">` (como la hora del aviso, D-50: `appearance: none` y `min-width: 0` en el iPhone). "Desde" tiene que ser antes que "hasta". Se guardan con `[Guardar horas]` (`PATCH /api/hogar`) y valen aunque no haya calendario.
+
 
 #### P-25 · Avisos — `/perfil/avisos` · E-2 (D-52)
 Lo que eran las secciones "Avisos en este dispositivo" y "Aviso del plan" de Ajustes, con sus estados (§7.6): "Instala la app para recibir avisos", "Activar avisos", "Has bloqueado los avisos: actívalos en Ajustes del iPhone › Notificaciones › Stockpot" **[sin verificar]** la ruta exacta, `‹Enviar prueba›`, `‹Desactivar›` y la hora del aviso del plan.
@@ -1315,7 +1341,7 @@ INVITAR                             UNIRSE
 "Compartir…" usa `navigator.share()` si existe.
 
 #### P-18 · Privacidad — `/privacidad` · E-3
-Texto: qué datos se guardan y dónde (Neon y Render), que **las fotos de los tickets se envían a Anthropic** para leerlas y no se guardan, que **los mensajes del Ayudante** (y lo que lee de tu inventario, tus recetas y tu plan) también se envían a Anthropic y la conversación se guarda 30 días, solo la ve quien la escribe y se borra con "Nueva conversación" o al borrar la cuenta (D-51), que **los correos** (recuperar la contraseña, cambiar el email) se envían con **Resend**, que recibe tu email y el texto del correo (D-53), la cuota de IA, cómo borrar la cuenta y el contacto. Se puede abrir sin sesión.
+Texto: qué datos se guardan y dónde (Neon y Render), que **las fotos de los tickets se envían a Anthropic** para leerlas y no se guardan, que **los mensajes del Ayudante** (y lo que lee de tu inventario, tus recetas y tu plan) también se envían a Anthropic y la conversación se guarda 30 días, solo la ve quien la escribe y se borra con "Nueva conversación" o al borrar la cuenta (D-51), que **los correos** (recuperar la contraseña, cambiar el email) se envían con **Resend**, que recibe tu email y el texto del correo (D-53), la cuota de IA, cómo borrar la cuenta y el contacto. Se puede abrir sin sesión. **Fase 20 (D-67):** si conectas un calendario, se guarda su dirección privada **cifrada** (nunca se enseña ni se escribe en los registros), el servidor la lee directamente de Google (como mucho cada 30 minutos, al abrir Semana) y solo se guardan los títulos de las citas que caen en la hora de la comida o de la cena, como nota de "Fuera de casa"; "Quitar el calendario" la borra.
 
 #### P-19 · No existe — cualquier ruta desconocida · E-1/E-3
 `EstadoVacio` centrado: "Esta pantalla no existe" + `[Ir al inventario]°`. Igual para los parámetros no válidos ("Día no válido", "Este producto ya no existe").

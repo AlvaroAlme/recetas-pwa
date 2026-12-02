@@ -53,7 +53,8 @@ Proyecto de portfolio de un estudiante de DAW.
 3 (2026-11-08), 4 (2026-11-09), 5 (2026-11-12), 6 (2026-11-15), 7
 (2026-11-16), 8 (2026-11-17), 9 (2026-11-18), 10 (2026-11-18), 11
 (2026-11-23), 12 (2026-11-25), 13 (2026-11-25), 14 (2026-11-28), 15
-(2026-11-28), 16 (2026-11-28), 17 (2026-11-28) y 18 (2026-11-29). El
+(2026-11-28), 16 (2026-11-28), 17 (2026-11-28), 18 (2026-11-29) y 19
+(2026-12-02). El
 detalle de cada paso está en los commits (`git log`).
 
 **Versión 2 (D-60, 2026-11-25; renumerada por D-62):** fases (ARQUITECTURA
@@ -205,7 +206,8 @@ el ticket y la Lista agrupada. `sw.js` en `app-v64`. axe 0. Ojo: un
 temporal); `function` sí.
 Paso 5 hecho (2026-11-29): desplegada `app-v64` (`da50088` en `main`),
 con `013_categorias.js` aplicada al arrancar en Render.
-**Fase 19 (Productos de temporada, D-66): paso 1 hecho** (2026-11-30, la
+**Fase 19 (Productos de temporada, D-66): aprobada** (2026-12-02, "ok"
+del autor con `app-v65` desplegada; paso 1, 2026-11-30, la
 documentación: D-66, P-32, P-33, P-34 y P-35). El autor eligió, tras ver
 maquetas: fruta y verdura del MAPA y pescado de dos calendarios de
 divulgación contrastados; Navidad y Reyes, Semana Santa (Pascua calculada)
@@ -248,10 +250,18 @@ del mes y recetas típicas) dentro del bloque `<hoy>` de `bloqueFecha()`; las
 instrucciones del chat no cambian; 320 pruebas.
 Paso 6: desplegada `app-v65` (2026-11-30, `1be1b7d` en `main`, sin
 migraciones).
-**Siguiente:** probar la fase 19 en el iPhone (tarjeta de Inicio,
-Temporada, "+ Lista", "Guardar" y "Adaptarla", las fotos sin red y, si el
-autor quiere gastar un mensaje, preguntar al Ayudante qué fruta está de
-temporada) y dar el "ok". Después, la fase 20 (Calendario).
+**Fase 20 (Importar el calendario, D-67): paso 1 hecho** (2026-12-02, la
+documentación: D-67, P-13, P-15, P-18 y P-24). El autor eligió: un
+calendario por casa (dirección iCal privada de Google en Perfil › Hogar),
+cifrada con AES-256-GCM y `CLAVE_CALENDARIO` (añadirla en Render ANTES del
+push), ical.js para los eventos que se repiten (versión fija, preguntar
+antes de instalar; la última, 2.2.1), franjas de comida y cena elegidas en
+Perfil (13–16 y 20–23 por defecto), "Fuera de casa" con el título como
+nota y `evento_uid` para lo importado, que se actualiza solo salvo lo
+tocado a mano, sincronizar al abrir Semana (cada 30 min como mucho, 8
+semanas) y "Sincronizar ahora", y comprobar la dirección al pegarla.
+**Siguiente:** paso 2, `014_calendario.sql`, el cifrado y la lectura del
+iCal con pruebas.
 
 **Rebranding a Stockpot (D-59): hecho, desplegado y probado en el
 iPhone** (2026-11-25, lo escribió Claude a petición del autor; fases 0 a 7
