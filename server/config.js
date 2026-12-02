@@ -168,6 +168,20 @@ if (claveCalendario.length !== 32) {
 }
 
 /**
+ * Solo en desarrollo: un origen (http://127.0.0.1:8765) del que también se
+ * puede leer un calendario, para probar con un .ics servido en mi equipo sin
+ * tocar Google (D-67). En producción se ignora SIEMPRE, aunque esté puesta:
+ * allí solo vale calendar.google.com (SSRF, §9.8).
+ * @type {string | null}
+ */
+let origenCalendarioPruebas = null;
+if (entorno !== 'production' && process.env.CALENDARIO_PRUEBAS_ORIGEN?.trim()) {
+  const url = new URL(process.env.CALENDARIO_PRUEBAS_ORIGEN.trim());
+  if (url.hostname !== '127.0.0.1') throw new Error('CALENDARIO_PRUEBAS_ORIGEN solo puede ser http://127.0.0.1:<puerto>.');
+  origenCalendarioPruebas = url.origin;
+}
+
+/**
  * Configuración ya comprobada y congelada: nadie la puede cambiar sin querer
  * desde otro archivo.
  *
@@ -183,7 +197,8 @@ if (claveCalendario.length !== 32) {
  *   anthropicApiKey: string | null,
  *   resendApiKey: string | null,
  *   correoRemitente: string | null,
- *   claveCalendario: Buffer
+ *   claveCalendario: Buffer,
+ *   origenCalendarioPruebas: string | null
  * }>}
  */
 export const config = Object.freeze({
@@ -202,4 +217,5 @@ export const config = Object.freeze({
   resendApiKey,
   correoRemitente,
   claveCalendario,
+  origenCalendarioPruebas,
 });

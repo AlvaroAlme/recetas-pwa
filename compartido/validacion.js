@@ -17,6 +17,7 @@ import {
   MAX_DIAS_TUPPER,
   MAX_INGREDIENTES_RECETA,
   MAX_LONGITUD_CONTRASENA,
+  MAX_LONGITUD_DIRECCION_CALENDARIO,
   MAX_LONGITUD_EMAIL,
   MAX_LONGITUD_NOMBRE,
   MAX_LONGITUD_PASO,
@@ -636,3 +637,24 @@ export function validarHueco(entrada) {
     datos: { recetaId, texto: texto === null || notaVacia ? null : textoLimpio, fueraDeCasa, grupo },
   };
 }
+
+/**
+ * La dirección iCal privada de Google Calendar (fase 20, D-67). Solo vale
+ * la que da Google en "Dirección secreta en formato iCal":
+ * https://calendar.google.com/calendar/ical/<calendario>/<clave>/basic.ics
+ * Nada de otros sitios, otros puertos ni "?…" (contra el SSRF, §9.8): si no
+ * es exactamente así, ni se pide.
+ * @param {unknown} texto
+ * @returns {{ ok: true, datos: string } | { ok: false, errores: { direccion: string } }}
+ */
+export function validarDireccionCalendario(texto) {
+  const limpia = typeof texto === 'string' ? texto.trim() : '';
+  if (limpia === '') return { ok: false, errores: { direccion: 'Pega la dirección iCal privada de tu calendario.' } };
+  if (limpia.length > MAX_LONGITUD_DIRECCION_CALENDARIO || !DIRECCION_GOOGLE.test(limpia)) {
+    return { ok: false, errores: { direccion: 'Esa dirección no es de Google Calendar. Copia la "Dirección secreta en formato iCal".' } };
+  }
+  return { ok: true, datos: limpia };
+}
+
+/** calendar.google.com, la ruta /calendar/ical/, dos trozos sin "/", "?" ni "#", y basic.ics. */
+const DIRECCION_GOOGLE = /^https:\/\/calendar\.google\.com\/calendar\/ical\/[^/?#\s]+\/[^/?#\s]+\/basic\.ics$/;

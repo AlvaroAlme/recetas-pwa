@@ -148,12 +148,17 @@ export function nombreDeCasa(nombre) {
 /**
  * Mi hogar y quién vive en él (para GET /api/yo y Perfil).
  * @param {number} hogarId
- * @returns {Promise<{ id: number, nombre: string, zonaHoraria: string, horaAvisoPlan: string, miembros: { id: number, nombre: string, rol: string }[] }>}
+ * @returns {Promise<{ id: number, nombre: string, zonaHoraria: string, horaAvisoPlan: string,
+ *   franjas: { comida: [string, string], cena: [string, string] },
+ *   miembros: { id: number, nombre: string, rol: string }[] }>}
  */
 export async function obtenerHogar(hogarId) {
-  // La hora como texto HH:MM (pg me daría '21:00:00').
+  // Las horas como texto HH:MM (pg me daría '21:00:00').
   const { rows } = await pool.query(
-    `SELECT h.id, h.nombre, h.zona_horaria, to_char(h.hora_aviso_plan, 'HH24:MI') AS hora_aviso_plan, u.id AS usuario_id, u.nombre AS usuario_nombre, u.avatar_semilla, m.rol
+    `SELECT h.id, h.nombre, h.zona_horaria, to_char(h.hora_aviso_plan, 'HH24:MI') AS hora_aviso_plan,
+            to_char(h.comida_desde, 'HH24:MI') AS comida_desde, to_char(h.comida_hasta, 'HH24:MI') AS comida_hasta,
+            to_char(h.cena_desde, 'HH24:MI') AS cena_desde, to_char(h.cena_hasta, 'HH24:MI') AS cena_hasta,
+            u.id AS usuario_id, u.nombre AS usuario_nombre, u.avatar_semilla, m.rol
        FROM hogares h
        JOIN miembros m ON m.hogar_id = h.id
        JOIN usuarios u ON u.id = m.usuario_id
@@ -166,6 +171,11 @@ export async function obtenerHogar(hogarId) {
     nombre: rows[0].nombre,
     zonaHoraria: rows[0].zona_horaria,
     horaAvisoPlan: rows[0].hora_aviso_plan,
+    // Las horas de comer (D-67): desde (incluida) y hasta (sin incluir).
+    franjas: {
+      comida: [rows[0].comida_desde, rows[0].comida_hasta],
+      cena: [rows[0].cena_desde, rows[0].cena_hasta],
+    },
     miembros: rows.map((fila) => ({
       id: Number(fila.usuario_id),
       nombre: fila.usuario_nombre,
@@ -176,19 +186,23 @@ export async function obtenerHogar(hogarId) {
 }
 
 /**
- * Cambia el nombre, la zona horaria y/o la hora del aviso del plan de mi
- * hogar (PATCH /api/hogar). Lo que llega como null se queda como estaba (COALESCE).
+ * Cambia el nombre, la zona horaria, la hora del aviso del plan y/o las
+ * horas de comer de mi hogar (PATCH /api/hogar). Lo que llega como null se
+ * queda como estaba (COALESCE).
  * @param {number} hogarId
- * @param {{ nombre: string | null, zonaHoraria: string | null, horaAvisoPlan: string | null }} cambios Ya validados.
+ * @param {{ nombre: string | null, zonaHoraria: string | null, horaAvisoPlan: string | null,
+ *   franjas?: { comidaDesde: string, comidaHasta: string, cenaDesde: string, cenaHasta: string } | null }} cambios Ya validados.
  * @returns {ReturnType<typeof obtenerHogar>}
  */
-export async function actualizarHogar(hogarId, { nombre, zonaHoraria, horaAvisoPlan }) {
+export async function actualizarHogar(hogarId, { nombre, zonaHoraria, horaAvisoPlan, franjas = null }) {
   await pool.query(
     `UPDATE hogares
         SET nombre = COALESCE($2, nombre), zona_horaria = COALESCE($3, zona_horaria),
-            hora_aviso_plan = COALESCE($4::time, hora_aviso_plan)
+            hora_aviso_plan = COALESCE($4::time, hora_aviso_plan),
+            comida_desde = COALESCE($5::time, comida_desde), comida_hasta = COALESCE($6::time, comida_hasta),
+            cena_desde = COALESCE($7::time, cena_desde), cena_hasta = COALESCE($8::time, cena_hasta)
       WHERE id = $1`,
-    [hogarId, nombre, zonaHoraria, horaAvisoPlan]
+    [hogarId, nombre, zonaHoraria, horaAvisoPlan, franjas?.comidaDesde ?? null, franjas?.comidaHasta ?? null, franjas?.cenaDesde ?? null, franjas?.cenaHasta ?? null]
   );
   return obtenerHogar(hogarId);
 }

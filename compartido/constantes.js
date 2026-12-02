@@ -192,3 +192,16 @@ export const GRUPOS_ALIMENTOS = Object.freeze([
 
 /** Cuánto puedo moverme por el cuadrante: un año atrás y uno adelante (D-50). */
 export const DIAS_MARGEN_PLAN = 365;
+// --- Calendario (fase 20, D-67) ---
+
+/** La dirección iCal privada de Google: como mucho 1000 caracteres (las de verdad tienen unos 120). */
+export const MAX_LONGITUD_DIRECCION_CALENDARIO = 1000;
+
+/** Hasta dónde miro el calendario al sincronizar: desde hoy, 8 semanas. */
+export const SEMANAS_CALENDARIO = 8;
+
+/** Lo mínimo entre dos sincronizaciones al abrir Semana (las de "Sincronizar ahora" no esperan). */
+export const MINUTOS_ENTRE_SINCRONIZACIONES = 30;
+
+/** Las horas de comer de una casa nueva (D-67): desde (incluida) y hasta (sin incluir). */
+export const FRANJAS_POR_DEFECTO = Object.freeze({ comida: Object.freeze(['13:00', '16:00']), cena: Object.freeze(['20:00', '23:00']) });

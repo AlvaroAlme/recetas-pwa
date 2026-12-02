@@ -17,12 +17,13 @@ import { obtenerReceta } from './recetas.js';
  * @property {string | null} texto
  * @property {boolean} fueraDeCasa
  * @property {import('../../compartido/constantes.js').GrupoAlimentos | null} grupo
+ * @property {boolean} delCalendario Vino del calendario y nadie lo ha tocado (D-67).
  */
 
 // La fecha la pido como texto (::text): si no, pg me da un Date a medianoche
 // en la hora del servidor, y al pasarlo a JSON podría cambiar de día.
 const COLUMNAS = `c.fecha::text AS fecha, c.tipo_comida, c.receta_id, r.nombre AS receta_nombre,
-                  c.texto_libre, c.fuera_de_casa, c.grupo`;
+                  c.texto_libre, c.fuera_de_casa, c.grupo, c.evento_uid IS NOT NULL AS del_calendario`;
 
 // Lo que cuenta como hueco con algo.
 const NO_VACIO = '(c.receta_id IS NOT NULL OR c.texto_libre IS NOT NULL OR c.fuera_de_casa)';
@@ -40,6 +41,8 @@ function aHueco(fila) {
     texto: fila.texto_libre,
     fueraDeCasa: fila.fuera_de_casa,
     grupo: fila.grupo,
+    // Solo si vino del calendario; NUNCA el evento_uid (es del calendario de la casa).
+    delCalendario: fila.del_calendario,
   };
 }
 
@@ -122,7 +125,9 @@ export async function huecosDeFechas(hogarId, fechas, cliente = pool) {
 
 /**
  * Guardo un hueco: si ya tenía algo, lo SUSTITUYO entero (por eso el
- * DO UPDATE pone las cuatro columnas, también las que vienen a null).
+ * DO UPDATE pone las cuatro columnas, también las que vienen a null). Y si
+ * venía del calendario, deja de ser importado (evento_uid = NULL): lo ha
+ * tocado la persona y la sincronización ya no lo cambia (D-67).
  * @param {number} hogarId
  * @param {string} fecha
  * @param {import('../../compartido/constantes.js').TipoComida} tipo
@@ -142,7 +147,7 @@ export async function guardarHueco(hogarId, fecha, tipo, { recetaId, texto, fuer
          VALUES ($1, $2, $3, $4, $5, $6, $7)
          ON CONFLICT (hogar_id, fecha, tipo_comida) DO UPDATE
            SET receta_id = EXCLUDED.receta_id, texto_libre = EXCLUDED.texto_libre,
-               fuera_de_casa = EXCLUDED.fuera_de_casa, grupo = EXCLUDED.grupo
+               fuera_de_casa = EXCLUDED.fuera_de_casa, grupo = EXCLUDED.grupo, evento_uid = NULL
          RETURNING *
        )
        SELECT ${COLUMNAS} FROM c LEFT JOIN recetas r ON r.id = c.receta_id`,
@@ -160,12 +165,25 @@ export async function guardarHueco(hogarId, fecha, tipo, { recetaId, texto, fuer
 
 /**
  * Vacío un hueco. Si ya estaba vacío, no pasa nada (lo que se quería ya es así).
+ *
+ * Si venía del calendario (D-67), NO borro la fila: la dejo vacía y sin
+ * evento_uid. Una fila vacía no se ve (NO_VACIO), pero ocupa el hueco: la
+ * próxima sincronización ve que hay fila (ON CONFLICT DO NOTHING) y no
+ * vuelve a meter la cita que la persona quitó a mano.
  * @param {number} hogarId
  * @param {string} fecha
  * @param {import('../../compartido/constantes.js').TipoComida} tipo
  */
 export async function vaciarHueco(hogarId, fecha, tipo) {
-  await pool.query('DELETE FROM cuadrante WHERE hogar_id = $1 AND fecha = $2 AND tipo_comida = $3', [hogarId, fecha, tipo]);
+  const { rowCount } = await pool.query(
+    `UPDATE cuadrante
+        SET receta_id = NULL, texto_libre = NULL, fuera_de_casa = false, grupo = NULL, evento_uid = NULL
+      WHERE hogar_id = $1 AND fecha = $2 AND tipo_comida = $3 AND evento_uid IS NOT NULL`,
+    [hogarId, fecha, tipo]
+  );
+  if (rowCount === 0) {
+    await pool.query('DELETE FROM cuadrante WHERE hogar_id = $1 AND fecha = $2 AND tipo_comida = $3', [hogarId, fecha, tipo]);
+  }
 }
 
 /**

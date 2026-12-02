@@ -141,3 +141,26 @@ export const limiteCambioEmail = crearLimite({
   clave: (req) => `usuario:${req.usuario.id}`,
   mensaje: 'Has pedido demasiados cambios de email. Espera un rato.',
 });
+
+/**
+ * Conectar un calendario pide el .ics a Google (D-67): como mucho 10 veces
+ * por hora y por casa, que mi servidor no sirva para martillear a nadie.
+ */
+export const limiteConectarCalendario = crearLimite({
+  maximo: 10,
+  ventanaMs: UNA_HORA,
+  clave: (req) => `hogar:${req.hogarId}`,
+  mensaje: 'Has probado demasiadas veces. Espera un rato y vuelve a intentarlo.',
+});
+
+/**
+ * "Sincronizar ahora" (forzar) se salta los 30 minutos de espera: como mucho
+ * 20 por hora y por casa. Al abrir Semana (sin forzar) no cuenta: ya espera
+ * el servidor.
+ */
+export const limiteSincronizarCalendario = crearLimite({
+  maximo: 20,
+  ventanaMs: UNA_HORA,
+  clave: (req) => (req.body?.forzar === true ? `hogar:${req.hogarId}` : null),
+  mensaje: 'Has sincronizado muchas veces seguidas. Espera un rato.',
+});

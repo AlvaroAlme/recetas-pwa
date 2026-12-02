@@ -266,8 +266,17 @@ Claude; el autor la copia a Bitwarden) y `.env.ejemplo`; `014_calendario.sql`
 aplicada SOLO en desarrollo; `server/cifrado.js` (AES-256-GCM con el
 contexto "calendario:<hogarId>") y `servicios/leerCalendario.js`
 (`citasEnFranjas()`); 335 pruebas.
-**Siguiente:** paso 3, la API (guardar, quitar y sincronizar el
-calendario, y las franjas en `PATCH /api/hogar`).
+Paso 3 hecho (2026-12-02, lo escribió Claude a petición del autor):
+`/api/hogar/calendario` (GET, PUT, DELETE y `POST …/sincronizar`), las
+franjas en `PATCH /api/hogar`, `servicios/pedirCalendario.js` (SSRF) y
+`servicios/calendarios.js`; en `plan.js`, `delCalendario` y lo tocado deja
+de ser importado (al vaciarlo queda una fila vacía para que no vuelva).
+Para probar sin Google: `CALENDARIO_PRUEBAS_ORIGEN=http://127.0.0.1:8765`
+en `.env` (solo en desarrollo; quitarla al acabar) y "calendario-prueba"
+en `.claude/launch.json` (un `.ics` en el scratchpad). Ana quedó como
+estaba. 339 pruebas.
+**Siguiente:** paso 4, Perfil › Hogar (sección Calendario y horas de
+comer) y Semana (sincronizar al abrir y "Del calendario").
 
 **Rebranding a Stockpot (D-59): hecho, desplegado y probado en el
 iPhone** (2026-11-25, lo escribió Claude a petición del autor; fases 0 a 7

@@ -563,7 +563,11 @@ Leyenda: **TX** = transacción (o todo, o nada). 🔑 = exige sesión.
 
 | Método y ruta | Cuerpo | Respuesta | Errores | Validación / TX |
 |---|---|---|---|---|
-| `PATCH /api/hogar` 🔑 | `{ nombre?, horaAvisoPlan?, zonaHoraria? }` | 200 `{ hogar }` | 400 | `validarHora()`; zona dentro de `Intl.supportedValuesOf('timeZone')`. Recalcula la agenda si cambia la zona o la hora. `horaAvisoPlan` (HH:MM, `validarHora()`) desde la fase 7 |
+| `PATCH /api/hogar` 🔑 | `{ nombre?, horaAvisoPlan?, zonaHoraria? }` | 200 `{ hogar }` | 400 | `validarHora()`; zona dentro de `Intl.supportedValuesOf('timeZone')`. Recalcula la agenda si cambia la zona o la hora. `horaAvisoPlan` (HH:MM, `validarHora()`) desde la fase 7. **Fase 20 (D-67):** `comidaDesde`, `comidaHasta`, `cenaDesde`, `cenaHasta` (las cuatro o ninguna, `validarFranjas()`: HH:MM y "desde" antes que "hasta"); `hogar.franjas` = `{ comida: [desde, hasta], cena: [desde, hasta] }` (también en `GET /api/yo`). Si cambian las horas o la zona, la próxima sincronización no espera los 30 minutos |
+| `GET /api/hogar/calendario` 🔑 | — | 200 `{ calendario: { conectado, sincronizadoEn, error } }` | — | **Nunca** la dirección (D-67). `error`: el motivo de la última vez (`SIN_RESPUESTA`, `NO_ENCONTRADO`, `NO_ES_CALENDARIO`, `DEMASIADO_GRANDE`, `CLAVE`) o null |
+| `PUT /api/hogar/calendario` 🔑 | `{ direccion }` | 200 `{ calendario, citas, cambios: { nuevas, cambiadas, quitadas } }` | 400 `VALIDACION` (no es de Google: ni se pide), 400 `CALENDARIO_NO_VALE` con `campos.direccion` (Google no responde, no lo encuentra, no es un calendario o pasa de 2 MB), 429 (10 por hora y casa) | Lo lee una vez (`pedirCalendario()`: solo `calendar.google.com`, sin redirecciones, 10 s y 2 MB) y, si va bien, guarda la dirección **cifrada** y pone las citas en el cuadrante (TX). Si falla, no cambia nada (ni el calendario que hubiera). En desarrollo, `CALENDARIO_PRUEBAS_ORIGEN` (solo `http://127.0.0.1:<puerto>`) deja probar con un `.ics` del equipo |
+| `DELETE /api/hogar/calendario` 🔑 | — | 204 | — | **TX:** borra la dirección y los huecos importados de hoy en adelante que nadie tocó |
+| `POST /api/hogar/calendario/sincronizar` 🔑 | `{ forzar? }` (solo `true` fuerza) | 200 `{ sincronizado, cambios, calendario }` | 429 (solo con `forzar`: 20 por hora y casa) | Sin `forzar` (al abrir Semana), el turno se reserva con un `UPDATE … WHERE intentado_en < now() - 30 min RETURNING`: si no toca, no pide nada. Si Google falla, 200 con `sincronizado: false` y el motivo en `calendario.error` (Semana no se rompe). Aplica en TX: lo importado que ya no está se quita, lo que cambió se mueve, lo nuevo entra con `ON CONFLICT DO NOTHING` (nunca pisa) |
 | `POST /api/hogar/invitaciones` 🔑 | — | 201 `{ codigo, caducaEn }` | 429 | Código aleatorio de 8 caracteres legibles; se guarda su SHA-256; caduca a las 48 h |
 | `POST /api/hogar/unirse` 🔑 | `{ codigo, confirmarBorrado? }` | 200 `{ hogar }` | 400, 404 (código no válido o caducado), 409 (ya usado), 409 `CONFIRMAR_BORRADO` | **TX** con `SELECT … FOR UPDATE` sobre la invitación. Marca `usada_en`. Si tu hogar actual se quedaría vacío y tiene datos, exige `confirmarBorrado: true` (P-01) |
 | `POST /api/hogar/salir` 🔑 | — | 200 `{ hogar }` | 409 si eres la única persona | **TX:** quita al miembro y le crea un hogar nuevo vacío |
@@ -667,10 +671,10 @@ Si la clave se reservara al final (con un `INSERT` en el paso 5), dos peticiones
 
 | Método y ruta | Cuerpo | Respuesta | Errores | Validación / TX |
 |---|---|---|---|---|
-| `GET /api/plan?desde=2026-11-23` 🔑 | — | 200 `{ desde, huecos: Hueco[] }` | 400 (`desde` no es lunes o fuera de margen) | Los 7 días de `desde` a `desde + 6` |
+| `GET /api/plan?desde=2026-11-23` 🔑 | — | 200 `{ desde, huecos: Hueco[] }` | 400 (`desde` no es lunes o fuera de margen) | Los 7 días de `desde` a `desde + 6`. Desde la fase 20, cada hueco lleva `delCalendario` (nunca su `evento_uid`) |
 | `GET /api/plan/:fecha` 🔑 | — | 200 `{ fecha, huecos: [Hueco & { receta: Receta completa \| null }] }` | 400 | Lo que abre el aviso (P-15): los platos con sus ingredientes |
-| `PUT /api/plan/:fecha/:tipo` 🔑 | `{ recetaId, grupo? }`, `{ texto, grupo? }` o `{ fueraDeCasa: true, texto? }` (una de las tres; con "fuera de casa", `texto` es una nota opcional) | 200 `{ hueco }` | 400, 404 `NO_EXISTE` (receta de otro hogar o borrada) | `validarHueco()`; `INSERT … ON CONFLICT (hogar_id, fecha, tipo_comida) DO UPDATE` (sustituye el hueco entero). Recalcula la agenda |
-| `DELETE /api/plan/:fecha/:tipo` 🔑 | — | 204 | 400 | Recalcula la agenda |
+| `PUT /api/plan/:fecha/:tipo` 🔑 | `{ recetaId, grupo? }`, `{ texto, grupo? }` o `{ fueraDeCasa: true, texto? }` (una de las tres; con "fuera de casa", `texto` es una nota opcional) | 200 `{ hueco }` | 400, 404 `NO_EXISTE` (receta de otro hogar o borrada) | `validarHueco()`; `INSERT … ON CONFLICT (hogar_id, fecha, tipo_comida) DO UPDATE` (sustituye el hueco entero y pone `evento_uid = NULL`: lo tocado deja de ser importado, D-67). Recalcula la agenda |
+| `DELETE /api/plan/:fecha/:tipo` 🔑 | — | 204 | 400 | Recalcula la agenda. Si el hueco venía del calendario, **no borra la fila**: la deja vacía y sin `evento_uid`, para que la sincronización no vuelva a meter la cita (D-67) |
 
 #### Chat ayudante (D-48, D-51) — 🔑, aviso del chat aceptado, cuota propia y una sola petición de IA a la vez por persona
 
@@ -800,6 +804,8 @@ recetas-nevera-pwa/
 │   │   ├── conversaciones.js  Tablas del chat: leer, guardar el turno, reclamar tarjetas
 │   │   ├── vistaChat.js       De los bloques guardados a lo que ve la persona (sin SQL)
 │   │   ├── leerCalendario.js  citasEnFranjas(): del .ics a las citas de la comida y la cena, con ical.js (D-67, sin SQL ni red)
+│   │   ├── pedirCalendario.js El .ics de Google con las defensas contra el SSRF: sin redirecciones, 10 s, 2 MB (D-67)
+│   │   ├── calendarios.js     Conectar, quitar y sincronizar el calendario de la casa con el cuadrante (D-67)
 │   │   ├── herramientasChat.js Las 5 herramientas: esquemas, validación y resúmenes (sin SQL)
 │   │   ├── usarHerramienta.js Ejecuta una herramienta: lee la base de datos del hogar de la sesión
 │   │   ├── cuotaIa.js  operaciones.js  limpieza.js (la limpieza diaria, D-51)
@@ -1767,7 +1773,19 @@ Reglas para todas las fases de la Versión 2 (D-60):
   (`citasEnFranjas()`: agrupa por UID, `relateException()` para las veces
   cambiadas, recorre las reglas con tope de 20000 y salta de largo las de
   hace más de dos días; un viaje de varios días llena cada día); 15
-  pruebas en `calendario.test.js`, 335 en total.
+  pruebas en `calendario.test.js`, 335 en total. Paso 3 hecho el
+  2026-12-02: `validarDireccionCalendario()` (compartido) y
+  `validarFranjas()` (`horas.js`); `pedirCalendario.js` (SSRF),
+  `calendarios.js` (`conectar()`, `quitar()`, `sincronizar()` con el turno
+  reservado por un `UPDATE … RETURNING`, `aplicar()` en TX y
+  `sincronizarPronto()`), las cuatro rutas de `/api/hogar/calendario` con
+  dos límites nuevos, las franjas en `PATCH /api/hogar` y en `GET /api/yo`,
+  y en `plan.js` `delCalendario`, `evento_uid = NULL` al editar y la fila
+  vacía al vaciar lo importado; `CALENDARIO_PRUEBAS_ORIGEN` (solo en
+  desarrollo y solo 127.0.0.1). Probado contra el servidor con Ana y un
+  `.ics` servido en local: todo el "Hecho cuando" menos el iPhone, la
+  dirección cifrada en la base de datos y fuera de las respuestas y de los
+  registros, y Ana como estaba; 339 pruebas.
 
 **Hecho cuando:**
 - al pegar la dirección y abrir Semana, la "Comida de empresa" del jueves
