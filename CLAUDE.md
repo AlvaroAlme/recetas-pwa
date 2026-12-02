@@ -53,8 +53,8 @@ Proyecto de portfolio de un estudiante de DAW.
 3 (2026-11-08), 4 (2026-11-09), 5 (2026-11-12), 6 (2026-11-15), 7
 (2026-11-16), 8 (2026-11-17), 9 (2026-11-18), 10 (2026-11-18), 11
 (2026-11-23), 12 (2026-11-25), 13 (2026-11-25), 14 (2026-11-28), 15
-(2026-11-28), 16 (2026-11-28), 17 (2026-11-28), 18 (2026-11-29) y 19
-(2026-12-02). El
+(2026-11-28), 16 (2026-11-28), 17 (2026-11-28), 18 (2026-11-29), 19
+(2026-12-02) y 20 (2026-12-02). El
 detalle de cada paso está en los commits (`git log`).
 
 **Versión 2 (D-60, 2026-11-25; renumerada por D-62):** fases (ARQUITECTURA
@@ -250,7 +250,8 @@ del mes y recetas típicas) dentro del bloque `<hoy>` de `bloqueFecha()`; las
 instrucciones del chat no cambian; 320 pruebas.
 Paso 6: desplegada `app-v65` (2026-11-30, `1be1b7d` en `main`, sin
 migraciones).
-**Fase 20 (Importar el calendario, D-67): paso 1 hecho** (2026-12-02, la
+**Fase 20 (Importar el calendario, D-67): aprobada** (2026-12-02, "ok" del
+autor con `app-v66` desplegada; paso 1, el mismo día, la
 documentación: D-67, P-13, P-15, P-18 y P-24). El autor eligió: un
 calendario por casa (dirección iCal privada de Google en Perfil › Hogar),
 cifrada con AES-256-GCM y `CLAVE_CALENDARIO` (añadirla en Render ANTES del
@@ -280,9 +281,14 @@ Paso 4 hecho (2026-12-02, lo escribió Claude a petición del autor):
 abrir (`api.postSinAviso()`: sin `vigia:escritura`) y se repinta si hay
 cambios, "Del calendario" en Semana y en el Plan del día; `sw.js` en
 `app-v66`. axe 0. Ana quedó como estaba.
-**Siguiente:** paso 5, `/privacidad`, `CLAVE_CALENDARIO` en Render (la
-genera el autor, distinta de la de desarrollo) ANTES del push, desplegar
-(con la migración 014) y probar en el iPhone con un calendario de verdad.
+Paso 5 hecho (2026-12-02): Privacidad con el apartado "El calendario";
+`CLAVE_CALENDARIO` de producción en Render y en la nota `vigia-produccion`
+(distinta de la de desarrollo); desplegada `app-v66` (`9a763bf` en `main`)
+con `014_calendario.sql` aplicada al arrancar.
+**Siguiente:** fase 21 (Cierre de la Versión 2): axe en todas las
+pantallas, `npm audit`, revisión de seguridad de lo nuevo (sobre todo el
+calendario), README y `CLAUDE.md` al día, y probar en el iPhone el "Hecho
+cuando" de las fases 14 a 20.
 
 **Rebranding a Stockpot (D-59): hecho, desplegado y probado en el
 iPhone** (2026-11-25, lo escribió Claude a petición del autor; fases 0 a 7

@@ -1795,7 +1795,9 @@ Reglas para todas las fases de la Versión 2 (D-60):
   calendario" en el hueco (`hueco.js`) y en P-15; `sw.js` en `app-v66`.
   Probado con Ana y el `.ics` local (axe 0 en claro y oscuro en Hogar,
   Semana y Plan del día; el avatar no reacciona al abrir Semana); Ana como
-  estaba.
+  estaba. Paso 5: Privacidad y desplegado el 2026-12-02 (`app-v66`,
+  `9a763bf` en `main`, con `014_calendario.sql` y `CLAVE_CALENDARIO` en
+  Render). **Aprobada el 2026-12-02.**
 
 **Hecho cuando:**
 - al pegar la dirección y abrir Semana, la "Comida de empresa" del jueves
