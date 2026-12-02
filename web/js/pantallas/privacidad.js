@@ -4,7 +4,7 @@
  * Anthropic, la cuota de IA y cómo borrarlo todo. Es pública (se abre sin
  * sesión) y no llama a la API.
  */
-import { CUOTA_CHAT_DIARIA, CUOTA_IA_DIARIA, DIAS_CONVERSACION } from '/compartido/constantes.js';
+import { CUOTA_CHAT_DIARIA, CUOTA_IA_DIARIA, DIAS_CONVERSACION, MINUTOS_ENTRE_SINCRONIZACIONES } from '/compartido/constantes.js';
 import { el } from '../dom.js';
 
 // Donde me pueden escribir (P-18).
@@ -29,7 +29,7 @@ export function pantallaPrivacidad() {
       'article',
       { class: 'privacidad' },
       el('p', {}, 'Stockpot es un proyecto personal. Aquí te cuento qué datos guarda, dónde y para qué.'),
-      el('p', { class: 'tono--tenue' }, 'Última actualización: 18 de noviembre de 2026.'),
+      el('p', { class: 'tono--tenue' }, 'Última actualización: 2 de diciembre de 2026.'),
 
       apartado(
         'Qué datos guardo',
@@ -81,6 +81,13 @@ export function pantallaPrivacidad() {
         ),
         el('p', {}, 'Las recetas y los platos que te propone no se guardan hasta que tú los confirmas.'),
         el('p', {}, `Cada persona puede enviar ${CUOTA_CHAT_DIARIA} mensajes al día.`)
+      ),
+
+      apartado(
+        'El calendario',
+        el('p', {}, 'Si conectas el calendario de Google de tu casa (Perfil › Hogar), guardo su dirección privada cifrada: nunca te la vuelvo a enseñar, no la apunto en ningún registro y sin la clave del servidor no se puede leer.'),
+        el('p', {}, `Mi servidor lee el calendario directamente de Google al abrir la Semana (como mucho cada ${MINUTOS_ENTRE_SINCRONIZACIONES} minutos) y solo guarda el título de las citas que caen a la hora de comer o de cenar, como nota de «Fuera de casa». Lo ve todo el que viva en tu casa.`),
+        el('p', {}, '«Quitar el calendario» borra la dirección y esas citas de hoy en adelante. En Google puedes cambiar la dirección secreta cuando quieras: la antigua deja de funcionar.')
       ),
 
       apartado(
