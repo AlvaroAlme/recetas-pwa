@@ -99,7 +99,16 @@ la página con DOMParser), `css/landing.css`, `sw.js` en `app-v69` y
 `herramientas/capturasLanding.js` (`cuenta` y `webp`). Solo
 IntersectionObserver, sin `view()` (cada animación, una vez): pendiente de
 que el autor lo apruebe, porque D-71 decía `view()`.
-**Siguiente:** fase 24, paso 4: desplegar y probar en el iPhone.
+En producción `app-v71` (`953ab2c`): el paso 3 con dos arreglos tras verlo
+en el iPhone (el trazo, medido con `getTotalLength()`, y la isla del
+iPhone dibujado, que tapaba la cabecera de las capturas).
+**D-73 (2026-12-04): la portada pasa a ser una nevera con scroll**
+(sustituye a la composición A de D-71 y a "Cómo funciona"): la puerta se
+abre girando sobre la bisagra y la cámara va a 5 productos (huevos y
+ticket, espinacas, calabaza, el menú por dentro de la puerta y, con la
+nevera cerrada, la lista pegada fuera), cada uno con su texto y su
+captura en un iPhone pequeño. Dos maquetas animadas vistas por el autor.
+**Siguiente:** D-73, paso 2: los dibujos de la nevera y la captura de Lista.
 **Pendiente fuera del código:** subir DMARC a `p=quarantine` en Cloudflare
 a partir del 2026-12-09 (D-53) y borrar la regla amplia del firewall del PC
 (SEC-01).

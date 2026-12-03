@@ -1359,7 +1359,54 @@ Pública; la abre el enlace del correo. Al cargar, `POST /api/auth/confirmar-ema
   - **Adaptarla con el Ayudante** (secundario): abre el Ayudante con "¿Me adaptas la receta de roscón de Reyes a lo que tengo?" escrito y sin enviar (`tomarMensaje()`, como "Usar pronto", D-61).
 - Las fotos de las recetas no van en `ARCHIVOS` del SW: se guardan en la caché la primera vez que se ven. Sin red y sin foto, se ve el fondo `--color-superficie-2`.
 
-#### P-36 · Landing — `/` sin sesión · pública (fase 24, D-71)
+#### P-36 · Landing — `/` sin sesión · pública (fase 24, D-71 y D-73)
+
+**Desde D-73 (2026-12-04), la portada y "Cómo funciona" son una nevera
+con scroll** (lo de debajo, hasta "Instalar", queda como historia de D-71;
+"Instalar", el final, los textos de los pasos 1 a 3 y el trazo siguen):
+```
+MÓVIL                               ORDENADOR (≥ 48em)
+┌──────────────────────────────┐    ┌───────────────────────────────────────────┐
+│ Stockpot                      │    │  ┌─────────┐   Tu cocina, bajo control    │
+│ ┌──────────┐  nevera fija     │    │  │ nevera  │   [Crear cuenta] [Entrar]    │
+│ │ (nevera) │  (sticky), arriba│    │  │ fija    │                              │
+│ │  cerrada │                  │    │  │(sticky) │   2  Te avisa de lo que      │
+│ └──────────┘                  │    │  │ zoom al │      caduca  ┌────┐ iPhone   │
+│ 2 Te avisa de lo que caduca   │    │  │producto │      texto   │capt│ pequeño  │
+│ ¿Esas espinacas…   ┌────┐     │    │  └─────────┘              └────┘          │
+│                    │capt│     │    └───────────────────────────────────────────┘
+└──────────────────────────────┘
+```
+- **Arriba:** la nevera cerrada (azul por fuera, el tirador a la izquierda,
+  la bisagra a la derecha, imanes y la lista pegada) con "Tu cocina, bajo
+  control", el texto y los botones.
+- **La puerta:** al empezar a bajar, gira sobre la bisagra hacia quien mira
+  (`rotateY(~110deg)` con `perspective`, 1 s, `--curva-suave`); tiene dos
+  caras (`backface-visibility: hidden`): por fuera la de arriba, por dentro
+  sus baldas con botellas y **el menú de la semana** con un imán.
+- **La cámara:** el dibujo entero se acerca (`translate` + `scale`, unos
+  0,8 s, `--curva-suave`) a cada producto; si la puerta se está abriendo o
+  cerrando, espera a que acabe.
+- **Los 5 productos**, en orden: 1 los huevos y el ticket (balda de
+  arriba), "Apunta lo que compras", captura Nuevo producto; 2 la bolsa de
+  espinacas con la campana (balda del medio), "Te avisa de lo que caduca",
+  Usar pronto y la notificación; 3 la calabaza y el tomate (cajón), "Cocina
+  con lo que tienes", Ayudante; 4 el menú por dentro de la puerta,
+  "Planifica la semana" ("Decide qué coméis cada día con las recetas que ya
+  tienes."), Semana; 5 **la puerta se cierra** y la cámara va a la lista
+  pegada fuera, "Lo que falta, a la lista" ("Lo que se acaba y lo que piden
+  las recetas de la semana va solo a la lista, compartida con tu casa."),
+  captura de Lista. Después la cámara se aleja y sigue "Instálala" y
+  "¿Empezamos?".
+- **Cada paso:** número grande (Fraunces, `--color-tinte`), título, texto y
+  el iPhone pequeño con la captura (`<picture>` claro/oscuro, como antes).
+- **Accesibilidad:** la nevera es decorativa (`aria-hidden`); los pasos son
+  un `<ol>` que se lee en orden; los textos de la lista y el menú del
+  dibujo no cuentan (ya lo dice el paso).
+- **"Reducir movimiento":** nada gira ni se acerca: la nevera sale abierta
+  (cerrada en el paso de la lista) y el producto del paso se resalta quieto.
+
+Lo que había antes de D-73:
 ```
 ┌──────────────────────────────┐
 │ (olla) Stockpot               │  sin cabecera de la app ni pestañas
