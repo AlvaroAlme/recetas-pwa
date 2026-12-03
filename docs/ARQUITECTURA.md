@@ -1934,7 +1934,9 @@ herramientas y las instrucciones del chat no cambian.
 - Pasos: 1 documentación (D-70 y P-32; hecho el 2026-12-03); 2 API
   (`GET /api/plan/dias`, servicio sin una consulta por receta, y pruebas;
   hecho el 2026-12-03); 3 la tarjeta, CSS y `sw.js` (hecho el 2026-12-03,
-  `app-v68`); 4 desplegar e iPhone.
+  `app-v68`); 4 desplegar e iPhone (desplegada el 2026-12-03, `a71d6fd`).
+  **Aprobada el 2026-12-03** tras probarla el autor en el iPhone: con ella
+  y la 22, la **Versión 3 (D-68) queda cerrada**.
 - **Paso 2, hecho:** `leerDesdeDias()` en `validacion/plan.js` (sin
   `desde`, hoy; cualquier día; vale si alguno de los siete cabe en el
   margen), `listarDias()` en `servicios/plan.js` (los huecos y, con
