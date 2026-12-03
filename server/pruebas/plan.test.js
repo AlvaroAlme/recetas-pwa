@@ -22,7 +22,7 @@ import {
 } from '../../compartido/plan.js';
 import { validarHora } from '../../compartido/horas.js';
 import { validarHueco } from '../../compartido/validacion.js';
-import { leerFechaPlan, leerHueco, leerLunes, leerTipo } from '../validacion/plan.js';
+import { leerDesdeDias, leerFechaPlan, leerHueco, leerLunes, leerTipo } from '../validacion/plan.js';
 
 describe('lunesDe', () => {
   it('un lunes es su propio lunes', () => {
@@ -185,6 +185,28 @@ describe('validación de /api/plan', () => {
     // Hacia atrás: la semana del 2025-11-10 acaba el 16, justo un año antes.
     assert.equal(leerLunes('2025-11-10', HOY), '2025-11-10');
     assert.throws(() => leerLunes('2025-11-03', HOY), { codigo: 'FECHA_FUERA_DE_MARGEN' });
+  });
+
+  it('leerDesdeDias: sin desde, hoy; con desde, cualquier día (no hace falta lunes)', () => {
+    assert.equal(leerDesdeDias(undefined, HOY), HOY);
+    // El 2026-11-18 es miércoles.
+    assert.equal(leerDesdeDias('2026-11-18', HOY), '2026-11-18');
+  });
+
+  it('leerDesdeDias: rechaza lo que no es una fecha, también ?desde=a&desde=b', () => {
+    assert.throws(() => leerDesdeDias('mañana', HOY), { estado: 400, codigo: 'VALIDACION' });
+    assert.throws(() => leerDesdeDias('2026-02-30', HOY), { estado: 400, codigo: 'VALIDACION' });
+    assert.throws(() => leerDesdeDias('', HOY), { estado: 400, codigo: 'VALIDACION' });
+    assert.throws(() => leerDesdeDias(['2026-11-18', '2026-11-19'], HOY), { estado: 400, codigo: 'VALIDACION' });
+  });
+
+  it('leerDesdeDias: vale si alguno de los siete días cabe en el margen', () => {
+    // Hacia delante, el margen acaba el 2027-11-16: desde ese día cabe uno; desde el 17, ninguno.
+    assert.equal(leerDesdeDias('2027-11-16', HOY), '2027-11-16');
+    assert.throws(() => leerDesdeDias('2027-11-17', HOY), { codigo: 'FECHA_FUERA_DE_MARGEN' });
+    // Hacia atrás: desde el 2025-11-10, el séptimo día (el 16) es justo un año antes.
+    assert.equal(leerDesdeDias('2025-11-10', HOY), '2025-11-10');
+    assert.throws(() => leerDesdeDias('2025-11-09', HOY), { codigo: 'FECHA_FUERA_DE_MARGEN' });
   });
 
   it('leerTipo: comida o cena', () => {

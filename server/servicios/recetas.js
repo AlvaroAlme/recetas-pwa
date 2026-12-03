@@ -92,6 +92,41 @@ export async function obtenerReceta(hogarId, id) {
 }
 
 /**
+ * Varias recetas completas DE ESTA CASA (como obtenerReceta, con ingredientes
+ * y pasos) en UNA consulta: para "Hoy comes" de siete días (D-70), que si no
+ * haría una consulta por receta (hasta 14). Las que no existen o son de otro
+ * hogar no salen en el Map.
+ * @param {number} hogarId
+ * @param {number[]} ids
+ * @returns {Promise<Map<number, DatosReceta & DatosExtraReceta & { id: number }>>}
+ */
+export async function obtenerRecetas(hogarId, ids) {
+  const recetas = new Map();
+  // Sin ninguna receta en la semana, no despierto a la base de datos.
+  if (ids.length === 0) return recetas;
+  const { rows } = await pool.query(
+    `SELECT r.id, r.nombre, r.raciones, r.minutos, r.dificultad, r.origen, r.favorita, r.instrucciones,
+            (SELECT json_agg(json_build_object('nombre', i.nombre, 'cantidad', i.cantidad, 'unidad', i.unidad) ORDER BY i.id)
+               FROM receta_ingredientes i WHERE i.receta_id = r.id) AS ingredientes
+       FROM recetas r
+      WHERE r.hogar_id = $1 AND r.id = ANY($2::bigint[])`,
+    [hogarId, ids]
+  );
+  for (const fila of rows) {
+    recetas.set(Number(fila.id), {
+      id: Number(fila.id),
+      nombre: fila.nombre,
+      raciones: fila.raciones,
+      ...datosExtra(fila),
+      // En JSON, NUMERIC llega como número; lo paso por Number() por si acaso.
+      ingredientes: (fila.ingredientes ?? []).map((i) => ({ nombre: i.nombre, cantidad: Number(i.cantidad), unidad: i.unidad })),
+      pasos: fila.instrucciones.split('\n'),
+    });
+  }
+  return recetas;
+}
+
+/**
  * Las recetas más recientes CON sus ingredientes (sin los pasos), para la
  * herramienta leer_recetas del chat (D-51), y cuántas tiene la casa en total.
  * Todo en UNA consulta: json_agg junta los ingredientes de cada receta en

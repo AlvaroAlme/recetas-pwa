@@ -7,7 +7,7 @@
  */
 import { pool } from '../bd/pool.js';
 import { ErrorApi } from '../errores.js';
-import { obtenerReceta } from './recetas.js';
+import { obtenerReceta, obtenerRecetas } from './recetas.js';
 
 /**
  * @typedef {Object} Hueco
@@ -101,6 +101,33 @@ export async function obtenerDia(hogarId, fecha) {
       receta: fila.receta_id === null ? null : await obtenerReceta(hogarId, Number(fila.receta_id)),
     }))
   );
+}
+
+/**
+ * Los huecos con algo de siete días seguidos desde cualquier día, cada
+ * receta COMPLETA, como obtenerDia: es "Hoy comes" deslizante de Inicio
+ * (D-70). Dos consultas en total: los huecos y, de una vez, sus recetas.
+ * @param {number} hogarId
+ * @param {string} desde AAAA-MM-DD, ya comprobada.
+ * @returns {Promise<(Omit<Hueco, 'receta'> & { receta: Awaited<ReturnType<typeof obtenerReceta>> })[]>}
+ */
+export async function listarDias(hogarId, desde) {
+  const { rows } = await pool.query(
+    `SELECT ${COLUMNAS}
+       FROM cuadrante c
+       LEFT JOIN recetas r ON r.id = c.receta_id
+      WHERE c.hogar_id = $1 AND c.fecha BETWEEN $2::date AND $2::date + 6 AND ${NO_VACIO}
+      ORDER BY c.fecha, c.tipo_comida = 'cena'`,
+    [hogarId, desde]
+  );
+  // La misma receta dos días (lentejas el lunes y el martes) la pido una vez: el Set no repite.
+  const ids = [...new Set(rows.filter((fila) => fila.receta_id !== null).map((fila) => Number(fila.receta_id)))];
+  const recetas = await obtenerRecetas(hogarId, ids);
+  return rows.map((fila) => ({
+    ...aHueco(fila),
+    // ?? null: si la receta se borró justo entre las dos consultas, el hueco sale sin ella.
+    receta: fila.receta_id === null ? null : (recetas.get(Number(fila.receta_id)) ?? null),
+  }));
 }
 
 /**

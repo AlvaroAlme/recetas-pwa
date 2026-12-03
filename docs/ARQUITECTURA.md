@@ -1932,8 +1932,17 @@ herramientas y las instrucciones del chat no cambian.
   volver de un día** con Atrás (el día va en `history.state`); un día sin
   nada sale **igual**, con "Sin planificar · Elegir" en la comida y la cena.
 - Pasos: 1 documentación (D-70 y P-32; hecho el 2026-12-03); 2 API
-  (`GET /api/plan/dias`, servicio sin una consulta por receta, y pruebas);
-  3 la tarjeta, CSS y `sw.js`; 4 desplegar e iPhone.
+  (`GET /api/plan/dias`, servicio sin una consulta por receta, y pruebas;
+  hecho el 2026-12-03); 3 la tarjeta, CSS y `sw.js`; 4 desplegar e iPhone.
+- **Paso 2, hecho:** `leerDesdeDias()` en `validacion/plan.js` (sin
+  `desde`, hoy; cualquier día; vale si alguno de los siete cabe en el
+  margen), `listarDias()` en `servicios/plan.js` (los huecos y, con
+  `obtenerRecetas(hogarId, ids)` nueva en `recetas.js`, todas sus recetas
+  en una consulta con `json_agg`; la misma receta dos días se pide una vez)
+  y la ruta antes de `/:fecha`. 3 pruebas nuevas (344). Probado contra el
+  servidor con Ana: los 7 días, un hueco igual al de `GET /api/plan/:fecha`,
+  el octavo día fuera, 400 con `?desde=manana`, con `desde` repetido y
+  `FECHA_FUERA_DE_MARGEN`; Dani (otra casa) no ve nada.
 
 **Hecho cuando:**
 - en Inicio se pasa de hoy a mañana y al resto de la semana con las flechas

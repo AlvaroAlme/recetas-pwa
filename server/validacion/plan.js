@@ -43,6 +43,23 @@ export function leerLunes(texto, hoy) {
 }
 
 /**
+ * El primer día de ?desde= (GET /api/plan/dias?desde=2026-12-03, D-70): un
+ * día cualquiera, no hace falta que sea lunes. Sin desde, hoy. Como en
+ * leerLunes, vale si alguno de los siete días cabe en el margen.
+ * @param {unknown} texto
+ * @param {string} hoy
+ * @returns {string}
+ * @throws {ErrorApi} 400 VALIDACION o FECHA_FUERA_DE_MARGEN
+ */
+export function leerDesdeDias(texto, hoy) {
+  if (texto === undefined) return hoy;
+  // ?desde=a&desde=b llega como lista: esFechaIso() la rechaza igual que un texto mal.
+  if (!esFechaIso(texto)) throw new ErrorApi(400, 'VALIDACION', 'La fecha no es válida.');
+  if (!dentroDelMargen(texto, hoy) && !dentroDelMargen(sumarDias(texto, 6), hoy)) throw fueraDeMargen();
+  return texto;
+}
+
+/**
  * Comida o cena, de la URL.
  * @param {unknown} texto
  * @returns {import('../../compartido/constantes.js').TipoComida}

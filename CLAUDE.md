@@ -76,10 +76,11 @@ las eligió viendo maquetas (ARQUITECTURA §10).
 `antesDeSalir()` en la Vista del router avisa antes de salir (flecha,
 enlace, gesto y Atrás del sistema). Paso 3: `app-v67` desplegada el
 2026-12-03 (`0256d4d`).
-**Fase 23 ("Hoy comes" deslizante, D-70): paso 1 hecho** (2026-12-03):
-`GET /api/plan/dias?desde=` nuevo con las recetas completas, Hoy salvo al
-volver de un día (en `history.state`) y los días vacíos con "Elegir".
-**Siguiente:** fase 23, paso 2: la API con sus pruebas.
+**Fase 23 ("Hoy comes" deslizante, D-70): pasos 1 y 2 hechos** (2026-12-03):
+`GET /api/plan/dias?desde=` con las recetas completas en dos consultas
+(344 pruebas), Hoy salvo al volver de un día (en `history.state`) y los
+días vacíos con "Elegir".
+**Siguiente:** fase 23, paso 3: la tarjeta deslizante en Inicio, CSS y `sw.js`.
 **Pendiente fuera del código:** subir DMARC a `p=quarantine` en Cloudflare
 a partir del 2026-12-09 (D-53) y borrar la regla amplia del firewall del PC
 (SEC-01).

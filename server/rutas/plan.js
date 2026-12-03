@@ -6,7 +6,7 @@
 import { Router } from 'express';
 import * as agenda from '../agenda.js';
 import * as plan from '../servicios/plan.js';
-import { leerFechaPlan, leerHueco, leerLunes, leerTipo } from '../validacion/plan.js';
+import { leerDesdeDias, leerFechaPlan, leerHueco, leerLunes, leerTipo } from '../validacion/plan.js';
 
 export const rutasPlan = Router();
 
@@ -14,6 +14,14 @@ export const rutasPlan = Router();
 rutasPlan.get('/', async (req, res) => {
   const desde = leerLunes(req.query.desde, await plan.hoyDelHogar(req.hogarId));
   res.json({ desde, huecos: await plan.listarSemana(req.hogarId, desde) });
+});
+
+// GET /api/plan/dias?desde=2026-12-03: siete días con las recetas completas
+// ("Hoy comes" de Inicio, D-70). Tiene que ir ANTES que GET /:fecha: si no,
+// "dias" se tomaría por una fecha y daría 400.
+rutasPlan.get('/dias', async (req, res) => {
+  const desde = leerDesdeDias(req.query.desde, await plan.hoyDelHogar(req.hogarId));
+  res.json({ desde, huecos: await plan.listarDias(req.hogarId, desde) });
 });
 
 // GET /api/plan/2026-11-24: el día, con las recetas completas (lo abre el aviso)
