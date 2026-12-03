@@ -1846,8 +1846,11 @@ Reglas para todas las fases de la Versión 2 (D-60):
   revisión §9.12 con dos hallazgos medios del calendario arreglados (zonas
   horarias compartidas y tope de CPU) y uno bajo (errores raros → 
   `NO_ES_CALENDARIO`), 341 pruebas, README al día y
-  `docs/pruebas-version-2.md`. Falta: desplegar los arreglos y que el autor
-  marque las pruebas del iPhone.
+  `docs/pruebas-version-2.md`. Arreglos desplegados el 2026-12-02
+  (`2c64de1`). El 2026-12-03 el autor probó las fases 14 a 20 en el iPhone
+  con `app-v66` y dio el "ok" a todas (las casillas, marcadas en
+  `docs/pruebas-version-2.md`). **Aprobada el 2026-12-03: Versión 2
+  cerrada.**
 
 **Hecho cuando:**
 - axe da 0 problemas y `npm audit` no da vulnerabilidades altas;
