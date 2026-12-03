@@ -1858,6 +1858,78 @@ Reglas para todas las fases de la Versión 2 (D-60):
   decisión D-xx;
 - todo el "Hecho cuando" de las fases 14 a 20 se ha probado en el iPhone.
 
+### Versión 3 — Plan de fases (D-68)
+Ideas del autor del 2026-12-03, tras cerrar la Versión 2. Las eligió viendo
+maquetas (D-68):
+
+| # | Idea | Qué es | Fase |
+|---|---|---|---|
+| V3-01 | **Añadir varios productos de golpe** | En Nuevo producto, "+ Añadir otro" debajo del formulario apila el producto en una lista corta y deja el formulario vacío; abajo, "Añadir N al inventario" los guarda todos de una vez | 22 |
+| V3-02 | **"Hoy comes" deslizante** | En Inicio, la tarjeta de la comida y la cena pasa de día con unas flechas o deslizando el dedo: hoy, mañana, pasado… hasta 7 días, con unos puntos que dicen en cuál estás | 23 |
+
+Las reglas de la Versión 2 (D-60) siguen: paso 1 con las preguntas y su
+D-xx, paquetes solo preguntando, nada nuevo en la tarea de cada 5 minutos,
+y cada fase cierra con `sw.js`, desplegar, iPhone y axe en lo nuevo. Las
+herramientas y las instrucciones del chat no cambian.
+
+### Fase 22 — Añadir varios productos de golpe (V3-01, sin IA)
+- Solo al **dar de alta** (P-05, `/producto/nuevo`); editar sigue igual.
+- Debajo de los campos, **"+ Añadir otro"** (secundario): comprueba el
+  formulario con `validarProducto()` como ahora; si vale, el producto pasa a
+  una **lista corta** encima del formulario (su dibujo de categoría, "Leche ·
+  2 l · Nevera", ✎ para editarlo y ✗ para quitarlo) y el formulario se vacía.
+- El botón principal dice **"Añadir al inventario"** si no hay nada apilado
+  (como ahora, `POST /api/productos`) y **"Añadir N al inventario"** si lo
+  hay: guarda los apilados y el del formulario (si tiene algo, tiene que
+  valer) de una vez con **`POST /api/productos/lote`** (la del ticket: TX,
+  idempotente con `clave`, 100 como mucho). La API no cambia.
+- Al volver al Inventario, el tick de D-58 con "N productos", como el ticket.
+- ✎ vuelve al formulario; tras "+ Añadir otro" se queda la ubicación; aviso
+  antes de salir con productos apilados, con `antesDeSalir()` nuevo en la
+  Vista del router (D-69).
+- Preguntas para el paso 1: contestadas por el autor el 2026-12-03 (D-69).
+- Pasos: 1 documentación (D-69 y P-05; hecho el 2026-12-03); 2 la pantalla
+  (`producto.js` y `formularioProducto.js`), `antesDeSalir()` en el router,
+  CSS y `sw.js`; 3 desplegar e iPhone.
+
+**Hecho cuando:**
+- se apilan tres productos con sus categorías y caducidades y "Añadir 3 al
+  inventario" los guarda todos, con el tick "3 productos";
+- un producto apilado se puede editar y quitar antes de guardar;
+- si el del formulario está a medias y mal, no se guarda nada y el error sale
+  en su campo;
+- si se corta la conexión al guardar y se repite, no se duplican (`clave`);
+- al salir con productos apilados (flecha, pestaña, gesto o Atrás del
+  sistema) sale el aviso, y "Cancelar" deja la pantalla como estaba;
+- axe sin problemas en P-05 con productos apilados, en claro y en oscuro.
+
+### Fase 23 — "Hoy comes" deslizante (V3-02, sin IA)
+- En Inicio (P-32), el bloque "Hoy comes" pasa a ser una **tarjeta por
+  día**, de hoy a 6 días después: ‹ "Hoy · miércoles 3" › en su cabecera,
+  **deslizar con el dedo** (`scroll-snap`, nativo, sin librerías) y **unos
+  puntos** debajo que dicen en qué día estás; al final, "Ver la semana
+  entera" a Semana.
+- Cada día, como ahora: la comida y la cena, "Tienes todo" / "Te falta: …",
+  "Fuera de casa" con su nota (también lo del calendario, D-67) y "Elegir"
+  en un hueco vacío.
+- **Preguntas para el paso 1:** ¿los datos de los 7 días se piden en una
+  petición nueva (por ejemplo `GET /api/plan/dias?desde=…`, con las recetas
+  completas para "lo que falta") o con lo que ya hay (dos semanas)? Al
+  volver a Inicio, ¿vuelve a "Hoy" o se queda en el día que estabas? ¿Los
+  días sin nada planificado salen igual (con "Elegir") o con un mensaje
+  ("Nada planificado")?
+- Pasos: 1 documentación (D-70 y P-32); 2 API (si hace falta) con pruebas;
+  3 la tarjeta, CSS y `sw.js`; 4 desplegar e iPhone.
+
+**Hecho cuando:**
+- en Inicio se pasa de hoy a mañana y al resto de la semana con las flechas
+  y deslizando, y los puntos dicen en qué día estás;
+- cada día dice lo que hay y lo que falta, como antes "Hoy comes";
+- con VoiceOver, las flechas dicen "Día anterior" y "Día siguiente" y se oye
+  el día al que se pasa;
+- con "Reducir movimiento", el paso de un día a otro no se desliza;
+- axe sin problemas en Inicio, en claro y en oscuro, a 375 px.
+
 ---
 
 ## 11. Registro de decisiones
@@ -1931,6 +2003,8 @@ Reglas para todas las fases de la Versión 2 (D-60):
 | D-65 | 2026-11-28 | Categorías de producto y dibujos (fase 18; contesta sus preguntas del paso 1) | **Lista propia de 10** (`CATEGORIAS_PRODUCTO`, claves sin tilde, `ETIQUETAS_CATEGORIA`): `verduras`, `fruta`, `carne`, `pescado`, `lacteos`, `huevos`, `legumbres`, `pasta_arroz`, `despensa` (conservas, aceite, especias, harina…) y `otros`; **no** se une con los 8 grupos del cuadrante (D-50). **Siempre hay una:** columna `categoria TEXT NOT NULL DEFAULT 'otros'` en `productos` y en `lista_compra` (migración `013_categorias`, que rellena lo que hay por el nombre; cambio del autor del 2026-11-29: es una **migración en JS**, `013_categorias.js`, que usa la misma `categoriaPorNombre()` que la app en vez de una copia de sus palabras en SQL, y `migrar.js` acepta desde entonces archivos `.js`). **Propuesta:** el historial del hogar (el último producto con esa clave de nombre) y, si no, `categoriaPorNombre()` (`ALIMENTOS_COMUNES` con su categoría y palabras clave); se elige sola al escribir el nombre mientras la persona no la toque. **Ticket:** la misma propuesta en cada línea y un `<select>` para cambiarla; el prompt y el esquema del ticket **no cambian** (R-17, D-47). **Inventario:** el filtro por categoría va **en el mismo menú** que la ubicación (otro grupo de casillas, `?categoria=carne&categoria=pescado`, y "Carne ✗" debajo), se combina con la ubicación y también vale en "Usar pronto"; los tuppers no tienen categoría (salen sin filtro de categoría). **Dibujos:** 10 SVG propios de trazo (24 × 24, como los iconos de D-55), más uno de tupper, en un círculo de 44 px con `--color-superficie-2` y el trazo `--color-primario-texto`, `aria-hidden`, en cada fila del Inventario, de Inicio y de la Lista. **Lista de la compra:** lo que falta, agrupado por categoría en el orden de la lista (título y dibujo por grupo); lo comprado, abajo sin agrupar. Las herramientas del chat no cambian | Elección del autor (2026-11-28). Las categorías sirven para comprar y ordenar la casa; los grupos del cuadrante, para el equilibrio del menú (carne blanca y roja no ayudan en el súper, y ahí faltan fruta y lácteos). Que siempre haya una hace que el filtro y el dibujo funcionen siempre ("Otros" cuando no se sabe). En el menú del filtro no se añade otra fila a una pantalla ya llena, como dejó previsto D-61. Proponerla por el nombre no gasta IA ni toca el prompt del ticket. Los dibujos, aprobados en una muestra a 375 px en claro y oscuro. |
 | D-66 | 2026-11-30 | Productos de temporada (fase 19; contesta sus preguntas del paso 1) | **Fuente:** fruta y verdura del calendario del Ministerio de Agricultura (MAPA); pescado de dos calendarios de divulgación contrastados, porque no hay uno oficial. Todo en una lista fija en `compartido/temporada.js`, sin IA ni red. **Momentos:** Navidad y Reyes, Semana Santa (Pascua calculada) y Todos los Santos, que salen **21 días antes** del día de la fiesta (Navidad hasta Reyes); el resto del año, la estación por meses. Cada momento con sus productos, sus dulces y de 2 a 4 **recetas típicas** escritas en la app. **Dónde:** una tarjeta "Productos de temporada" en Inicio con la foto del momento, que lleva a Temporada (P-33) con dos banners: productos (P-34, con "+ Lista" sin repetir) y recetario típico (P-35, con "Guardar en mi recetario" y "Adaptarla con el Ayudante"). **Fotos reales** de Unsplash y Pexels (unas 29, también una por receta), en WebP de 600 y 1200 px hechas con un script con **sharp** (dependencia de desarrollo, versión fija), con sus créditos en `docs/creditos-fotos.md`; las de los momentos y los banners, en la caché del SW. **Ayudante:** "De temporada: …" va dentro del bloque de la fecha de cada mensaje (`bloqueFecha()`), sin tocar las instrucciones ni las herramientas (D-51). | Elección del autor (2026-11-30), que vio en una maqueta tres tarjetas (dibujo de línea, horizontal e ilustración en color) y eligió la de color, y luego pidió **fotos reales** en vez de ilustraciones; también pidió que la sección tuviera dos banners en vez de una sola página o dos pestañas. Unsplash y Pexels no obligan a citar (Wikimedia sí, con un aviso visible), y las fotos van dentro de la app: pedirlas a su API necesitaría key y red, y avisaría a un tercero con cada foto. La fecha de la fiesta menos 21 días da tiempo a comprar. Las recetas típicas se guardan con origen `manual` para no cambiar el `CHECK` de `origen` (D-63). |
 | D-67 | 2026-12-02 | Importar el calendario (fase 20; contesta sus preguntas del paso 1) | **De la casa**: una dirección iCal privada de Google Calendar por hogar, en Perfil › Hogar; la pone o la quita cualquiera de la casa. **Cifrada** con AES-256-GCM (`node:crypto`) y `CLAVE_CALENDARIO` en las variables de entorno; nunca vuelve al navegador ni a los logs. **ical.js** (Mozilla, sin dependencias, versión fija) para leer también los eventos que se repiten. **Franjas de comida y cena elegidas en Perfil** (por defecto 13–16 h y 20–23 h): un evento que pisa la franja llena el hueco; los de día entero, no. **"Fuera de casa" con el título como nota**, sin pisar lo que ya hay y marcado como importado (`evento_uid`). **Se actualiza solo**: lo que se borra o cambia en Google se quita o se mueve, salvo lo que se ha tocado en la app. **Al abrir Semana, como mucho cada 30 minutos, 8 semanas adelante**, y "Sincronizar ahora". **Se comprueba al pegarla** (una lectura). Quitar el calendario borra los importados futuros sin tocar | Elección del autor (2026-12-02). De la casa porque el cuadrante lo es: un calendario por persona llenaría el hueco de todos con la cita de uno. La dirección privada da acceso a todo el calendario, como una contraseña: cifrada, una copia de la base de datos no la enseña. Las reglas de repetición (RRULE, EXDATE, zonas horarias) son fáciles de leer mal a mano; ical.js es la librería de Thunderbird. "Fuera de casa" reutiliza D-50 (no avisa ni cuenta en el equilibrio) y una cita no es un plato. Lo que se toca a mano manda sobre lo importado, para no deshacer lo que decide la persona. |
+| D-68 | 2026-12-03 | Plan de la Versión 3 (fases 22 y 23) | **Dos ideas del autor, dos fases sin IA:** 22, **añadir varios productos de golpe** (V3-01): el formulario de siempre con "+ Añadir otro", que apila el producto en una lista corta encima, y "Añadir N al inventario", que los guarda todos con `POST /api/productos/lote`; 23, **"Hoy comes" deslizante** (V3-02): una tarjeta por día en Inicio, de hoy a 6 días después, con flechas en su cabecera, deslizar con el dedo y puntos. Las reglas de D-60 siguen (paso 1 con su D-xx, paquetes preguntando, `sw.js`, iPhone y axe al cerrar cada fase); las herramientas y las instrucciones del chat no cambian | Elección del autor (2026-12-03), viendo maquetas de tres formas de añadir varios (el mismo formulario apilando, filas cortas como el ticket o la revisión del ticket vacía) y dos de pasar de día (flechas y puntos, o una tira de días). Apilando en el mismo formulario cada producto conserva todo (categoría, caducidad, la pregunta de dónde guardarlo) y el lote ya existe (idempotente). Siete días hacia delante es lo que se puede planificar con sentido sin abrir Semana. |
+| D-69 | 2026-12-03 | Añadir varios productos de golpe (fase 22; contesta sus preguntas del paso 1) | **✎ vuelve al formulario:** el producto sale de la lista y se carga en el formulario para cambiarlo; se vuelve a apilar con "+ Añadir otro". Si el formulario tenía algo a medias, primero se pide apilarlo o vaciarlo. **Tras "+ Añadir otro" se queda la ubicación**; el nombre, la cantidad y la caducidad se vacían, y la unidad y la categoría vuelven a elegirse solas con el nombre. **Aviso antes de salir** con productos apilados ("Tienes 3 productos sin añadir. ¿Salir sin guardarlos?"); no se guardan en el móvil. Para eso la Vista del router gana `antesDeSalir()` (una promesa: true deja salir): la flecha Atrás, los enlaces y las pestañas preguntan antes de cambiar; con el gesto o el Atrás del sistema (`popstate`), si se cancela se vuelve a poner la URL; al recargar o cerrar, el aviso del navegador (`beforeunload`) | Elección del autor (2026-12-03). Editar en el formulario evita dos formularios a la vez en la pantalla del móvil y reutiliza la validación de siempre. La ubicación se repite casi siempre al guardar la compra (toda la nevera de golpe). Perder tres productos escritos por tocar Atrás sin querer sería frustrante; guardarlos en el móvil añadiría estado que podría quedarse viejo. |
 
 ### 11.2 Propuestas (aceptadas el 2026-10-19 como D-16 a D-26; P-12 pasa a la fase B)
 

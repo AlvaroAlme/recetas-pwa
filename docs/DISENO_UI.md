@@ -689,6 +689,23 @@ Trazo de 1,8 en una cuadrícula de 24 × 24, `fill: none`, `stroke: currentColor
 │ [  Añadir al inventario   ]   │
 └──────────────────────────────┘
 ```
+**Fase 22 (D-69): añadir varios de golpe** (solo al dar de alta):
+```
+│  PARA AÑADIR (2)              │  h2, solo si hay alguno
+│ ┌──────────────────────────┐ │
+│ │(◯) Leche · 2 l · Nevera ✎ ✕│ │  dibujo, resumen, editar, quitar
+│ │(◯) Arroz · 1 kg · Despensa ✎ ✕│
+│ └──────────────────────────┘ │
+│  … el formulario de siempre … │
+│ [      + Añadir otro      ]   │  secundario, debajo de los campos
+│──────────────────────────────│
+│ [ Añadir 3 al inventario  ]   │  principal (el pie): apilados + el del formulario
+```
+- **"+ Añadir otro"** valida el formulario como "Añadir" (los errores, en sus campos y con el foco en el primero); si vale, el producto pasa a la lista de arriba con una entrada suave (D-56), el formulario se vacía salvo la **ubicación** y el foco vuelve al nombre. Un aviso de estado para el lector: "Leche apilada. 2 productos para añadir."
+- **La lista** ("Para añadir (N)"): una fila por producto con su dibujo de categoría (D-65), "Nombre · cantidad · ubicación" y, si tiene, su caducidad en tenue; ✎ (`aria-label` "Editar «Leche»") lo saca de la lista y lo carga en el formulario (si el formulario tenía algo, primero un `confirmar()`: "Tienes otro producto a medias: ¿apilarlo antes?" con "Apilar" y "Descartar"); ✕ (`aria-label` "Quitar «Leche»") lo quita sin preguntar.
+- **El botón del pie** dice "Añadir al inventario" sin nada apilado y **"Añadir N al inventario"** con algo: N son los apilados más el del formulario si tiene nombre (que entonces tiene que valer). Guarda con `POST /api/productos/lote` y una `clave` por visita, y vuelve al Inventario con el tick "N productos" (D-58).
+- **Al salir** con algo apilado, `confirmar()`: "Tienes 3 productos sin añadir. ¿Salir sin guardarlos?" ("Salir" y "Cancelar"); al recargar o cerrar, el aviso del navegador.
+
 **Fase 18 (D-65):** bajo "Ubicación", **"Categoría"**: los 10 chips (`crearSelector`, en dos o tres filas), siempre con una elegida. Al escribir el nombre se elige sola (el historial del hogar y si no `categoriaPorNombre()`) mientras no hayas tocado ninguna; si la tocas, ya no cambia. Al editar, la que tiene el producto.
 
 "Escanear ticket" solo sale al **dar de alta** (2026-11-18: antes era el botón "Ticket" de la cabecera de Inventario; aquí está donde se piensa en añadir productos). Al **editar**, se añaden la sección "MOVER" con `[A Despensa]° [A Congelador]°`, `[Borrar producto]` (peligro, con confirmación) y el botón "Guardar cambios".

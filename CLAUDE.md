@@ -68,9 +68,13 @@ a petición del autor). Hecho: `npm audit` (0), axe en todas las pantallas
 zonas horarias compartidas de ical.js y un tope de CPU), README al día,
 `docs/pruebas-version-2.md` y este archivo resumido.
 Los arreglos de la revisión, subidos el 2026-12-02 (`2c64de1`).
-**Siguiente:** no queda ninguna fase en el plan. Lo próximo lo decide el
-autor (ideas nuevas: se apuntan en ARQUITECTURA §10 como V3-xx y se
-planifican con una D-xx, como hizo D-60 con la Versión 2).
+**Versión 3 (D-68, 2026-12-03):** fase 22, añadir varios productos de
+golpe (V3-01), y fase 23, "Hoy comes" deslizante por días (V3-02); el autor
+las eligió viendo maquetas (ARQUITECTURA §10).
+**Fase 22 (Añadir varios productos, D-69): paso 1 hecho** (2026-12-03): ✎
+vuelve al formulario, se queda la ubicación y aviso antes de salir con
+`antesDeSalir()` nuevo en el router.
+**Siguiente:** fase 22, paso 2: la pantalla, el router, CSS y `sw.js`.
 **Pendiente fuera del código:** subir DMARC a `p=quarantine` en Cloudflare
 a partir del 2026-12-09 (D-53) y borrar la regla amplia del firewall del PC
 (SEC-01).
