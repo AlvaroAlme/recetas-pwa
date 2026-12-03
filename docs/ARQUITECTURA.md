@@ -2130,6 +2130,22 @@ router, `ilustraciones.js`, el trazo, "Instálala" y el final.
   olla, si se queda en el final) y la captura de Lista en claro y oscuro,
   375 y 750 px (cuenta de Lucía); 3 la pantalla (`landing.js`,
   `landing.css`, `sw.js`; fuera los 4 `paso-*.svg`); 4 desplegar e iPhone.
+- **Paso 2, hecho el 2026-12-04:**
+  - tres SVG del mismo tamaño (`viewBox="0 0 200 400"`, para que encajen
+    uno encima de otro) en `web/img/landing/`, con las mismas tres capas y
+    clases de color que los de D-71: `nevera-cuerpo` (por dentro: huevos,
+    ticket y leche arriba; yogures y las espinacas con la campana en
+    medio; un tupper y un bote; la calabaza y el tomate en el cajón),
+    `nevera-puerta` (por fuera: el tirador a la izquierda, la lista con un
+    imán y dos imanes más) y `nevera-puerta-dentro` (el menú de la semana
+    en un papel amarillo y dos baldas con botellas); los textos de la
+    lista y del menú son del dibujo (decorativos);
+  - vistos montados en la app (la puerta con dos caras girando sobre la
+    bisagra con `rotateY(112deg)` y `perspective`, y el trazo de
+    `marcarVisto()`), en claro y en oscuro;
+  - la olla se queda, junto a "¿Empezamos?";
+  - la captura de Lista (Lucía: Patatas, Plátanos, Café y Pan), en claro y
+    oscuro, 375 y 750 px, con `herramientas/capturasLanding.js webp`.
 
 **Hecho cuando (además de lo de arriba que siga valiendo):**
 - en `/` sin sesión sale la nevera cerrada con el titular y los botones;

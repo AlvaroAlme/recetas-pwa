@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 400" class="ilustracion">
+  <!-- D-73: la puerta de la nevera por fuera. El tirador a la izquierda (la bisagra va a la derecha), la lista de la compra con un imán (paso 5) y dos imanes más. -->
+  <g class="relleno" transform="translate(4 5)">
+    <rect class="azul" fill="#8fb3c9" x="10" y="10" width="180" height="380" rx="20"/>
+  </g>
+  <g class="relleno">
+    <rect class="papel" fill="#fffbf3" x="22" y="140" width="10" height="130" rx="5"/>
+    <g transform="rotate(3 106 132)">
+      <rect class="papel" fill="#fffbf3" x="62" y="72" width="88" height="120" rx="3"/>
+      <g fill="currentColor" font-family="Fraunces, Georgia, serif">
+        <text x="74" y="100" font-size="14">Lista</text>
+        <text x="74" y="124" font-size="11">· Patatas</text>
+        <text x="74" y="142" font-size="11">· Pan</text>
+        <text x="74" y="160" font-size="11">· Plátanos</text>
+        <text x="74" y="178" font-size="11">· Café</text>
+      </g>
+    </g>
+    <circle class="coral" fill="#e8877b" cx="106" cy="72" r="8"/>
+    <circle class="mostaza" fill="#f5d38f" cx="150" cy="262" r="10"/>
+    <circle class="verde" fill="#a8cfa0" cx="80" cy="306" r="8"/>
+  </g>
+  <g class="trazo" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <rect pathLength="1" x="10" y="10" width="180" height="380" rx="20"/>
+    <rect pathLength="1" x="22" y="140" width="10" height="130" rx="5"/>
+    <rect pathLength="1" x="62" y="72" width="88" height="120" rx="3" transform="rotate(3 106 132)"/>
+    <circle pathLength="1" cx="106" cy="72" r="8"/>
+    <circle pathLength="1" cx="150" cy="262" r="10"/>
+    <circle pathLength="1" cx="80" cy="306" r="8"/>
+  </g>
+</svg>

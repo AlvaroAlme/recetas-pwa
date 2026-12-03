@@ -108,7 +108,11 @@ abre girando sobre la bisagra y la cámara va a 5 productos (huevos y
 ticket, espinacas, calabaza, el menú por dentro de la puerta y, con la
 nevera cerrada, la lista pegada fuera), cada uno con su texto y su
 captura en un iPhone pequeño. Dos maquetas animadas vistas por el autor.
-**Siguiente:** D-73, paso 2: los dibujos de la nevera y la captura de Lista.
+**D-73, paso 2: hecho** (2026-12-04): `nevera-cuerpo`, `nevera-puerta` y
+`nevera-puerta-dentro` (SVG de 200 × 400 que encajan) y la captura de
+Lista; la olla se queda en el final.
+**Siguiente:** D-73, paso 3: la pantalla (`landing.js`, `landing.css`,
+`sw.js`; fuera los 4 `paso-*.svg`).
 **Pendiente fuera del código:** subir DMARC a `p=quarantine` en Cloudflare
 a partir del 2026-12-09 (D-53) y borrar la regla amplia del firewall del PC
 (SEC-01).
