@@ -4,8 +4,9 @@
  * instalada (lo decide pantallaPortada() en app.js).
  *
  * Cómo se mueve (D-71, excepción a D-56 solo aquí):
- * - Cada dibujo se traza solo la primera vez que entra en pantalla: le pongo
- *   la clase "visto" y el CSS anima stroke-dashoffset de 1 a 0.
+ * - Cada dibujo se traza solo la primera vez que entra en pantalla:
+ *   marcarVisto() mide sus líneas, le pone la clase "visto" y el CSS anima
+ *   stroke-dashoffset hasta 0.
  * - En el ordenador (desde 48em), un iPhone fijo en el centro (sticky) va
  *   cambiando de captura según el paso que pasa por el medio de la pantalla,
  *   con su dibujo al otro lado.
@@ -14,7 +15,7 @@
  * Todo con clases: el movimiento está en landing.css y "Reducir movimiento"
  * lo deja quieto allí.
  */
-import { crearIlustracion } from '../componentes/ilustraciones.js';
+import { crearIlustracion, marcarVisto } from '../componentes/ilustraciones.js';
 import { el } from '../dom.js';
 
 const CAPTURAS = '/img/landing/';
@@ -288,7 +289,7 @@ export function pantallaLanding() {
     capturasFijas.forEach((capa, i) => capa.classList.toggle('activa', i === indice));
     dibujosFijos.forEach((dibujo, i) => {
       dibujo.classList.toggle('activa', i === indice);
-      if (i === indice) dibujo.classList.add('visto');
+      if (i === indice) marcarVisto(dibujo);
     });
     telefonoFijo.classList.toggle('avisando', PASOS[indice].aviso === true);
   }
@@ -305,7 +306,7 @@ export function pantallaLanding() {
         (cambios) => {
           for (const cambio of cambios) {
             if (!cambio.isIntersecting) continue;
-            cambio.target.classList.add('visto');
+            marcarVisto(cambio.target);
             entradas.unobserve(cambio.target);
           }
         },

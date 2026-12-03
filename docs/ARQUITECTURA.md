@@ -2087,6 +2087,14 @@ herramientas y las instrucciones del chat no cambian.
     axe sin problemas en los cuatro casos y sin errores de CSP; "Reducir
     movimiento" lo deja todo puesto; Android marca Android y el botón
     cambia; con sesión `/` es Inicio; "Crear cuenta" y la flecha atrás.
+- **Tras probarla en el iPhone (2026-12-04, `app-v70`):** en Safari los
+  dibujos salían ya enteros, sin trazarse. `pathLength="1"` no siempre lo
+  respeta (en `rect`, `circle` y `ellipse`), así que el guion de
+  `stroke-dasharray: 1` medía 1 px y las puntas redondas lo tapaban. Ahora
+  `marcarVisto()` (en `ilustraciones.js`) mide cada línea con
+  `getTotalLength()` justo antes de poner `.visto`, quita `pathLength` y
+  pasa el largo al CSS en `--largo` y `--inicio`; hasta entonces el trazo
+  está oculto (`visibility`) y, si no se puede medir, sale entero y quieto.
 
 **Hecho cuando:**
 - en un navegador sin sesión, `/` enseña la landing, y "Crear cuenta" y

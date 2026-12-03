@@ -54,6 +54,51 @@ function leerDibujo(nombre) {
 }
 
 /**
+ * Mido cada línea del trazo para poder dibujarla poco a poco.
+ *
+ * Antes lo hacía con pathLength="1" en el SVG (así cada línea "mide 1" y el
+ * CSS animaba de 1 a 0), pero Safari no lo respeta siempre (en <rect>,
+ * <circle> y <ellipse>, sobre todo): el guion se quedaba en 1 px, las puntas
+ * redondas lo tapaban y en el iPhone la línea salía ya entera. Así que mido
+ * de verdad con getTotalLength(), que da lo mismo en todos los navegadores, y
+ * le paso el largo al CSS con dos variables:
+ * - --largo: el guion y el hueco del dibujo de rayas, 6 px más que la línea
+ *   para que no asome el guion siguiente;
+ * - --inicio: dónde empieza (el guion, 3 px más allá del principio, para que
+ *   tampoco asome su punta redonda).
+ * Si una línea mide 0 (un dibujo con display: none, en Safari), no marco
+ * nada y lo intento la próxima vez; mientras, el CSS la enseña entera.
+ * @param {Element} hueco
+ */
+function medirTrazo(hueco) {
+  const svg = hueco.querySelector(':scope > svg');
+  if (!svg || svg.classList.contains('medida')) return;
+  const lineas = [...svg.querySelectorAll('.trazo > *')];
+  const largos = lineas.map((linea) => linea.getTotalLength());
+  if (largos.some((largo) => !(largo > 0))) return;
+  lineas.forEach((linea, i) => {
+    const guion = largos[i] + 6;
+    // Sin pathLength: si no, Chrome leería mis píxeles como "partes de 1".
+    linea.removeAttribute('pathLength');
+    linea.style.setProperty('--largo', `${guion}px`);
+    linea.style.setProperty('--inicio', `${guion + 3}px`);
+  });
+  svg.classList.add('medida');
+}
+
+/**
+ * Lo que hace la landing cuando un dibujo (o un iPhone) entra en pantalla:
+ * primero mido el trazo y luego pongo "visto", que es lo que arranca la
+ * animación en el CSS. Puedo llamarla varias veces (el iPhone fijo del
+ * ordenador lo hace en cada paso): lo medido no se vuelve a medir.
+ * @param {Element} nodo
+ */
+export function marcarVisto(nodo) {
+  medirTrazo(nodo);
+  nodo.classList.add('visto');
+}
+
+/**
  * Un hueco con el dibujo dentro. Devuelvo el hueco al momento y el dibujo
  * entra cuando llega: así la pantalla no espera a los dibujos para pintarse.
  * Es decorativo (aria-hidden): lo que cuenta ya lo dice el texto de al lado.
@@ -70,6 +115,9 @@ export function crearIlustracion(nombre, clase) {
       // Que el tabulador no se pare en el dibujo (algunos navegadores lo hacían).
       svg.setAttribute('focusable', 'false');
       hueco.append(svg);
+      // Si el hueco ya entró en pantalla antes de que llegara el dibujo, lo
+      // mido ahora (en la misma tarea: no da tiempo a pintarse sin medir).
+      if (hueco.classList.contains('visto')) medirTrazo(hueco);
     },
     (error) => logError('No se ha podido poner un dibujo de la landing', error)
   );

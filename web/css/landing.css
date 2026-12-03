@@ -41,28 +41,37 @@
 }
 
 /* ---------- El dibujo que se traza solo ----------
- * Cada línea tiene pathLength="1": su largo vale 1. Con un guion de 1 y un
- * hueco de 1, si la desplazo 1 se ve el hueco (nada); al llevarla a 0 se ve
- * el guion entero: la línea "se dibuja".
+ * La línea se pinta "a rayas": un guion tan largo como ella (--largo) y un
+ * hueco igual. Si desplazo las rayas un guion (--inicio), lo que cae encima
+ * de la línea es el hueco: no se ve nada. Al llevar el desplazamiento a 0,
+ * el guion va entrando: la línea "se dibuja". Los largos los mide
+ * marcarVisto() en ilustraciones.js (getTotalLength), justo antes de poner
+ * "visto".
  */
 
-.ilustracion .trazo > * {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
+/* Hasta que entra en pantalla, el trazo no se ve. */
+.ilustracion-hueco:not(.visto) .ilustracion .trazo {
+  visibility: hidden;
+}
+
+.ilustracion.medida .trazo > * {
+  stroke-dasharray: var(--largo);
+  stroke-dashoffset: var(--inicio);
 }
 
 .ilustracion .relleno {
   opacity: 0;
 }
 
-.visto .ilustracion .trazo > * {
+/* Solo si está medido: si no se pudo medir, la línea sale entera, quieta. */
+.visto .ilustracion.medida .trazo > * {
   animation: trazar 0.7s cubic-bezier(0.3, 0.6, 0.3, 1) forwards;
 }
 
-.visto .ilustracion .trazo > :nth-child(2) { animation-delay: 50ms; }
-.visto .ilustracion .trazo > :nth-child(3) { animation-delay: 100ms; }
-.visto .ilustracion .trazo > :nth-child(4) { animation-delay: 150ms; }
-.visto .ilustracion .trazo > :nth-child(n + 5) { animation-delay: 200ms; }
+.visto .ilustracion.medida .trazo > :nth-child(2) { animation-delay: 50ms; }
+.visto .ilustracion.medida .trazo > :nth-child(3) { animation-delay: 100ms; }
+.visto .ilustracion.medida .trazo > :nth-child(4) { animation-delay: 150ms; }
+.visto .ilustracion.medida .trazo > :nth-child(n + 5) { animation-delay: 200ms; }
 
 .visto .ilustracion .relleno {
   animation: aparecer 0.3s ease-out 0.6s forwards;
@@ -496,8 +505,12 @@
 /* ---------- Reducir movimiento: todo en su sitio, sin moverse ---------- */
 
 @media (prefers-reduced-motion: reduce) {
+  .ilustracion .trazo {
+    visibility: visible !important;
+  }
+
   .ilustracion .trazo > * {
-    stroke-dashoffset: 0;
+    stroke-dasharray: none !important;
     animation: none !important;
   }
 

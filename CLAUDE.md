@@ -158,6 +158,8 @@ larga que había aquí se resumió al cerrar la fase 21.
 - Una escritura que hace la app sola (no la persona) va con
   `api.postSinAviso()`: si no, el avatar reacciona (`vigia:escritura`).
 - Campos de fecha y hora en el iPhone: `appearance: none` y `min-width: 0`.
+- Trazar un SVG: Safari no siempre respeta `pathLength`; medir con
+  `getTotalLength()` (como `marcarVisto()` en `ilustraciones.js`).
 - Variables de entorno nuevas: `config.js` no arranca sin ellas, así que se
   añaden en Render ANTES del push (y su copia en Bitwarden).
 - Una migración ya aplicada en producción no se edita: se hace otra.
