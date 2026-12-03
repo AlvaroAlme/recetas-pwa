@@ -2095,6 +2095,12 @@ herramientas y las instrucciones del chat no cambian.
   `getTotalLength()` justo antes de poner `.visto`, quita `pathLength` y
   pasa el largo al CSS en `--largo` y `--inicio`; hasta entonces el trazo
   está oculto (`visibility`) y, si no se puede medir, sale entero y quieto.
+- **Y la captura dentro del iPhone (`app-v71`):** la isla tapaba el título
+  de cada captura, que no tiene barra de estado. Ahora la pantalla deja
+  arriba una franja vacía (`padding-top: 12%`, del ancho; `aspect-ratio:
+  375 / 857` = la captura más la franja) donde queda la isla, y las capas
+  del iPhone fijo van pegadas abajo (`inset: auto 0 0`). La notificación
+  ya no hereda el centrado de la sección en el ordenador.
 
 **Hecho cuando:**
 - en un navegador sin sesión, `/` enseña la landing, y "Crear cuenta" y
