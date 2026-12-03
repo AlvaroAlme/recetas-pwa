@@ -1890,7 +1890,9 @@ herramientas y las instrucciones del chat no cambian.
 - Preguntas para el paso 1: contestadas por el autor el 2026-12-03 (D-69).
 - Pasos: 1 documentación (D-69 y P-05; hecho el 2026-12-03); 2 la pantalla
   (`producto.js` y `formularioProducto.js`), `antesDeSalir()` en el router,
-  CSS y `sw.js` (hecho el 2026-12-03, `app-v67`); 3 desplegar e iPhone.
+  CSS y `sw.js` (hecho el 2026-12-03, `app-v67`); 3 desplegar e iPhone
+  (desplegada el 2026-12-03, `0256d4d`, `app-v67`). **Aprobada el
+  2026-12-03** tras probarla el autor en el iPhone.
 - **Paso 2, hecho:** el formulario devuelve `validar()`, `vaciar()`,
   `cargar()` y `estaVacio()`, y con `permitirVacio` deja guardar sin nada
   escrito si hay apilados. El router pregunta a `antesDeSalir()` de la

@@ -60,7 +60,7 @@ seguridad en ARQUITECTURA §9.11).
 16 (Recetario con datos y filtros, D-63), 17 (Ayudante con contexto, D-64),
 18 (Categorías y dibujos, D-65), 19 (Temporada con fotos, D-66), 20
 (Calendario de Google, D-67) y 21 (Cierre).
-En producción: `app-v66` (`2c64de1` en `main`, migraciones hasta la 014).
+En producción: `app-v67` (`0256d4d` en `main`, migraciones hasta la 014).
 **Fase 21 (Cierre de la Versión 2): aprobada** (2026-12-03; lo hizo Claude
 a petición del autor). Hecho: `npm audit` (0), axe en todas las pantallas
 (0, claro y oscuro, 375 px), revisión de seguridad de toda la Versión 2
@@ -71,11 +71,13 @@ Los arreglos de la revisión, subidos el 2026-12-02 (`2c64de1`).
 **Versión 3 (D-68, 2026-12-03):** fase 22, añadir varios productos de
 golpe (V3-01), y fase 23, "Hoy comes" deslizante por días (V3-02); el autor
 las eligió viendo maquetas (ARQUITECTURA §10).
-**Fase 22 (Añadir varios productos, D-69): pasos 1 y 2 hechos** (2026-12-03):
+**Fase 22 (Añadir varios productos, D-69): aprobada** (2026-12-03, iPhone):
 "+ Añadir otro" apila, ✎ vuelve al formulario, se queda la ubicación y
 `antesDeSalir()` en la Vista del router avisa antes de salir (flecha,
-enlace, gesto y Atrás del sistema). `app-v67`, sin subir.
-**Siguiente:** fase 22, paso 3: desplegar `app-v67` y probar en el iPhone.
+enlace, gesto y Atrás del sistema). Paso 3: `app-v67` desplegada el
+2026-12-03 (`0256d4d`).
+**Siguiente:** fase 23 ("Hoy comes" deslizante, V3-02), paso 1: sus
+preguntas en ARQUITECTURA §10.
 **Pendiente fuera del código:** subir DMARC a `p=quarantine` en Cloudflare
 a partir del 2026-12-09 (D-53) y borrar la regla amplia del firewall del PC
 (SEC-01).
