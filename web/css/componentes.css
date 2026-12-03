@@ -1438,6 +1438,66 @@ input:focus-visible + .chip {
   flex: none;
   color: var(--color-texto-secundario);
 }
+/* "Hoy comes" deslizante (fase 23, D-70): las flechas con el día en medio,
+   la fila de tarjetas y los puntos. */
+.dias__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-s);
+}
+.dias__fecha {
+  margin: 0;
+  font-weight: var(--peso-fuerte);
+  text-align: center;
+}
+/* La flecha que no lleva a ningún sitio (antes de hoy, después del día 7):
+   se queda en su sitio, atenuada, para que la otra no se mueva. */
+.dias__nav .boton-icono[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
+}
+/* Una tarjeta por pantalla: el navegador para en cada una (scroll-snap) y
+   no se salta ninguna (scroll-snap-stop). position: relative hace que el
+   offsetLeft de cada tarjeta cuente desde la fila (lo usan las flechas). */
+.dias__pista {
+  position: relative;
+  display: flex;
+  gap: var(--espacio-m);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  /* Al llegar al final, no arrastra la página ni hace rebotar la pantalla. */
+  overscroll-behavior-x: contain;
+  /* Con overflow, la sombra de las tarjetas se cortaría por abajo. */
+  padding-block-end: var(--espacio-xs);
+  scrollbar-width: none;
+}
+.dias__pista::-webkit-scrollbar {
+  display: none;
+}
+.dias__dia {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.dias__dia > .lista {
+  height: 100%;
+}
+.dias__puntos {
+  display: flex;
+  justify-content: center;
+  gap: var(--espacio-s);
+}
+.dias__punto {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--color-texto-secundario);
+  border-radius: 50%;
+}
+.dias__punto--activo {
+  background: var(--color-primario);
+  border-color: var(--color-primario);
+}
 /* El botón grande "Cocina con lo que caduca · N" va en el pie, sobre la
    barra. Sin línea arriba, pero con el color de fondo (2026-11-28, opción A
    del autor): así no se ve la página por detrás, como en el resto de pies.

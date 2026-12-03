@@ -678,6 +678,7 @@ Trazo de 1,8 en una cuadrícula de 24 × 24, `fill: none`, `stroke: currentColor
 - **El día:** "Hoy · miércoles 3", "Mañana · jueves 4" y luego "Viernes 5" (`textoDia()` de `compartido/plan.js`).
 - **Flechas:** "Día anterior" y "Día siguiente" (`aria-label`); en Hoy la de antes y en el último día la de después quedan con `aria-disabled` y tenues (no desaparecen, para que la otra no se mueva). Al pasar de día con ellas, la fila se desliza (`scrollTo` con `behavior: 'smooth'`; con "Reducir movimiento", `'auto'`). Un `solo-lector` con `aria-live="polite"` dice el día nuevo ("Viernes 5"), también al deslizar con el dedo.
 - **Puntos:** siete, el del día que se ve relleno (`--color-primario`), los demás con borde; 8 px, sin ser botones.
+- **Los días que no se ven van con `inert`** (paso 3): el tabulador no salta a una fila escondida (movería la fila a ese día) y el lector solo lee el día que se ve; a los otros se pasa con las flechas (patrón carrusel de WAI-ARIA). Deslizar con el dedo no cambia: siempre se toca el día que se ve. Qué día se ve lo dice un `IntersectionObserver` (la tarjeta con un 60 % o más dentro de la fila).
 - **Al volver:** el día se guarda en la entrada de Inicio del historial; con Atrás desde un día, la tarjeta vuelve a ese día sin deslizarse; al abrir la app o tocar la pestaña, Hoy.
 - Solo `transform` y `opacity` en lo que anima la app (D-56): el deslizamiento es el scroll nativo.
 

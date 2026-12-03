@@ -3,12 +3,14 @@
  * app con la lista entera del inventario, abro con lo de hoy, en cuatro
  * bloques y en este orden:
  * - Hoy comes: la comida y la cena del cuadrante, con lo que me falta.
+ *   Desde la fase 23 (D-70), una tarjeta por día, de hoy a 6 días después,
+ *   que se pasan deslizando o con las flechas.
  * - Desde la fase 19 (D-66), la tarjeta "Productos de temporada".
  * - Usar pronto: las 3 cosas más urgentes (y "Ver las N" si hay más).
  * - Inventario: cuántas cosas hay en cada ubicación, con su enlace filtrado.
  * - Lista de la compra: cuántas cosas quedan por comprar.
  *
- * Pido las tres cosas a la vez (inventario, plan de hoy y lista). Si una
+ * Pido las tres cosas a la vez (inventario, plan de 7 días y lista). Si una
  * falla, solo su bloque dice "No se ha podido cargar"; los demás se ven.
  *
  * Si algo caduca pronto, abajo flota el botón grande "Cocina con lo que
@@ -16,9 +18,9 @@
  */
 import { ingredientesQueFaltan, productosDelPlato, usarPronto } from '/compartido/cocina.js';
 import { TIPOS_COMIDA, UBICACIONES } from '/compartido/constantes.js';
-import { hoyIso } from '/compartido/fechas.js';
+import { hoyIso, sumarDias } from '/compartido/fechas.js';
 import { avisoCaducidad, formatearCantidad } from '/compartido/formato.js';
-import { ETIQUETAS_TIPO, MESES, nombrePlato, textoDiaLargo } from '/compartido/plan.js';
+import { ETIQUETAS_TIPO, MESES, lunesDe, nombrePlato, textoDia, textoDiaLargo } from '/compartido/plan.js';
 import { momentoDe } from '/compartido/temporada.js';
 import { ETIQUETAS_UBICACION } from '/compartido/ubicaciones.js';
 import { api } from '../api.js';
@@ -34,6 +36,34 @@ import { cargarInventarioCompleto } from './receta.js';
 
 /** Cuántas cosas de "Usar pronto" enseño en Inicio; el resto, con "Ver las N". */
 const MAX_PRONTO_INICIO = 3;
+
+/** Cuántos días enseña "Hoy comes": hoy y los 6 siguientes (D-68). */
+const DIAS_HOY_COMES = 7;
+
+/**
+ * El día como se dice arriba de su tarjeta: "Hoy · miércoles 3", "Mañana ·
+ * jueves 4" y, desde pasado mañana, "Viernes 5".
+ * @param {string} fecha
+ * @param {number} indice 0 es hoy.
+ */
+function etiquetaDia(fecha, indice) {
+  const dia = textoDia(fecha);
+  if (indice === 0) return `Hoy · ${dia.toLocaleLowerCase('es')}`;
+  if (indice === 1) return `Mañana · ${dia.toLocaleLowerCase('es')}`;
+  return dia;
+}
+
+/**
+ * El título del bloque: "Hoy comes", "Mañana comes" o "El viernes comes".
+ * @param {string} fecha
+ * @param {number} indice
+ */
+function tituloDia(fecha, indice) {
+  if (indice === 0) return 'Hoy comes';
+  if (indice === 1) return 'Mañana comes';
+  // textoDia() da "Viernes 5": me quedo con el nombre del día.
+  return `El ${textoDia(fecha).split(' ')[0].toLocaleLowerCase('es')} comes`;
+}
 
 /** Nombres que van en la pregunta del botón grande (D-61). */
 const MAX_NOMBRES_PREGUNTA = 5;
@@ -107,7 +137,8 @@ export function pantallaInicio() {
     // allSettled y no all: si falla la lista, el plan y el inventario se ven igual.
     const [inventario, plan, lista] = await Promise.allSettled([
       cargarInventarioCompleto(),
-      api.get(`/plan/${hoy}`),
+      // Los 7 días con sus recetas completas, de una vez (D-70).
+      api.get(`/plan/dias?desde=${hoy}`),
       api.get('/lista'),
     ]);
     const datosInventario = inventario.status === 'fulfilled' ? inventario.value : null;
@@ -149,20 +180,150 @@ export function pantallaInicio() {
   }
 
   /**
-   * Hoy comes: una fila por la comida y otra por la cena. Si no sé qué hay
-   * en casa (falló el inventario), enseño el plato sin "lo que falta".
-   * @param {any[] | null} huecos
+   * Hoy comes deslizante (fase 23, D-70): una tarjeta por día, de hoy a 6
+   * días después, en una fila que se desliza con el dedo (scroll-snap, del
+   * propio navegador) o con las flechas de arriba; los puntos dicen en qué
+   * día estoy. Al volver con Atrás, el día en el que estaba (lo guardo en
+   * history.state); al llegar de nuevas, hoy.
+   * @param {any[] | null} huecos Los de GET /api/plan/dias, de los 7 días.
    * @param {{ productos: any[], tuppers: any[] } | null} inventario
    */
   function crearHoyComes(huecos, inventario) {
     if (!huecos) return crearBloque('hoy', 'Hoy comes', [crearFallo()]);
-    const filas = TIPOS_COMIDA.map((tipo) => {
-      const hueco = huecos.find((otro) => otro.tipo === tipo) ?? null;
+    const fechas = Array.from({ length: DIAS_HOY_COMES }, (_, indice) => sumarDias(hoy, indice));
+
+    // Una tarjeta por día. role="group" con su nombre: VoiceOver dice "Viernes 5, grupo".
+    const tarjetas = fechas.map((fecha, indice) =>
+      el(
+        'div',
+        { class: 'dias__dia', role: 'group', 'aria-label': etiquetaDia(fecha, indice).replace(' · ', ', ') },
+        el('ul', { class: 'lista' }, filasDelDia(fecha, huecos, inventario))
+      )
+    );
+    const pista = el('div', { class: 'dias__pista' }, tarjetas);
+
+    const anterior = el(
+      'button',
+      { class: 'boton-icono', type: 'button', 'aria-label': 'Día anterior', onclick: () => irA(actual - 1) },
+      crearIcono('atras')
+    );
+    const siguiente = el(
+      'button',
+      { class: 'boton-icono', type: 'button', 'aria-label': 'Día siguiente', onclick: () => irA(actual + 1) },
+      crearIcono('adelante')
+    );
+    const textoDiaActual = el('p', { class: 'dias__fecha' });
+    // Los puntos son solo para la vista: el lector ya oye el día con las flechas.
+    const puntos = fechas.map(() => el('span', { class: 'dias__punto' }));
+    // Lo que oye el lector al cambiar de día, también al deslizar con el dedo.
+    const anuncio = el('p', { class: 'solo-lector', 'aria-live': 'polite' });
+
+    const bloque = crearBloque('hoy', 'Hoy comes', [
+      el('div', { class: 'dias__nav' }, anterior, textoDiaActual, siguiente),
+      pista,
+      el('div', { class: 'dias__puntos', 'aria-hidden': 'true' }, puntos),
+      anuncio,
+      el('ul', { class: 'lista' }, crearFilaVerMas(`/semana/${lunesDe(hoy)}`, 'Ver la semana entera')),
+    ]);
+    const titulo = bloque.querySelector('h2');
+
+    /** El día que se ve (0 es hoy). -1 hasta que pinto el primero. */
+    let actual = -1;
+
+    /**
+     * Pongo todo lo de arriba y abajo de la fila con el día que se ve.
+     * @param {number} indice
+     */
+    function marcar(indice) {
+      if (indice === actual) return;
+      // El primer día que pinto no lo anuncio: el lector ya lo lee al llegar.
+      const anunciar = actual !== -1;
+      actual = indice;
+      const etiqueta = etiquetaDia(fechas[indice], indice);
+      titulo.textContent = tituloDia(fechas[indice], indice);
+      textoDiaActual.textContent = etiqueta;
+      // aria-disabled y no disabled: un botón disabled pierde el foco y el
+      // lector deja de encontrarlo; así sigue ahí y dice "atenuado".
+      anterior.setAttribute('aria-disabled', String(indice === 0));
+      siguiente.setAttribute('aria-disabled', String(indice === fechas.length - 1));
+      puntos.forEach((punto, otro) => punto.classList.toggle('dias__punto--activo', otro === indice));
+      // Los días que no se ven, inert: el tabulador no salta a una fila
+      // escondida (que movería la fila a ese día) y el lector no los lee;
+      // a otro día se pasa con las flechas. Deslizar sigue igual: el dedo
+      // siempre toca el día que se ve.
+      tarjetas.forEach((tarjeta, otro) => {
+        tarjeta.inert = otro !== indice;
+      });
+      if (anunciar) anuncio.textContent = etiqueta.replace(' · ', ', ');
+      // Me acuerdo del día en la entrada de Inicio del historial: al volver
+      // con Atrás, Inicio la lee. Solo si sigo en Inicio.
+      if (bloque.isConnected) history.replaceState({ ...history.state, dia: indice }, '');
+    }
+
+    /**
+     * Las flechas: deslizo la fila hasta ese día (marcar() lo hace el
+     * observador al llegar). Con "Reducir movimiento", sin deslizar (D-56).
+     * @param {number} indice
+     */
+    function irA(indice) {
+      if (indice < 0 || indice >= fechas.length) return;
+      const reducir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      pista.scrollTo({ left: tarjetas[indice].offsetLeft, behavior: reducir ? 'auto' : 'smooth' });
+    }
+
+    // El día con el que empiezo: el guardado (si vuelvo con Atrás) o hoy.
+    const guardado = history.state?.dia;
+    const inicial = Number.isInteger(guardado) && guardado >= 0 && guardado < fechas.length ? guardado : 0;
+    // ¿Ya he puesto la fila en ese día? Con hoy no hace falta moverla.
+    let colocada = inicial === 0;
+
+    // Qué día se ve, lo dice el navegador: la tarjeta que tiene más de la
+    // mitad dentro de la fila. Así vale igual con el dedo, con las flechas
+    // o si el foco del teclado salta a otro día.
+    const VISIBLE = 0.6;
+    const observador = new IntersectionObserver(
+      (entradas) => {
+        if (!colocada) {
+          // Coloco la fila aquí y no al crearla: con la flecha Atrás hay una
+          // View Transition y los datos pueden llegar antes de que el router
+          // ponga Inicio en la página; sin medidas, scrollTo no hace nada.
+          // La primera vez que la fila tiene ancho, ya está en la página.
+          if (pista.clientWidth === 0) return;
+          colocada = true;
+          pista.scrollTo({ left: tarjetas[inicial].offsetLeft, behavior: 'auto' });
+          // Lo de esta tanda es de antes de moverla (hoy): no lo marco.
+          return;
+        }
+        for (const entrada of entradas) {
+          // La proporción y no isIntersecting: la tarjeta que SE VA sigue
+          // "intersecting" con un 59 %, y si llega después en la misma tanda
+          // me marcaría el día del que me voy.
+          if (entrada.intersectionRatio >= VISIBLE) marcar(tarjetas.indexOf(/** @type {HTMLElement} */ (entrada.target)));
+        }
+      },
+      { root: pista, threshold: VISIBLE }
+    );
+    tarjetas.forEach((tarjeta) => observador.observe(tarjeta));
+    // Lo de arriba y abajo ya dice el día inicial, aunque la fila aún no se haya movido.
+    marcar(inicial);
+    return bloque;
+  }
+
+  /**
+   * La comida y la cena de un día. Si no sé qué hay en casa (falló el
+   * inventario), enseño el plato sin "lo que falta".
+   * @param {string} fecha
+   * @param {any[]} huecos
+   * @param {{ productos: any[], tuppers: any[] } | null} inventario
+   */
+  function filasDelDia(fecha, huecos, inventario) {
+    return TIPOS_COMIDA.map((tipo) => {
+      const hueco = huecos.find((otro) => otro.fecha === fecha && otro.tipo === tipo) ?? null;
       const plato = nombrePlato(hueco);
       // Vacío: "Elegir" lleva a Planificar hueco (P-14).
       if (!plato) {
         return crearFila({
-          href: `/plan/${hoy}/${tipo}`,
+          href: `/plan/${fecha}/${tipo}`,
           titulo: ETIQUETAS_TIPO[tipo],
           subtitulo: 'Sin planificar',
           tono: null,
@@ -170,12 +331,11 @@ export function pantallaInicio() {
         });
       }
       return crearFila({
-        href: `/plan/${hoy}`,
+        href: `/plan/${fecha}`,
         titulo: `${ETIQUETAS_TIPO[tipo]} · ${plato}`,
         ...queFalta(hueco, inventario),
       });
     });
-    return crearBloque('hoy', 'Hoy comes', [el('ul', { class: 'lista' }, filas)]);
   }
 
   /**

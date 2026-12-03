@@ -1933,7 +1933,8 @@ herramientas y las instrucciones del chat no cambian.
   nada sale **igual**, con "Sin planificar · Elegir" en la comida y la cena.
 - Pasos: 1 documentación (D-70 y P-32; hecho el 2026-12-03); 2 API
   (`GET /api/plan/dias`, servicio sin una consulta por receta, y pruebas;
-  hecho el 2026-12-03); 3 la tarjeta, CSS y `sw.js`; 4 desplegar e iPhone.
+  hecho el 2026-12-03); 3 la tarjeta, CSS y `sw.js` (hecho el 2026-12-03,
+  `app-v68`); 4 desplegar e iPhone.
 - **Paso 2, hecho:** `leerDesdeDias()` en `validacion/plan.js` (sin
   `desde`, hoy; cualquier día; vale si alguno de los siete cabe en el
   margen), `listarDias()` en `servicios/plan.js` (los huecos y, con
@@ -1943,6 +1944,18 @@ herramientas y las instrucciones del chat no cambian.
   servidor con Ana: los 7 días, un hueco igual al de `GET /api/plan/:fecha`,
   el octavo día fuera, 400 con `?desde=manana`, con `desde` repetido y
   `FECHA_FUERA_DE_MARGEN`; Dani (otra casa) no ve nada.
+- **Paso 3, hecho:** `crearHoyComes()` en `inicio.js` pinta las 7 tarjetas
+  en `.dias__pista` (`scroll-snap`), con las flechas, el día, los puntos y
+  un `aria-live`; un `IntersectionObserver` (60 %, mirando
+  `intersectionRatio` y no `isIntersecting`, que sigue a `true` en la
+  tarjeta que se va) dice qué día se ve, y entonces cambia el título, guarda
+  el día en `history.state` y pone `inert` a los demás. La fila se coloca
+  en el día guardado desde el propio observador, la primera vez que tiene
+  ancho: con la View Transition de la flecha Atrás los datos podían llegar
+  antes de que Inicio estuviera en la página y `scrollTo` no hacía nada.
+  Probado a 375 px: flechas, deslizar, el último día, volver de "Elegir"
+  con la flecha y con `history.back()` (el mismo día), la pestaña (Hoy),
+  el tabulador, "Reducir movimiento" y axe a 0 en claro y oscuro.
 
 **Hecho cuando:**
 - en Inicio se pasa de hoy a mañana y al resto de la semana con las flechas
