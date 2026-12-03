@@ -118,4 +118,15 @@ export function iniciarGestoAtras() {
   };
   document.addEventListener('touchend', soltar, { passive: true });
   document.addEventListener('touchcancel', soltar, { passive: true });
+
+  // La pantalla no ha dejado salir (D-69: productos sin añadir): la que había
+  // movido el gesto vuelve a su sitio.
+  addEventListener('vigia:salida-cancelada', () => {
+    const pantalla = pantallaActual();
+    if (!pantalla?.style.transform) return;
+    mover(pantalla, 0, true);
+    setTimeout(() => {
+      pantalla.style.transition = '';
+    }, SOLTAR_MS);
+  });
 }

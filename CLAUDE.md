@@ -71,10 +71,11 @@ Los arreglos de la revisión, subidos el 2026-12-02 (`2c64de1`).
 **Versión 3 (D-68, 2026-12-03):** fase 22, añadir varios productos de
 golpe (V3-01), y fase 23, "Hoy comes" deslizante por días (V3-02); el autor
 las eligió viendo maquetas (ARQUITECTURA §10).
-**Fase 22 (Añadir varios productos, D-69): paso 1 hecho** (2026-12-03): ✎
-vuelve al formulario, se queda la ubicación y aviso antes de salir con
-`antesDeSalir()` nuevo en el router.
-**Siguiente:** fase 22, paso 2: la pantalla, el router, CSS y `sw.js`.
+**Fase 22 (Añadir varios productos, D-69): pasos 1 y 2 hechos** (2026-12-03):
+"+ Añadir otro" apila, ✎ vuelve al formulario, se queda la ubicación y
+`antesDeSalir()` en la Vista del router avisa antes de salir (flecha,
+enlace, gesto y Atrás del sistema). `app-v67`, sin subir.
+**Siguiente:** fase 22, paso 3: desplegar `app-v67` y probar en el iPhone.
 **Pendiente fuera del código:** subir DMARC a `p=quarantine` en Cloudflare
 a partir del 2026-12-09 (D-53) y borrar la regla amplia del firewall del PC
 (SEC-01).

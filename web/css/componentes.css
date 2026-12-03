@@ -2768,3 +2768,22 @@ html[data-sentido='pestana']::view-transition-new(root) {
 .calendario__franjas > p {
   margin: 0;
 }
+
+/* ============ Añadir varios productos (P-05, fase 22, D-69) ============ */
+/* "Para añadir (N)": los apilados, encima del formulario. */
+.producto__pila {
+  margin-block: var(--espacio-l) var(--espacio-xl);
+}
+/* La fila no es un enlace: el dibujo, el texto y sus dos botones (✎ y ✕). */
+.producto__apilado {
+  gap: var(--espacio-s);
+  padding-inline: var(--espacio-m) var(--espacio-s);
+}
+.producto__apilado .fila__titulo {
+  overflow-wrap: anywhere;
+}
+/* "+ Añadir otro", debajo de los campos y separado del formulario. */
+.producto__otro {
+  width: 100%;
+  margin-top: var(--espacio-l);
+}

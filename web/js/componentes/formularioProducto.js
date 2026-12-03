@@ -9,6 +9,12 @@
  * Fase 18 (D-65): la categoría, en chips. Se elige sola al escribir el nombre
  * (la del historial de la casa si eliges una sugerencia; si no, la del
  * nombre) hasta que pulses una tú.
+ *
+ * Fase 22 (D-69): para añadir varios de golpe, la pantalla me usa también
+ * como "molde": validar() da los datos sin guardarlos, vaciar() me deja
+ * listo para el siguiente (con la misma ubicación), cargar() me rellena con
+ * uno apilado para editarlo y estaVacio() dice si hay algo escrito. Con
+ * permitirVacio, "Añadir" vacío no da error: guarda solo lo apilado.
  */
 import { categoriaPorNombre } from '/compartido/categorias.js';
 import { CATEGORIAS_PRODUCTO, ETIQUETAS_CATEGORIA, UBICACIONES, UNIDADES } from '/compartido/constantes.js';
@@ -34,14 +40,23 @@ import {
  *   inicial?: import('/compartido/validacion.js').DatosProducto,
  *   ubicacionSugerida?: string,
  *   textoBoton: string,
- *   alGuardar: (datos: import('/compartido/validacion.js').DatosProducto) => Promise<void>,
- *   buscarHistorial?: (texto: string) => Promise<{ nombre: string, unidad: string, ubicacion: string, categoria: string }[]>
+ *   alGuardar: (datos: import('/compartido/validacion.js').DatosProducto | null) => Promise<void>,
+ *   buscarHistorial?: (texto: string) => Promise<{ nombre: string, unidad: string, ubicacion: string, categoria: string }[]>,
+ *   permitirVacio?: () => boolean
  * }} opciones inicial: los datos al editar (sin él, es un alta).
  *   ubicacionSugerida: la pestaña desde la que se pulsó "+ Producto".
- * @returns {{ formulario: HTMLFormElement, boton: HTMLButtonElement }} El
- *   botón va aparte porque la pantalla lo pone en el pie.
+ *   permitirVacio: si da true y no hay nada escrito, "Añadir" llama a
+ *   alGuardar(null) en vez de pedir el nombre (hay productos apilados, D-69).
+ * @returns {{
+ *   formulario: HTMLFormElement,
+ *   boton: HTMLButtonElement,
+ *   validar: () => import('/compartido/validacion.js').DatosProducto | null,
+ *   vaciar: (opciones?: { mantenerUbicacion?: boolean }) => void,
+ *   cargar: (datos: import('/compartido/validacion.js').DatosProducto) => void,
+ *   estaVacio: () => boolean
+ * }} El botón va aparte porque la pantalla lo pone en el pie.
  */
-export function crearFormularioProducto({ inicial, ubicacionSugerida, textoBoton, alGuardar, buscarHistorial }) {
+export function crearFormularioProducto({ inicial, ubicacionSugerida, textoBoton, alGuardar, buscarHistorial, permitirVacio }) {
   const esNuevo = !inicial;
   const idFormulario = 'formulario-producto';
   // La ubicación que el usuario ha pulsado a mano (null = aún no ha elegido).
@@ -222,14 +237,10 @@ export function crearFormularioProducto({ inicial, ubicacionSugerida, textoBoton
     destino?.focus();
   }
 
-  /** @param {SubmitEvent} evento */
-  async function alEnviar(evento) {
-    evento.preventDefault();
-    if (guardando) return;
-    avisoGeneral.replaceChildren();
-
+  /** Lo que hay escrito, pasado por validarProducto() (no enseña nada). */
+  function leerDatos() {
     const fecha = caducidad.querySelector('input').value;
-    const resultado = validarProducto({
+    return validarProducto({
       nombre: nombre.querySelector('input').value,
       // En España escribimos "1,5": lo paso a 1.5. Vacío da 0 y el validador lo rechaza.
       cantidad: Number(cantidad.querySelector('input').value.replace(',', '.')),
@@ -238,13 +249,91 @@ export function crearFormularioProducto({ inicial, ubicacionSugerida, textoBoton
       fechaCaducidad: fecha === '' ? null : fecha,
       categoria: leerSelector(categoria),
     });
+  }
+
+  /**
+   * ¿No hay nada escrito? Miro lo que escribe la persona (nombre, cantidad y
+   * fecha): la unidad, la ubicación y la categoría siempre tienen algo.
+   */
+  function estaVacio() {
+    const vacio = (campo) => campo.querySelector('input').value.trim() === '';
+    return vacio(nombre) && vacio(cantidad) && vacio(caducidad);
+  }
+
+  /**
+   * Compruebo lo escrito y enseño los errores. Para "+ Añadir otro" (D-69).
+   * @returns {import('/compartido/validacion.js').DatosProducto | null} Los datos, o null si algo falla.
+   */
+  function validar() {
+    avisoGeneral.replaceChildren();
+    const resultado = leerDatos();
     mostrarErrores(resultado.ok ? {} : resultado.errores);
-    if (!resultado.ok) return;
+    return resultado.ok ? resultado.datos : null;
+  }
+
+  /**
+   * Me dejo listo para el siguiente producto (D-69): sin nombre, cantidad ni
+   * fecha; la unidad por defecto; la categoría vuelve a ir sola con el
+   * nombre; y la ubicación, la misma (casi siempre se guarda todo en el
+   * mismo sitio).
+   * @param {{ mantenerUbicacion?: boolean }} [opciones]
+   */
+  function vaciar({ mantenerUbicacion = true } = {}) {
+    const ubicacionAntes = leerSelector(ubicacion);
+    nombre.querySelector('input').value = '';
+    cantidad.querySelector('input').value = '';
+    caducidad.querySelector('input').value = '';
+    elegirEnSelector(unidad, 'unidades');
+    categoriaAMano = null;
+    categoriaDeSugerencia = false;
+    elegidaAMano = mantenerUbicacion ? ubicacionAntes : null;
+    ubicacionDeSugerencia = false;
+    avisoGeneral.replaceChildren();
+    mostrarErrores({});
+    // Un "input" en el nombre: así el autocompletado olvida la búsqueda que
+    // tuviera pendiente (si no, la pintaría encima, como pasó en la Lista).
+    nombre.querySelector('input').dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  /**
+   * Me relleno con un producto apilado para editarlo (✎, D-69). Lo que trae
+   * cuenta como elegido a mano: no lo cambian las reglas del nombre.
+   * @param {import('/compartido/validacion.js').DatosProducto} datos
+   */
+  function cargar(datos) {
+    nombre.querySelector('input').value = datos.nombre;
+    cantidad.querySelector('input').value = String(datos.cantidad).replace('.', ',');
+    caducidad.querySelector('input').value = datos.fechaCaducidad ?? '';
+    elegirEnSelector(unidad, datos.unidad);
+    elegidaAMano = datos.ubicacion;
+    ubicacionDeSugerencia = false;
+    elegirEnSelector(ubicacion, datos.ubicacion);
+    categoriaAMano = datos.categoria;
+    categoriaDeSugerencia = false;
+    elegirEnSelector(categoria, datos.categoria);
+    mostrarErrores({});
+    actualizarUbicacion();
+  }
+
+  /** @param {SubmitEvent} evento */
+  async function alEnviar(evento) {
+    evento.preventDefault();
+    if (guardando) return;
+    avisoGeneral.replaceChildren();
+
+    // Con productos apilados y nada escrito, guardo solo los apilados (D-69).
+    let datos = null;
+    if (!(permitirVacio?.() && estaVacio())) {
+      const resultado = leerDatos();
+      mostrarErrores(resultado.ok ? {} : resultado.errores);
+      if (!resultado.ok) return;
+      datos = resultado.datos;
+    }
 
     guardando = true;
     ponerCargando(boton, true);
     try {
-      await alGuardar(resultado.datos);
+      await alGuardar(datos);
     } catch (error) {
       guardando = false;
       ponerCargando(boton, false);
@@ -274,5 +363,5 @@ export function crearFormularioProducto({ inicial, ubicacionSugerida, textoBoton
   );
   actualizarUbicacion();
   actualizarCategoria();
-  return { formulario, boton };
+  return { formulario, boton, validar, vaciar, cargar, estaVacio };
 }

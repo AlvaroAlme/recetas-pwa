@@ -32,6 +32,10 @@ import { olvidarUsuario, usuarioActual, usuarioSabido } from './yo.js';
  * @property {() => void} [alSalir] La llamo cuando otra pantalla ocupa su
  *  sitio: para soltar lo que solo vale mientras se ve (la pantalla
  *  encendida del modo cocina, D-61).
+ * @property {() => Promise<boolean>} [antesDeSalir] La pregunto ANTES de
+ *  dejar la pantalla (D-69: productos apilados sin añadir). Si da false, me
+ *  quedo. Vale para navegar(), los enlaces, la flecha y el gesto Atrás, y el
+ *  Atrás del sistema (popstate, en el que vuelvo a poner la URL).
  */
 
 /**
@@ -167,6 +171,25 @@ let rutaPintada = null;
 let vistaPuesta = null;
 /** El camino pintado ahora: si no cambia (/?ubicacion=…), no animo. */
 let caminoPintado = null;
+/**
+ * La URL entera (con ?…) y el estado del historial de la pantalla pintada:
+ * si en un "popstate" la pantalla no deja salir, los vuelvo a poner (D-69).
+ */
+let urlPintada = null;
+let estadoPintado = null;
+
+/**
+ * ¿Me deja irme la pantalla de ahora? Sin antesDeSalir, siempre. Si no me
+ * deja, aviso con "vigia:salida-cancelada" (el gesto Atrás devuelve la
+ * pantalla a su sitio, que ya la había movido a medias).
+ * @returns {Promise<boolean>}
+ */
+async function puedoSalir() {
+  if (!vistaPuesta?.antesDeSalir) return true;
+  const puedo = await vistaPuesta.antesDeSalir();
+  if (!puedo) dispatchEvent(new CustomEvent('vigia:salida-cancelada'));
+  return puedo;
+}
 
 /**
  * true justo antes de que la flecha Atrás llame a history.back(): así, en el
@@ -277,6 +300,8 @@ async function pintar({ esPrimera = false, volviendo = false, sentido = null } =
   }
   rutaPintada = ruta;
   caminoPintado = location.pathname;
+  urlPintada = location.pathname + location.search;
+  estadoPintado = history.state;
   conTransicion(sentidoFinal, () => ponerVista(ruta, vista, { esPrimera, volviendo })).then(() => {
     if (miTurno === turno) vista.alMostrar?.();
   });
@@ -325,8 +350,11 @@ function ponerVista(ruta, vista, { esPrimera, volviendo }) {
  *   reemplazar: no deja la pantalla actual en el historial (tras guardar un
  *   formulario, para que "Atrás" no vuelva a él).
  *   mensaje: aviso de éxito que enseña la pantalla de destino.
+ * @returns {Promise<void>} Desde D-69 es async: primero pregunto a la pantalla
+ *   si me puedo ir (antesDeSalir). Quien llama no necesita esperarme.
  */
-export function navegar(url, { reemplazar = false, mensaje } = {}) {
+export async function navegar(url, { reemplazar = false, mensaje } = {}) {
+  if (!(await puedoSalir())) return;
   // "profundidad": cuántas pantallas de la app hay detrás de esta en el
   // historial. Así "Atrás" sabe si puede usar history.back() sin salir de la
   // app (2026-11-18). Al pasar de Entrar o Crear cuenta a la app, empiezo de
@@ -365,7 +393,8 @@ function profundidadActual() {
  * "Atrás" nunca saca de la app ni te devuelve a Entrar.
  * @param {string} porDefecto
  */
-export function volver(porDefecto) {
+export async function volver(porDefecto) {
+  if (!(await puedoSalir())) return;
   if (profundidadActual() > 0) {
     atrasConFlecha = true;
     history.back();
@@ -440,7 +469,17 @@ export function iniciarRouter(opciones) {
   rutas = opciones.rutas;
   pantallaNoExiste = opciones.noExiste;
   document.addEventListener('click', alPulsarEnlace);
-  window.addEventListener('popstate', () => {
+  window.addEventListener('popstate', async () => {
+    // El Atrás del sistema ya ha cambiado la URL. Si la pantalla no me deja
+    // irme (D-69), vuelvo a poner la suya y no pinto nada. Si ha sido mi
+    // flecha, ya pregunté en volver(): no pregunto otra vez.
+    if (!atrasConFlecha && vistaPuesta?.antesDeSalir && urlPintada) {
+      const desde = { url: urlPintada, estado: estadoPintado };
+      if (!(await puedoSalir())) {
+        history.pushState(desde.estado, '', desde.url);
+        return;
+      }
+    }
     // Estaba dentro de la app (con sesión) y el historial me devuelve a
     // Entrar o Crear cuenta: eso es "salir" sin cerrar sesión. Pasa con el
     // Atrás del navegador o del sistema, que no pasan por volver(). En vez
