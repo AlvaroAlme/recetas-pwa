@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 160" class="ilustracion">
+  <!-- Paso 3 (D-71): el ayudante, un blob con ojos como los avatares de la app (D-52),
+       con gorro de cocinero y una cuchara, diciendo que con lo que tienes sale un plato. -->
+  <g class="relleno" transform="translate(4 5)">
+    <path class="verde" fill="#a8cfa0" d="M48 150Q28 150 32 118Q36 86 68 82Q100 80 106 112Q112 150 86 150Z"/>
+    <path class="papel" fill="#fffbf3" d="M44 86Q34 64 52 60Q54 42 72 46Q86 36 96 54Q112 56 104 84Z"/>
+    <path class="papel" fill="#fffbf3" d="M118 8H210Q216 8 216 14V50Q216 56 210 56H140L126 68L130 56H118Q112 56 112 50V14Q112 8 118 8Z"/>
+  </g>
+  <!-- Los ojos y el texto van con currentColor: en oscuro se vuelven claros con el trazo. -->
+  <g class="relleno">
+    <ellipse fill="currentColor" cx="60" cy="110" rx="3.5" ry="5"/>
+    <ellipse fill="currentColor" cx="82" cy="110" rx="3.5" ry="5"/>
+    <circle class="coral" fill="#e8877b" cx="52" cy="122" r="4"/>
+    <circle class="coral" fill="#e8877b" cx="90" cy="122" r="4"/>
+    <g fill="currentColor" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="600" text-anchor="middle">
+      <text x="164" y="28">¡Con lo que tienes</text>
+      <text x="164" y="44">sale una crema!</text>
+    </g>
+  </g>
+  <g class="trazo" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path pathLength="1" d="M48 150Q28 150 32 118Q36 86 68 82Q100 80 106 112Q112 150 86 150Z"/>
+    <path pathLength="1" d="M44 86Q34 64 52 60Q54 42 72 46Q86 36 96 54Q112 56 104 84Z"/>
+    <path pathLength="1" d="M46 78Q74 86 104 76"/>
+    <path pathLength="1" d="M64 126Q71 132 78 126"/>
+    <path pathLength="1" d="M36 118Q22 110 20 94L16 76"/>
+    <ellipse pathLength="1" cx="15" cy="68" rx="5" ry="8"/>
+    <path pathLength="1" d="M118 8H210Q216 8 216 14V50Q216 56 210 56H140L126 68L130 56H118Q112 56 112 50V14Q112 8 118 8Z"/>
+  </g>
+</svg>

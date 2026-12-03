@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" class="ilustracion">
+  <!-- Instalar en Android, 2 (D-71): "Instalar aplicación" (un móvil con una flecha hacia abajo). -->
+  <g class="relleno" transform="translate(3 4)">
+    <rect class="mostaza" fill="#f5d38f" x="16" y="6" width="28" height="48" rx="6"/>
+  </g>
+  <g class="trazo" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <rect pathLength="1" x="16" y="6" width="28" height="48" rx="6"/>
+    <path pathLength="1" d="M30 16V36M22 28L30 36L38 28M24 44H36"/>
+  </g>
+</svg>

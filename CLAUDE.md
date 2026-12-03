@@ -82,9 +82,12 @@ y sin instalar; para quien la usaría; composición A (un iPhone con su
 captura real por paso), 4 pasos e "Instálala en tu smartphone" (iPhone o
 Android); "Tu cocina, bajo control" y textos con ejemplos de casa; estilo
 doodle + narrativa con scroll (los dibujos se trazan solos, el iPhone fijo
-cambia de captura; excepción a D-56 solo en la landing).
-**Siguiente:** fase 24, paso 2: los dibujos doodle (muestra al autor) y las
-capturas.
+en el centro con los pasos a un lado y otro; en el móvil, zoom a la
+notificación en el paso 2; ayudante con gorro en el 3; "Planifica la
+semana" en el 4; excepción a D-56 solo en la landing). Dibujos aprobados
+en dos demos animadas.
+**Siguiente:** fase 24, paso 2: pasar los dibujos a `web/img/landing/` y
+las capturas (cuenta de demostración de desarrollo).
 **Pendiente fuera del código:** subir DMARC a `p=quarantine` en Cloudflare
 a partir del 2026-12-09 (D-53) y borrar la regla amplia del firewall del PC
 (SEC-01).

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" class="ilustracion">
+  <!-- Instalar en Android, 1 (D-71): el menú ⋮ de Chrome (tres puntos en una pastilla). -->
+  <g class="relleno" transform="translate(3 4)">
+    <rect class="azul" fill="#8fb3c9" x="18" y="8" width="24" height="44" rx="8"/>
+  </g>
+  <g class="trazo" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <rect pathLength="1" x="18" y="8" width="24" height="44" rx="8"/>
+    <circle pathLength="1" cx="30" cy="20" r="2.5"/>
+    <circle pathLength="1" cx="30" cy="30" r="2.5"/>
+    <circle pathLength="1" cx="30" cy="40" r="2.5"/>
+  </g>
+</svg>

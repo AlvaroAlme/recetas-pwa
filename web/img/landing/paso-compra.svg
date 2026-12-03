@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 150" class="ilustracion">
+  <!-- Paso 1 (D-71): la bolsa del súper, con una barra de pan y una lechuga, y el ticket con su chispa. -->
+  <g class="relleno" transform="translate(4 5)">
+    <path class="mostaza" fill="#f5d38f" d="M30 60H110L104 140H36Z"/>
+    <path class="papel" fill="#fffbf3" d="M120 40H160V130L155 125L150 130L145 125L140 130L135 125L130 130L125 125L120 130Z"/>
+    <path class="verde" fill="#a8cfa0" d="M80 60q4-20 18-22q-2 14-10 22Z"/>
+  </g>
+  <g class="relleno">
+    <path class="coral" fill="#e8877b" d="M162 18l4 8l8 4l-8 4l-4 8l-4-8l-8-4l8-4Z"/>
+  </g>
+  <g class="trazo" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path pathLength="1" d="M30 60H110L104 140H36Z"/>
+    <path pathLength="1" d="M52 60Q52 38 70 38Q88 38 88 60"/>
+    <path pathLength="1" d="M58 60L46 22Q46 15 52 16Q57 18 66 58"/>
+    <path pathLength="1" d="M80 60q4-20 18-22q-2 14-10 22"/>
+    <path pathLength="1" d="M120 40H160V130L155 125L150 130L145 125L140 130L135 125L130 130L125 125L120 130Z"/>
+    <path pathLength="1" d="M128 56H152M128 68H146M128 80H152M128 98H138M146 98H152"/>
+    <path pathLength="1" d="M162 18l4 8l8 4l-8 4l-4 8l-4-8l-8-4l8-4Z"/>
+  </g>
+</svg>

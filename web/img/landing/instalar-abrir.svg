@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" class="ilustracion">
+  <!-- Instalar, 3 (D-71, iPhone y Android): "Ábrela", el icono de Stockpot en la pantalla de inicio. -->
+  <g class="relleno" transform="translate(3 4)">
+    <rect class="coral" fill="#e8877b" x="8" y="8" width="44" height="44" rx="12"/>
+  </g>
+  <g class="trazo" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <rect pathLength="1" x="8" y="8" width="44" height="44" rx="12"/>
+    <path pathLength="1" d="M20 32H40V39Q40 44 35 44H25Q20 44 20 39Z"/>
+    <path pathLength="1" d="M17 30H43M26 24q-3-3 0-6M34 24q-3-3 0-6"/>
+  </g>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 160" class="ilustracion">
+  <!-- Portada (D-71): la olla de Stockpot echando vapor, con una zanahoria y una cebolla. -->
+  <!-- Relleno, movido 4 y 5 px: como cuando se colorea a mano y no se clava la línea. -->
+  <g class="relleno" transform="translate(4 5)">
+    <path class="azul" fill="#8fb3c9" d="M50 80H150V124Q150 140 134 140H66Q50 140 50 124Z"/>
+    <path class="coral" fill="#e8877b" d="M50 98H150V110H50Z"/>
+    <path class="coral" fill="#e8877b" d="M176 140L188 98L200 104Z"/>
+    <circle class="verde" fill="#a8cfa0" cx="24" cy="128" r="12"/>
+  </g>
+  <!-- Detalles sin mover: el pomo de la tapa. -->
+  <g class="relleno">
+    <circle class="coral" fill="#e8877b" cx="100" cy="63" r="6"/>
+  </g>
+  <!-- Trazo: pathLength="1" hace que cada línea mida 1, para dibujarla con stroke-dashoffset. -->
+  <g class="trazo" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path pathLength="1" d="M50 80H150V124Q150 140 134 140H66Q50 140 50 124Z"/>
+    <path pathLength="1" d="M42 78Q100 56 158 78Z"/>
+    <circle pathLength="1" cx="100" cy="63" r="6"/>
+    <path pathLength="1" d="M50 92H38Q32 92 32 98Q32 104 38 104H50M150 92H162Q168 92 168 98Q168 104 162 104H150"/>
+    <path pathLength="1" d="M50 98H150M50 110H150"/>
+    <path pathLength="1" d="M80 46q-8-7 0-14q8-7 0-14M100 40q-8-7 0-14q8-7 0-14M120 46q-8-7 0-14q8-7 0-14"/>
+    <path pathLength="1" d="M176 140L188 98L200 104Z"/>
+    <path pathLength="1" d="M192 99q-2-12 6-16M196 101q6-10 16-8"/>
+    <circle pathLength="1" cx="24" cy="128" r="12"/>
+    <path pathLength="1" d="M24 116q2-10 10-12"/>
+  </g>
+</svg>

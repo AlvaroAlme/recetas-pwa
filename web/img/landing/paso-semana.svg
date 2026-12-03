@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" class="ilustracion">
+  <!-- Paso 4 (D-71): la semana en un calendario grande (de lunes a domingo, comida arriba
+       y cena abajo, un plato en cada hueco) y la lista de la compra, pequeña, en un pósit. -->
+  <g class="relleno" transform="translate(4 5)">
+    <rect class="azul" fill="#8fb3c9" x="10" y="24" width="150" height="112" rx="8"/>
+    <path class="mostaza" fill="#f5d38f" d="M154 100L188 96L191 132L157 136Z"/>
+  </g>
+  <g class="relleno">
+    <circle class="coral" fill="#e8877b" cx="21" cy="68" r="7"/>
+    <circle class="mostaza" fill="#f5d38f" cx="42" cy="68" r="7"/>
+    <circle class="verde" fill="#a8cfa0" cx="64" cy="68" r="7"/>
+    <circle class="coral" fill="#e8877b" cx="85" cy="68" r="7"/>
+    <circle class="verde" fill="#a8cfa0" cx="21" cy="113" r="7"/>
+    <circle class="coral" fill="#e8877b" cx="42" cy="113" r="7"/>
+    <circle class="mostaza" fill="#f5d38f" cx="64" cy="113" r="7"/>
+    <g fill="currentColor" font-family="system-ui, -apple-system, sans-serif" font-size="9" font-weight="700" text-anchor="middle">
+      <text x="21" y="41">L</text>
+      <text x="42" y="41">M</text>
+      <text x="64" y="41">X</text>
+      <text x="85" y="41">J</text>
+      <text x="106" y="41">V</text>
+      <text x="128" y="41">S</text>
+      <text x="149" y="41">D</text>
+    </g>
+  </g>
+  <g class="trazo" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <rect pathLength="1" x="10" y="24" width="150" height="112" rx="8"/>
+    <path pathLength="1" d="M40 16V32M130 16V32M10 46H160"/>
+    <path pathLength="1" d="M10 91H160M31 46V136M53 46V136M74 46V136M96 46V136M117 46V136M139 46V136"/>
+    <path pathLength="1" d="M100 112l4 4l8-9"/>
+    <path pathLength="1" d="M154 100L188 96L191 132L157 136Z"/>
+    <path pathLength="1" d="M162 108H180M163 117H178M164 126H181"/>
+  </g>
+</svg>

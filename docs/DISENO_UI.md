@@ -1380,9 +1380,9 @@ Pública; la abre el enlace del correo. Al cargar, `POST /api/auth/confirmar-ema
 │     haces una foto al ticket… │
 │   (ticket)  ┌──────┐          │  captura de Nuevo producto (o del ticket)
 │             └──────┘          │
-│ (2) Te avisa de lo que caduca │  captura de Usar pronto · (campana)
-│ (3) Cocina con lo que tienes  │  captura de una receta o del Ayudante · (sartén)
-│ (4) Planifica y compra        │  captura de Semana o de la Lista · (lista)
+│ (2) Te avisa de lo que caduca │  captura de Usar pronto + notificación · (nevera y campana)
+│ (3) Cocina con lo que tienes  │  captura del Ayudante · (el ayudante con gorro)
+│ (4) Planifica la semana       │  captura de Semana · (calendario y pósit)
 │ INSTÁLALA EN TU SMARTPHONE    │  h2
 │ Funciona desde el navegador…  │
 │ [ iPhone (iOS) ][ Android ]   │  dos botones (aria-pressed)
@@ -1393,18 +1393,35 @@ Pública; la abre el enlace del correo. Al cargar, `POST /api/auth/confirmar-ema
 │ Privacidad                    │  enlace a /privacidad
 └──────────────────────────────┘
 ```
-- Pantalla **pública** (`app--publica`, como Entrar): sin barra de pestañas ni cabecera de la app. Desde 48em, el titular y el iPhone del principio van uno al lado del otro, y los pasos alternan captura a la izquierda y a la derecha.
+- Pantalla **pública** (`app--publica`, como Entrar): sin barra de pestañas ni cabecera de la app. Desde 48em, el titular y la olla del principio van uno al lado del otro.
+- **"Cómo funciona" desde 48em (segunda demo, 2026-12-03):**
+  ```
+  ┌──────────────────────────────────────────────────────┐
+  │ 1                      ┌──────┐                      │
+  │ Apunta lo que          │      │      (bolsa y        │
+  │ compras                │iPhone│       ticket)        │
+  │ Vuelves del súper…     │ fijo │                      │
+  │                        │      │                      │
+  │      (nevera y         │      │                    2 │
+  │       campana)         └──────┘   Te avisa de lo que │
+  │                                   caduca…            │
+  └──────────────────────────────────────────────────────┘
+  ```
+  el iPhone, fijo (`sticky`) en el centro; los pasos pasan alternando de lado (impares a la izquierda, pares a la derecha) y el dibujo del paso activo aparece y se traza al otro lado del iPhone; el número de cada paso, grande, en Fraunces y `--color-tinte`.
 - **iPhone dibujado** con CSS (borde redondeado y la isla), con la captura dentro: `<picture>` con la de claro y, con `media="(prefers-color-scheme: dark)"`, la de oscuro; WebP de 375 px de ancho (y 750 para pantallas 2x), `loading="lazy"` salvo la primera; `alt` que dice qué enseña ("Inicio de Stockpot: lo que comes hoy y lo que caduca pronto").
 - **Dibujos estilo doodle:** SVG propios de trazo, como hechos a mano (`stroke-linecap: round`), con rellenos planos de la paleta de marca (D-59), `aria-hidden`, al lado de cada iPhone.
 - **Animación (D-71, excepción a D-56 solo aquí):**
   - cada dibujo **se traza solo** (`stroke-dasharray` + `stroke-dashoffset`, unos 800 ms) la primera vez que entra en pantalla; los rellenos aparecen con `opacity` al final; sin bucles;
-  - **narrativa con scroll desde 48em:** el iPhone se queda fijo (`position: sticky`) en una columna y los 4 pasos pasan por la otra; al llegar a cada paso, su captura aparece encima de la anterior (`opacity`, 300 ms); en el móvil, cada paso lleva su iPhone, que aparece (`opacity` + `translateY`) al entrar;
+  - **narrativa con scroll desde 48em:** el iPhone fijo del centro (arriba); al llegar a cada paso (la mitad a la vista), su captura aparece encima de la anterior (`opacity`, 300 ms) y su dibujo, al otro lado; en el móvil, cada paso lleva su iPhone, que aparece (`opacity` + `translateY` de 24 px, 300 ms) al entrar;
+  - **paso 2, zoom a la notificación (móvil):** el iPhone va dentro de una caja con `overflow: hidden`; medio segundo después de aparecer, `scale(1.8)` con `transform-origin` arriba en el centro, cae la notificación (una tarjeta con el icono, "STOCKPOT · AHORA", "Las espinacas caducan hoy" y "¿Una crema para cenar?", que baja con `translateY` y `opacity`, 350 ms, `--curva-salida`) y vuelve a `scale(1)`; unos 3,4 s en total, con `--curva-suave`; en el ordenador, la notificación baja en el iPhone fijo al llegar al paso 2, sin zoom;
   - con `animation-timeline: view()` donde lo haya (Safari 26) y, si no, un IntersectionObserver que añade la clase `--visto`; sin paquetes;
-  - con "Reducir movimiento", todo sale ya dibujado y en su sitio.
-- **Los pasos** llevan su número en un círculo con tinte (`--color-tinte` y `--color-sobre-tinte`); son una lista ordenada (`<ol>`).
+  - con "Reducir movimiento", todo sale ya dibujado y en su sitio, sin zoom y con la notificación ya encima.
+- **El ayudante del paso 3:** un blob con ojos (como los avatares de D-52), relleno verde, con gorro de cocinero, mofletes coral y una cuchara; en un bocadillo, "¡Con lo que tienes sale una crema!" (texto del SVG, decorativo: el párrafo del paso dice lo mismo).
+- **Paso 4, la semana:** el dibujo es un calendario grande (L a D, comida y cena, un plato en cada hueco) con la lista como un pósit pequeño en la esquina; la captura es Semana, y la lista solo asoma en una etiqueta pequeña ("Lista de la compra · 4").
+- **Los pasos** son una lista ordenada (`<ol>`); su número va grande, en Fraunces y `--color-tinte` (decorativo: el `<ol>` ya numera).
 - **Instalar:** dos botones (`aria-pressed`) con iPhone (iOS) y Android; sale marcado el del móvil con el que entras (por el `userAgent`; en el ordenador, iPhone) y el otro queda a un toque.
 - **Títulos** (`h1`–`h3`) con `--color-texto`, que se lean en claro y en oscuro.
-- **Textos cercanos, con ejemplos de casa** (aprobados en la segunda vista previa): paso 2 "¿Esas espinacas del fondo? Te avisa a tiempo, para que acaben en el plato y no en la basura."; paso 3 "Abres la nevera y no se te ocurre nada: el Ayudante te propone un plato con lo que hay."; paso 4 "Decide qué coméis esta semana. Cuando se acaba la leche, se apunta sola en la lista de la compra."
+- **Textos cercanos, con ejemplos de casa** (aprobados en la segunda vista previa): paso 2 "¿Esas espinacas del fondo? Te avisa a tiempo, para que acaben en el plato y no en la basura."; paso 3 "Abres la nevera y no se te ocurre nada: el Ayudante mira lo que hay y te propone un plato."; paso 4, "Planifica la semana": "Decide qué coméis cada día y Stockpot apunta en la lista lo que falta."
 
 #### P-17 · Invitar / unirse — `/hogar/invitar` · `/hogar/unirse` · E-2
 ```
