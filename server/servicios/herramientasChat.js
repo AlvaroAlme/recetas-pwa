@@ -39,6 +39,14 @@ export const MAX_HUECOS_PROPUESTA = 14;
 export const RESULTADO_TARJETA = 'Tarjeta enseñada. La persona decide si la guarda: no digas que ya está guardada.';
 
 /**
+ * Lo que le digo cuando le paso recetas con su recetaId (D-72): el id es
+ * para proponer_huecos, no para la persona (escribía "(receta 39)"). Va en
+ * el resultado de la herramienta y no en las instrucciones ni en las
+ * definiciones, que no cambian nunca (D-51).
+ */
+export const NOTA_RECETA_ID = 'recetaId es un dato interno: úsalo solo en proponer_huecos y no lo escribas nunca en tu respuesta.';
+
+/**
  * "Esto, o null". Con strict, Claude rellena SIEMPRE todos los campos: los
  * opcionales los pido así y él pone null cuando no hay nada.
  * @param {object} esquema
@@ -169,13 +177,18 @@ export function resumirInventario({ productos, tuppers }, hoy) {
  * que no crea que no existen. Con los minutos, la dificultad y la favorita
  * (D-64): así puede elegir una rápida ("¿Qué hago en 20 minutos?") o una
  * que a la casa le gusta.
+ *
+ * El id sale como recetaId, el mismo nombre que en proponer_huecos, y con
+ * NOTA_RECETA_ID delante: así sabe para qué es y no se lo enseña a la
+ * persona (D-72).
  * @param {{ id: number, nombre: string, raciones: number | null, minutos: number | null, dificultad: string | null, favorita: boolean, ingredientes: any[] }[]} recetas Ya recortadas.
  * @param {number} total Las que tiene la casa en total.
  */
 export function resumirRecetas(recetas, total) {
   const resumen = {
+    nota: NOTA_RECETA_ID,
     recetas: recetas.map(({ id, nombre, raciones, minutos, dificultad, favorita, ingredientes }) => ({
-      id,
+      recetaId: id,
       nombre,
       raciones,
       minutos,
@@ -206,13 +219,13 @@ export function leerLunesPedido(entrada, hoy) {
 
 /**
  * Un hueco para el modelo: "libre", "fuera de casa" (con su nota) o lo que
- * hay, con su grupo.
+ * hay, con su grupo. La receta, con recetaId como en leer_recetas (D-72).
  * @param {any | undefined} hueco
  */
 function describirHueco(hueco) {
   if (!hueco) return 'libre';
   if (hueco.fueraDeCasa) return { fueraDeCasa: true, nota: hueco.texto };
-  if (hueco.receta) return { receta: hueco.receta, grupo: hueco.grupo };
+  if (hueco.receta) return { receta: { recetaId: hueco.receta.id, nombre: hueco.receta.nombre }, grupo: hueco.grupo };
   return { plato: hueco.texto, grupo: hueco.grupo };
 }
 
@@ -240,6 +253,8 @@ export function resumirSemana(lunes, huecos, hoy) {
   });
   return {
     hoy,
+    // La nota solo si alguna comida es una receta guardada (D-72).
+    ...(huecos.some((hueco) => hueco.receta) ? { nota: NOTA_RECETA_ID } : {}),
     semana: textoSemana(lunes),
     dias,
     equilibrio: objetivos.map(({ etiqueta, texto, estado, consejo }) => ({ grupo: etiqueta, veces: texto, estado, ...(consejo ? { consejo } : {}) })),

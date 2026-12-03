@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import {
   DEFINICIONES,
   MAX_HUECOS_PROPUESTA,
+  NOTA_RECETA_ID,
   fechasDePropuesta,
   leerLunesPedido,
   resumirInventario,
@@ -119,13 +120,18 @@ describe('resumirRecetas()', () => {
     ingredientes: [{ nombre: 'Huevos', cantidad: 4, unidad: 'unidades' }],
   };
 
-  it('con el id para poder usarla en el cuadrante, y sin aviso si están todas', () => {
-    assert.deepEqual(resumirRecetas([receta], 1), { recetas: [receta] });
+  it('con el id como recetaId para poder usarla en el cuadrante, y sin aviso si están todas', () => {
+    const { id, ...resto } = receta;
+    assert.deepEqual(resumirRecetas([receta], 1), { nota: NOTA_RECETA_ID, recetas: [{ recetaId: id, ...resto }] });
   });
 
   it('con los minutos, la dificultad y la favorita, pero sin el origen ni la fecha (D-64)', () => {
     const [resumida] = resumirRecetas([{ ...receta, origen: 'ayudante', createdAt: new Date() }], 1).recetas;
-    assert.deepEqual(Object.keys(resumida), ['id', 'nombre', 'raciones', 'minutos', 'dificultad', 'favorita', 'ingredientes']);
+    assert.deepEqual(Object.keys(resumida), ['recetaId', 'nombre', 'raciones', 'minutos', 'dificultad', 'favorita', 'ingredientes']);
+  });
+
+  it('la nota le dice que recetaId no se escribe en la respuesta (D-72)', () => {
+    assert.match(resumirRecetas([], 0).nota, /recetaId.*proponer_huecos.*no lo escribas/);
   });
 
   it('avisa si hay más de las que ve', () => {
@@ -175,8 +181,14 @@ describe('resumirSemana()', () => {
   it('libre, plato, receta y "fuera de casa" con su nota', () => {
     assert.deepEqual(semana.dias[0].comida, { plato: 'Lentejas', grupo: 'legumbres' });
     assert.equal(semana.dias[0].cena, 'libre');
-    assert.deepEqual(semana.dias[1].comida, { receta: { id: 4, nombre: 'Pollo asado' }, grupo: 'carne_blanca' });
+    assert.deepEqual(semana.dias[1].comida, { receta: { recetaId: 4, nombre: 'Pollo asado' }, grupo: 'carne_blanca' });
     assert.deepEqual(semana.dias[4].cena, { fueraDeCasa: true, nota: 'Comida aniversario' });
+  });
+
+  it('con la nota del recetaId solo si alguna comida es una receta (D-72)', () => {
+    assert.equal(semana.nota, NOTA_RECETA_ID);
+    const sinRecetas = huecos.filter((hueco) => !hueco.receta);
+    assert.equal('nota' in resumirSemana('2026-11-16', sinRecetas, HOY), false);
   });
 
   it('marca los días pasados', () => {

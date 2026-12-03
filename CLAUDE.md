@@ -122,7 +122,9 @@ larga que había aquí se resumió al cerrar la fase 21.
   mensaje (`bloqueFecha()`). `llamarClaude()` usa la beta
   `thinking-binding-controls-2026-08-01` con `drop_block` para que las
   conversaciones viejas sigan si cambian las herramientas. `claude-sonnet-5-5`,
-  `@anthropic-ai/sdk` 1.4.0 fija.
+  `@anthropic-ai/sdk` 1.4.0 fija. Los ids de receta le llegan como
+  `recetaId` con `NOTA_RECETA_ID` en el resultado, para que no los escriba
+  (D-72): lo que se le avisa va en los resultados, no en las instrucciones.
 - **Animaciones (D-56):** solo `transform`/`opacity`, 150 a 300 ms, nada con
   "Reducir movimiento"; View Transitions solo en lo que navega la app.
 - **Lista (D-54):** `claveNombre()` decide si dos nombres son lo mismo; el
