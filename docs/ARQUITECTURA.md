@@ -2058,7 +2058,35 @@ herramientas y las instrucciones del chat no cambian.
     cuenta de desarrollo demo@prueba.test (Lucía), creada con la API;
   - la del Ayudante es una respuesta real (una pregunta, con permiso del
     autor); escribía "(receta 39)", el id interno de la receta, y se quitó
-    solo en la imagen; el fallo se trata aparte.
+    solo en la imagen; el fallo se trata aparte (D-72).
+- **Paso 3, hecho el 2026-12-03 (pendiente del "ok" del autor):**
+  - `pantallaPortada()` en `app.js` decide qué sale en `/`: sin usuario
+    sabido y sin instalar, pide `/api/yo` con `irAEntrar: false` (opción
+    nueva de `api.get`, para que el 401 no lleve a Entrar); con 401, la
+    landing; con sesión o sin red, Inicio;
+  - `pantallas/landing.js` (la Vista lleva `portada: true`: el router la
+    trata como pública y sin cabecera ni pestañas, `app--portada`) y
+    `componentes/ilustraciones.js`, que mete cada SVG en la página con
+    `fetch` + `DOMParser` + `importNode` (sin `innerHTML`, SEC-07) para que
+    el CSS llegue a sus líneas;
+  - `css/landing.css`: primero el móvil (un iPhone por paso y el zoom del
+    paso 2 dentro de una "ventana" con `overflow: hidden`) y desde 48em el
+    escenario `sticky` con el iPhone fijo y las capturas apiladas;
+  - **diferencia con lo escrito arriba:** no uso `animation-timeline:
+    view()`, solo el IntersectionObserver. `view()` ata la animación al
+    scroll (va y vuelve con el dedo) y aquí cada animación pasa una vez;
+    el observer pone `.visto` y no la quita. El "paso activo" del ordenador
+    es otro observer con una franja en el centro (`rootMargin: '-45% 0px
+    -45% 0px'`);
+  - `sw.js` (`app-v69`): `landing.css`, los dos JS y los 10 SVG en
+    `ARCHIVOS`; las capturas, no (unos 900 KB para quien ya tiene la app);
+  - `herramientas/capturasLanding.js`: `cuenta` crea a Lucía con la API y
+    `webp` pasa `capturas-originales/*.png` a WebP; las capturas en sí se
+    hacen con Playwright (los ajustes, en el comentario del archivo);
+  - probado: 346 pruebas; landing a 375 y 1280 px en claro y en oscuro;
+    axe sin problemas en los cuatro casos y sin errores de CSP; "Reducir
+    movimiento" lo deja todo puesto; Android marca Android y el botón
+    cambia; con sesión `/` es Inicio; "Crear cuenta" y la flecha atrás.
 
 **Hecho cuando:**
 - en un navegador sin sesión, `/` enseña la landing, y "Crear cuenta" y

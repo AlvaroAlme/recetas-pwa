@@ -90,8 +90,16 @@ en dos demos animadas.
 (raíz `class="ilustracion"`: `.dibujo` ya es de D-65) y las 5 capturas
 (Inicio, Nuevo producto, Usar pronto, Ayudante y Semana) en claro y oscuro,
 en WebP de 375 y 750 px, de la cuenta de Lucía. En la del Ayudante se quitó
-"(receta 39)" solo en la imagen (el fallo va en su propia sesión).
-**Siguiente:** fase 24, paso 3: la pantalla, Inicio sin sesión, CSS y `sw.js`.
+"(receta 39)" solo en la imagen (el fallo, arreglado en D-72).
+**Fase 24, paso 3: escrito y probado en local** (2026-12-03, falta el "ok"
+del autor): `pantallaPortada()` en `app.js` (sin sesión ni instalar, la
+landing; `api.get(ruta, { irAEntrar: false })`), `pantallas/landing.js`
+(Vista con `portada: true`), `componentes/ilustraciones.js` (SVG dentro de
+la página con DOMParser), `css/landing.css`, `sw.js` en `app-v69` y
+`herramientas/capturasLanding.js` (`cuenta` y `webp`). Solo
+IntersectionObserver, sin `view()` (cada animación, una vez): pendiente de
+que el autor lo apruebe, porque D-71 decía `view()`.
+**Siguiente:** fase 24, paso 4: desplegar y probar en el iPhone.
 **Pendiente fuera del código:** subir DMARC a `p=quarantine` en Cloudflare
 a partir del 2026-12-09 (D-53) y borrar la regla amplia del firewall del PC
 (SEC-01).

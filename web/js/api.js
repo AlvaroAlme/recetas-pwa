@@ -70,10 +70,12 @@ export class ErrorApi extends Error {
  * @param {string} metodo 'GET', 'POST'…
  * @param {string} ruta Lo que va detrás de /api, por ejemplo '/productos/2'.
  * @param {unknown} [cuerpo] Lo que mando como JSON (solo POST, PUT y PATCH).
+ * @param {{ irAEntrar?: boolean }} [extra] irAEntrar: false para preguntar
+ *   si hay sesión sin que un 401 me lleve a Entrar (la landing, D-71).
  * @returns {Promise<any>}
  * @throws {ErrorApi}
  */
-async function peticion(metodo, ruta, cuerpo) {
+async function peticion(metodo, ruta, cuerpo, { irAEntrar = true } = {}) {
   /** @type {RequestInit} */
   const opciones = {
     method: metodo,
@@ -126,7 +128,7 @@ async function peticion(metodo, ruta, cuerpo) {
   // Si el cuerpo no es JSON (no debería pasar en /api), sigo con null.
   const datos = await respuesta.json().catch(() => null);
 
-  if (!respuesta.ok) throw await errorDeRespuesta(respuesta, datos);
+  if (!respuesta.ok) throw await errorDeRespuesta(respuesta, datos, irAEntrar);
   return datos;
 }
 
@@ -163,13 +165,14 @@ function errorSinRespuesta(error) {
  * del servidor (§5.1). Si es que no hay sesión, además llevo a Entrar.
  * @param {Response} respuesta
  * @param {any} datos El JSON de la respuesta (o null).
+ * @param {boolean} [irAEntrar] false: el 401 solo es un error, sin ir a Entrar.
  * @returns {Promise<ErrorApi>}
  */
-async function errorDeRespuesta(respuesta, datos) {
+async function errorDeRespuesta(respuesta, datos, irAEntrar = true) {
   const error = datos?.error;
   // Sin sesión (o caducada): a Entrar, y al entrar vuelvo aquí (DISENO_UI §5.3).
   // Solo con SIN_SESION: el 401 del login ("contraseña mal") NO es esto.
-  if (respuesta.status === 401 && error?.codigo === 'SIN_SESION' && location.pathname !== '/entrar') {
+  if (irAEntrar && respuesta.status === 401 && error?.codigo === 'SIN_SESION' && location.pathname !== '/entrar') {
     // Apunto dónde estaba ANTES de esperar: mientras borro la copia, otra
     // petición que también ha dado 401 puede haberme llevado ya a Entrar.
     const volver = location.pathname + location.search;
@@ -306,7 +309,7 @@ function avisarEscritura(ok) {
 
 /** Atajos para cada método. "delete" es palabra reservada: lo llamo borrar. */
 export const api = {
-  get: (ruta) => peticion('GET', ruta),
+  get: (ruta, extra) => peticion('GET', ruta, undefined, extra),
   post: (ruta, cuerpo) => escribir('POST', ruta, cuerpo),
   // Un POST que hace la app sola, no la persona (sincronizar el calendario al
   // abrir Semana, D-67): sin el aviso "vigia:escritura", o el avatar se

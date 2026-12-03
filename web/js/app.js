@@ -3,11 +3,13 @@
  * También registro el Service Worker (sw.js), que guarda la app para abrirla sin red.
  */
 import { RECETAS_TIPICAS } from '/compartido/recetasTipicas.js';
-import { escucharInstalacion } from './avisos.js';
+import { api, ErrorApi } from './api.js';
+import { escucharInstalacion, estaInstalada } from './avisos.js';
 import { iniciarConexion } from './conexion.js';
 import { iniciarGestoAtras } from './gestoAtras.js';
 import { logError } from './log.js';
 import { iniciarRouter } from './router.js';
+import { ponerUsuario, usuarioSabido } from './yo.js';
 import { pantallaAyudante } from './pantallas/ayudante.js';
 import { pantallaBienvenida } from './pantallas/bienvenida.js';
 import { pantallaBorrarCuenta } from './pantallas/borrarCuenta.js';
@@ -18,6 +20,7 @@ import { pantallaEditarReceta } from './pantallas/editarReceta.js';
 import { pantallaEntrar } from './pantallas/entrar.js';
 import { pantallaInicio } from './pantallas/inicio.js';
 import { pantallaInventario } from './pantallas/inventario.js';
+import { pantallaLanding } from './pantallas/landing.js';
 import { pantallaInvitar } from './pantallas/invitar.js';
 import { pantallaLista } from './pantallas/lista.js';
 import { pantallaNoExiste } from './pantallas/noExiste.js';
@@ -48,6 +51,27 @@ import { pantallaUnirse } from './pantallas/unirse.js';
 /** Un id de la URL tiene que ser un entero positivo, como en el servidor. */
 const ES_ID = /^[1-9]\d*$/;
 
+/**
+ * Lo que sale en "/" (D-71). Con sesión, Inicio. Sin sesión, la landing,
+ * que es para quien aún no conoce Stockpot. Si la app está instalada no la
+ * enseño nunca: quien la instaló ya la conoce, y sin sesión le toca Entrar
+ * (eso lo hace Inicio solo, con el 401 de siempre).
+ * @returns {Promise<import('./router.js').Vista>}
+ */
+async function pantallaPortada() {
+  if (!usuarioSabido() && !estaInstalada()) {
+    try {
+      // irAEntrar: false, porque aquí el 401 no es un error: es la respuesta
+      // a "¿hay sesión?". Si no lo apago, api.js me llevaría a /entrar.
+      ponerUsuario((await api.get('/yo', { irAEntrar: false })).usuario);
+    } catch (error) {
+      if (error instanceof ErrorApi && error.estado === 401) return pantallaLanding();
+      // Sin conexión u otro fallo: sigo con Inicio, que ya sabe qué hacer.
+    }
+  }
+  return pantallaInicio();
+}
+
 iniciarConexion();
 // Antes que el router: "beforeinstallprompt" puede llegar nada más cargar.
 escucharInstalacion();
@@ -64,7 +88,8 @@ iniciarRouter({
     { patron: '/confirmar-email', publica: true, pantalla: pantallaConfirmarEmail },
     // Privadas: si no hay sesión, la API da 401 y api.js lleva a /entrar.
     // Inicio (P-32, D-62): la portada "Hoy". El inventario completo, en su pestaña.
-    { patron: '/', pestana: '/', pantalla: pantallaInicio },
+    // Sin sesión y sin instalar, en "/" sale la landing (P-36, D-71).
+    { patron: '/', pestana: '/', pantalla: pantallaPortada },
     { patron: '/inventario', pestana: '/inventario', pantalla: pantallaInventario },
     // La lista de la compra del hogar (P-30, D-54): quinta pestaña.
     { patron: '/lista', pestana: '/lista', pantalla: pantallaLista },

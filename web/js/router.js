@@ -36,6 +36,9 @@ import { olvidarUsuario, usuarioActual, usuarioSabido } from './yo.js';
  *  dejar la pantalla (D-69: productos apilados sin añadir). Si da false, me
  *  quedo. Vale para navegar(), los enlaces, la flecha y el gesto Atrás, y el
  *  Atrás del sistema (popstate, en el que vuelvo a poner la URL).
+ * @property {boolean} [portada] La landing (D-71): la ruta "/" es privada,
+ *  pero sin sesión pinta esta vista, que es pública, sin cabecera ni
+ *  pestañas y a todo lo ancho. Lo decide la pantalla al pintarse, no la ruta.
  */
 
 /**
@@ -167,6 +170,11 @@ function crearEnlacePerfil() {
 
 /** La ruta que está pintada ahora (para saber si paso de pestaña a pestaña). */
 let rutaPintada = null;
+/**
+ * ¿Lo pintado ahora es público (Entrar, Crear cuenta, la landing)? No basta
+ * con rutaPintada.publica: "/" es privada, pero sin sesión es la landing (D-71).
+ */
+let pintadaPublica = false;
 /** La vista que está puesta ahora: al cambiar, llamo a su alSalir. */
 let vistaPuesta = null;
 /** El camino pintado ahora: si no cambia (/?ubicacion=…), no animo. */
@@ -317,20 +325,26 @@ function ponerVista(ruta, vista, { esPrimera, volviendo }) {
   // La pantalla que se va, antes de quitarla.
   vistaPuesta?.alSalir?.();
   vistaPuesta = vista;
+  // La landing (D-71) va en "/", que es una pestaña: la trato como pública.
+  const publica = Boolean(ruta.publica || vista.portada);
+  const pestana = publica ? undefined : ruta.pestana;
+  pintadaPublica = publica;
   ponerTitulo(vista.titulo, vista.tituloVisible);
   $('pantalla').replaceChildren(vista.contenido);
   $('accion-cabecera').replaceChildren(
     ...(vista.accion ? [vista.accion] : []),
-    ...(ruta.pestana ? [crearEnlacePerfil()] : [])
+    ...(pestana ? [crearEnlacePerfil()] : [])
   );
   $('atras-cabecera').replaceChildren(...(vista.atras ? [crearAtras(vista.atras)] : []));
   $('pie-interior').replaceChildren(...(vista.pie ?? []));
   $('pie').hidden = !vista.pie;
 
-  document.querySelector('.app').classList.toggle('app--secundaria', !ruta.pestana);
-  document.querySelector('.app').classList.toggle('app--publica', Boolean(ruta.publica));
+  const app = document.querySelector('.app');
+  app.classList.toggle('app--secundaria', !pestana);
+  app.classList.toggle('app--publica', publica);
+  app.classList.toggle('app--portada', Boolean(vista.portada));
   for (const enlace of document.querySelectorAll('.navegacion a')) {
-    if (enlace.getAttribute('href') === ruta.pestana) {
+    if (enlace.getAttribute('href') === pestana) {
       enlace.setAttribute('aria-current', 'page');
     } else {
       enlace.removeAttribute('aria-current');
@@ -362,7 +376,7 @@ export async function navegar(url, { reemplazar = false, mensaje } = {}) {
   const actual = profundidadActual();
   const vaALaApp = !buscar(new URL(url, location.origin).pathname).ruta.publica;
   let profundidad;
-  if (rutaPintada?.publica && vaALaApp) profundidad = 0;
+  if (pintadaPublica && vaALaApp) profundidad = 0;
   else profundidad = reemplazar ? actual : actual + 1;
   const estado = { profundidad, mensaje };
   if (reemplazar) {
@@ -484,7 +498,7 @@ export function iniciarRouter(opciones) {
     // Entrar o Crear cuenta: eso es "salir" sin cerrar sesión. Pasa con el
     // Atrás del navegador o del sistema, que no pasan por volver(). En vez
     // de pintarla, cambio esa entrada por el inventario (2026-11-18).
-    if (rutaPintada && !rutaPintada.publica && ['/entrar', '/registro'].includes(location.pathname)) {
+    if (rutaPintada && !pintadaPublica && ['/entrar', '/registro'].includes(location.pathname)) {
       atrasConFlecha = false;
       history.replaceState({ profundidad: 0 }, '', '/');
       pintar({ volviendo: true });

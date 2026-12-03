@@ -31,3 +31,7 @@ audit/*.json
 # Fotos de temporada (fase 19, D-66): las originales descargadas y la galería
 # para elegirlas. Solo se suben las WebP de web/img/temporada/.
 fotos-originales/
+
+# Capturas de la landing (fase 24, D-71): los PNG de 750 × 1624. Solo se
+# suben las WebP de web/img/landing/ (herramientas/capturasLanding.js).
+capturas-originales/

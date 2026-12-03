@@ -7,7 +7,7 @@
  * el navegador ve que este archivo es distinto, instala el nuevo y borra la
  * caché vieja.
  */
-const VERSION = 'app-v68';
+const VERSION = 'app-v69';
 
 /** La copia de las respuestas de la API. Mismo nombre que en api.js. */
 const CACHE_API = 'api-v1';
@@ -25,6 +25,7 @@ const ARCHIVOS = [
   '/css/tokens.css',
   '/css/base.css',
   '/css/componentes.css',
+  '/css/landing.css',
   '/js/app.js',
   '/js/api.js',
   '/js/archivoTicket.js',
@@ -45,6 +46,7 @@ const ARCHIVOS = [
   '/js/componentes/formularioReceta.js',
   '/js/componentes/hueco.js',
   '/js/componentes/iconos.js',
+  '/js/componentes/ilustraciones.js',
   '/js/componentes/lineaTicket.js',
   '/js/componentes/dibujos.js',
   '/js/componentes/menuFiltro.js',
@@ -71,6 +73,7 @@ const ARCHIVOS = [
   '/js/pantallas/entrar.js',
   '/js/pantallas/inicio.js',
   '/js/pantallas/inventario.js',
+  '/js/pantallas/landing.js',
   '/js/pantallas/invitar.js',
   '/js/pantallas/lista.js',
   '/js/pantallas/noExiste.js',
@@ -126,6 +129,13 @@ const ARCHIVOS = [
   // se guardan la primera vez que se ven (guardarFoto).
   ...['navidad', 'semana_santa', 'todos_los_santos', 'primavera', 'verano', 'otono', 'invierno', 'banner-productos'].flatMap(
     (clave) => [`/img/temporada/${clave}-600.webp`, `/img/temporada/${clave}-1200.webp`]
+  ),
+  // Fase 24 (D-71): los dibujos de la landing (unos 30 KB), porque app.js
+  // importa landing.js y el JS tiene que estar entero sin red. Las capturas
+  // (unos 900 KB) no: la landing es para quien aún no tiene la app, y eso
+  // pasa con red; sin red, el <img> se queda vacío y no rompe nada.
+  ...['olla', 'paso-compra', 'paso-caduca', 'paso-ayudante', 'paso-semana', 'instalar-compartir', 'instalar-anadir', 'instalar-abrir', 'instalar-menu', 'instalar-descargar'].map(
+    (nombre) => `/img/landing/${nombre}.svg`
   ),
 ];
 
