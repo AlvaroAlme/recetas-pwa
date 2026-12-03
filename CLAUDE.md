@@ -86,8 +86,12 @@ en el centro con los pasos a un lado y otro; en el móvil, zoom a la
 notificación en el paso 2; ayudante con gorro en el 3; "Planifica la
 semana" en el 4; excepción a D-56 solo en la landing). Dibujos aprobados
 en dos demos animadas.
-**Siguiente:** fase 24, paso 2: pasar los dibujos a `web/img/landing/` y
-las capturas (cuenta de demostración de desarrollo).
+**Fase 24, paso 2: hecho** (2026-12-03): los 10 SVG en `web/img/landing/`
+(raíz `class="ilustracion"`: `.dibujo` ya es de D-65) y las 5 capturas
+(Inicio, Nuevo producto, Usar pronto, Ayudante y Semana) en claro y oscuro,
+en WebP de 375 y 750 px, de la cuenta de Lucía. En la del Ayudante se quitó
+"(receta 39)" solo en la imagen (el fallo va en su propia sesión).
+**Siguiente:** fase 24, paso 3: la pantalla, Inicio sin sesión, CSS y `sw.js`.
 **Pendiente fuera del código:** subir DMARC a `p=quarantine` en Cloudflare
 a partir del 2026-12-09 (D-53) y borrar la regla amplia del firewall del PC
 (SEC-01).
@@ -196,6 +200,10 @@ porque este archivo es público):
   productos; sin recetas, tuppers ni huecos desde el 2026-12-02).
 - carla@prueba.test, "tercera clave larga": miembro de "Casa de Ana".
 - dani@prueba.test, "cuarta clave larga": propietario de "Casa de Bea" (vacía).
+- demo@prueba.test, "quinta clave larga": Lucía, la cuenta de las capturas de
+  la landing (D-71): 16 productos, 7 recetas, la semana del 30-11 al 6-12, 4
+  cosas en la lista y una conversación con el Ayudante. No borrarla: sirve
+  para rehacer las capturas.
 
 ## Trabajo en dos equipos
 Trabajo desde el sobremesa (Windows) y el portátil. Al empezar la sesión

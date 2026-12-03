@@ -2044,6 +2044,21 @@ herramientas y las instrucciones del chat no cambian.
 - Pasos: 1 documentación (D-71 y P-36; hecho el 2026-12-03); 2 los dibujos
   (muestra para el autor) y las capturas; 3 la pantalla, Inicio sin sesión,
   CSS y `sw.js`; 4 desplegar e iPhone.
+- **Paso 2, hecho el 2026-12-03:**
+  - los 10 SVG en `web/img/landing/` (`olla`, `paso-compra`,
+    `paso-caduca`, `paso-ayudante`, `paso-semana` e `instalar-*`): tres
+    capas (`relleno` movido 4 y 5 px, detalles y `trazo` con
+    `pathLength="1"`), colores con valor fijo y clase (`azul`, `coral`,
+    `mostaza`, `verde`, `papel`) para cambiarlos en oscuro, y el trazo con
+    `currentColor`; la raíz es `class="ilustracion"` porque `.dibujo` ya es
+    el círculo de las categorías (D-65);
+  - las capturas, `captura-<pantalla>-<claro|oscuro>-<375|750>.webp`
+    (Inicio, Nuevo producto, Usar pronto, Ayudante y Semana), hechas con
+    Playwright a 375 × 812 (2x, `isMobile`, sin Service Worker) sobre la
+    cuenta de desarrollo demo@prueba.test (Lucía), creada con la API;
+  - la del Ayudante es una respuesta real (una pregunta, con permiso del
+    autor); escribía "(receta 39)", el id interno de la receta, y se quitó
+    solo en la imagen; el fallo se trata aparte.
 
 **Hecho cuando:**
 - en un navegador sin sesión, `/` enseña la landing, y "Crear cuenta" y
