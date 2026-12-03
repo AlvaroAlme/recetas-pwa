@@ -662,6 +662,25 @@ Trazo de 1,8 en una cuadrícula de 24 × 24, `fill: none`, `stroke: currentColor
 - **Botón grande** "Cocina con lo que caduca" con el número (principal, ancho, 56 px de alto, en el pie, por encima de la barra y sin taparla; el pie lleva el color de fondo, sin línea arriba): hace lo que hacía la tarjeta del Inventario (D-61), abrir el Ayudante con la pregunta escrita sin enviarla. Sin nada que usar pronto, no sale. La lista deja sitio abajo para que el botón no tape el último bloque.
 - Los datos se piden a la vez (inventario, plan de hoy y lista); si uno falla, su bloque dice "No se ha podido cargar" con "Reintentar" y los demás se ven igual.
 
+**Fase 23 (D-70): "Hoy comes" deslizante.** El bloque pasa a ser una tarjeta por día, de hoy a 6 días después:
+```
+│ ┌ HOY COMES ───────────────┐ │  h2: "Hoy comes", "Mañana comes" o "El viernes comes"
+│ │ (‹)  Hoy · miércoles 3 (›)│ │  flechas .boton-icono de 44 px; el día en el centro
+│ │ ┌───────────────────────┐ │ │
+│ │ │ Comida · Lentejas Tienes│ │  una tarjeta por día en una fila con scroll-snap:
+│ │ │ Cena · Sin planificar Elegir│  se desliza con el dedo, de una en una
+│ │ └───────────────────────┘ │ │
+│ │       ● ○ ○ ○ ○ ○ ○        │ │  puntos, aria-hidden (las flechas ya lo dicen)
+│ │ Ver la semana entera   >  │ │  → /semana/:lunes de hoy
+│ └──────────────────────────┘ │
+```
+- **Datos:** `GET /api/plan/dias?desde=hoy` (D-70) en vez de `GET /api/plan/:fecha`; cada día, igual que antes "Hoy comes": `nombrePlato()`, "Tienes todo" / "Te falta: …", "Fuera de casa" con su nota y, sin plato, "Sin planificar" con "Elegir" a `/plan/:fecha/:tipo`. Un plato lleva a `/plan/:fecha` de su día.
+- **El día:** "Hoy · miércoles 3", "Mañana · jueves 4" y luego "Viernes 5" (`textoDia()` de `compartido/plan.js`).
+- **Flechas:** "Día anterior" y "Día siguiente" (`aria-label`); en Hoy la de antes y en el último día la de después quedan con `aria-disabled` y tenues (no desaparecen, para que la otra no se mueva). Al pasar de día con ellas, la fila se desliza (`scrollTo` con `behavior: 'smooth'`; con "Reducir movimiento", `'auto'`). Un `solo-lector` con `aria-live="polite"` dice el día nuevo ("Viernes 5"), también al deslizar con el dedo.
+- **Puntos:** siete, el del día que se ve relleno (`--color-primario`), los demás con borde; 8 px, sin ser botones.
+- **Al volver:** el día se guarda en la entrada de Inicio del historial; con Atrás desde un día, la tarjeta vuelve a ese día sin deslizarse; al abrir la app o tocar la pestaña, Hoy.
+- Solo `transform` y `opacity` en lo que anima la app (D-56): el deslizamiento es el scroll nativo.
+
 #### P-05 · Nuevo / editar producto — `/producto/nuevo?ubicacion=` · `/producto/:id` · E-2
 ```
 ┌──────────────────────────────┐
