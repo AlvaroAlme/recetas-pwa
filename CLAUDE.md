@@ -77,8 +77,14 @@ dos fases en el iPhone (`app-v68`, `a71d6fd`; 344 pruebas):
   con las recetas completas en dos consultas; 7 tarjetas con
   `scroll-snap`, Hoy salvo al volver de un día (en `history.state`) y los
   días que no se ven con `inert`.
-**Siguiente:** nada planificado; ideas nuevas del autor (Versión 4), que
-empiezan, como la 3, con su D-xx y maquetas.
+**Fase 24 (Landing, D-71): paso 1 hecho** (2026-12-03): en `/` sin sesión
+y sin instalar; para quien la usaría; composición A (un iPhone con su
+captura real por paso), 4 pasos e "Instálala en tu smartphone" (iPhone o
+Android); "Tu cocina, bajo control" y textos con ejemplos de casa; estilo
+doodle + narrativa con scroll (los dibujos se trazan solos, el iPhone fijo
+cambia de captura; excepción a D-56 solo en la landing).
+**Siguiente:** fase 24, paso 2: los dibujos doodle (muestra al autor) y las
+capturas.
 **Pendiente fuera del código:** subir DMARC a `p=quarantine` en Cloudflare
 a partir del 2026-12-09 (D-53) y borrar la regla amplia del firewall del PC
 (SEC-01).

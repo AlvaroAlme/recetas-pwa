@@ -1968,6 +1968,78 @@ herramientas y las instrucciones del chat no cambian.
 - con "Reducir movimiento", el paso de un día a otro no se desliza;
 - axe sin problemas en Inicio, en claro y en oscuro, a 375 px.
 
+### Fase 24 — Landing: qué es Stockpot y cómo se usa (D-71, sin IA)
+- Pedida por el autor el 2026-12-03: una página que explique la app de
+  forma sencilla, con dibujos e ilustraciones, para **quien la usaría**
+  (nada técnico).
+- **Dónde:** en `/` cuando no hay sesión y la app **no** está instalada
+  (no `display-mode: standalone`); con sesión, `/` sigue siendo Inicio, y
+  la app instalada sin sesión sigue yendo a Entrar. Inicio pregunta antes
+  `GET /api/yo` (sin el salto automático a Entrar del 401) y, si no hay
+  sesión, pinta la landing (P-36) en la misma URL, como pantalla pública
+  (sin pestañas).
+- **Composición A** (elegida viendo dos maquetas): cabecera con la marca,
+  el titular, "Crear cuenta" y "Entrar", y un iPhone grande con Inicio;
+  **"Cómo funciona" en 4 pasos**, cada uno con su captura en un iPhone y un
+  dibujo al lado (1 apunta lo que compras, a mano o con el ticket; 2 te
+  avisa de lo que caduca; 3 cocina con lo que tienes, recetas y Ayudante;
+  4 planifica la semana y la lista se hace sola); **"Instálala en tu
+  smartphone"**, con dos botones, iPhone (iOS) y Android, y tres pasos
+  dibujados en cada uno (iPhone: Compartir en Safari › Añadir a pantalla
+  de inicio › ábrela; Android: el menú ⋮ de Chrome › Instalar aplicación ›
+  ábrela), con el sistema del móvil que entra ya marcado; y "Crear cuenta"
+  al final.
+- **Titular y textos** (elegidos viendo la segunda vista previa): "Tu
+  cocina, bajo control"; textos **cercanos, con ejemplos de casa**
+  ("¿Quedan huevos? ¿Caduca el yogur? Stockpot lo sabe antes que tú…",
+  "¿Esas espinacas del fondo? Te avisa a tiempo…"). Los títulos de las
+  secciones, con el color de texto de la app (en la primera maqueta
+  salían blancos en claro).
+- **Estilo animado: doodle + narrativa con scroll** (elegido el
+  2026-12-03 entre cuatro estilos: doodle que se dibuja, mascota olla,
+  capas planas con parallax y narrativa con scroll):
+  - **Doodle:** los dibujos son de trazo, como hechos a mano, con
+    rellenos planos de la paleta, y se dibujan solos (`stroke-dashoffset`)
+    la primera vez que entran en pantalla;
+  - **Narrativa con scroll:** desde 48em, el iPhone se queda fijo
+    (`position: sticky`) y su captura cambia (`opacity`) al llegar a cada
+    paso; en el móvil, cada paso lleva su iPhone, que aparece al entrar;
+  - con CSS (`animation-timeline: view()`, en Safari 26) y, donde no lo
+    haya, un IntersectionObserver que pone la clase; sin paquetes ni
+    Lottie;
+  - **excepción a D-56, solo en la landing:** el trazo dura unos 800 ms
+    (no 150 a 300) y se anima `stroke-dashoffset` además de `transform` y
+    `opacity`; cada animación pasa **una vez**, sin bucles; con "Reducir
+    movimiento", los dibujos y las capturas salen ya puestos.
+- **Capturas reales** de la app a 375 px, en claro y en oscuro
+  (`<picture>` con `prefers-color-scheme`), hechas con Playwright sobre una
+  cuenta de demostración de **desarrollo** con datos inventados, pasadas a
+  WebP con sharp (como las fotos de D-66). Sin paquetes nuevos.
+- **Dibujos nuevos en color**, en SVG propios con la paleta de marca
+  (D-59): la olla, una nevera abierta, el ticket, una campana, una sartén,
+  la lista con el calendario y los gestos de instalar. Se enseñan antes de
+  ponerlos.
+- Nada externo (CSP): ni fuentes, ni analítica, ni imágenes de fuera.
+- Pasos: 1 documentación (D-71 y P-36; hecho el 2026-12-03); 2 los dibujos
+  (muestra para el autor) y las capturas; 3 la pantalla, Inicio sin sesión,
+  CSS y `sw.js`; 4 desplegar e iPhone.
+
+**Hecho cuando:**
+- en un navegador sin sesión, `/` enseña la landing, y "Crear cuenta" y
+  "Entrar" llevan a su pantalla;
+- con sesión, `/` es Inicio como antes, y la app instalada sin sesión va a
+  Entrar;
+- las capturas se ven en claro o en oscuro según el sistema;
+- se lee bien a 375 px y en el ordenador; los dibujos son decorativos
+  (`alt=""` / `aria-hidden`) y las capturas tienen un `alt` que dice qué
+  enseñan;
+- los dibujos se trazan al entrar en pantalla una sola vez, desde 48em el
+  iPhone fijo cambia de captura en cada paso, y con "Reducir movimiento"
+  todo sale ya puesto;
+- en un iPhone salen marcados los pasos de iPhone, y en un Android, los de
+  Android;
+- axe sin problemas en claro y en oscuro, y sin errores de CSP.
+
 ---
 
 ## 11. Registro de decisiones
@@ -2044,6 +2116,7 @@ herramientas y las instrucciones del chat no cambian.
 | D-68 | 2026-12-03 | Plan de la Versión 3 (fases 22 y 23) | **Dos ideas del autor, dos fases sin IA:** 22, **añadir varios productos de golpe** (V3-01): el formulario de siempre con "+ Añadir otro", que apila el producto en una lista corta encima, y "Añadir N al inventario", que los guarda todos con `POST /api/productos/lote`; 23, **"Hoy comes" deslizante** (V3-02): una tarjeta por día en Inicio, de hoy a 6 días después, con flechas en su cabecera, deslizar con el dedo y puntos. Las reglas de D-60 siguen (paso 1 con su D-xx, paquetes preguntando, `sw.js`, iPhone y axe al cerrar cada fase); las herramientas y las instrucciones del chat no cambian | Elección del autor (2026-12-03), viendo maquetas de tres formas de añadir varios (el mismo formulario apilando, filas cortas como el ticket o la revisión del ticket vacía) y dos de pasar de día (flechas y puntos, o una tira de días). Apilando en el mismo formulario cada producto conserva todo (categoría, caducidad, la pregunta de dónde guardarlo) y el lote ya existe (idempotente). Siete días hacia delante es lo que se puede planificar con sentido sin abrir Semana. |
 | D-69 | 2026-12-03 | Añadir varios productos de golpe (fase 22; contesta sus preguntas del paso 1) | **✎ vuelve al formulario:** el producto sale de la lista y se carga en el formulario para cambiarlo; se vuelve a apilar con "+ Añadir otro". Si el formulario tenía algo a medias, primero se pide apilarlo o vaciarlo. **Tras "+ Añadir otro" se queda la ubicación**; el nombre, la cantidad y la caducidad se vacían, y la unidad y la categoría vuelven a elegirse solas con el nombre. **Aviso antes de salir** con productos apilados ("Tienes 3 productos sin añadir. ¿Salir sin guardarlos?"); no se guardan en el móvil. Para eso la Vista del router gana `antesDeSalir()` (una promesa: true deja salir): la flecha Atrás, los enlaces y las pestañas preguntan antes de cambiar; con el gesto o el Atrás del sistema (`popstate`), si se cancela se vuelve a poner la URL; al recargar o cerrar, el aviso del navegador (`beforeunload`) | Elección del autor (2026-12-03). Editar en el formulario evita dos formularios a la vez en la pantalla del móvil y reutiliza la validación de siempre. La ubicación se repite casi siempre al guardar la compra (toda la nevera de golpe). Perder tres productos escritos por tocar Atrás sin querer sería frustrante; guardarlos en el móvil añadiría estado que podría quedarse viejo. |
 | D-70 | 2026-12-03 | "Hoy comes" deslizante (fase 23; contesta sus preguntas del paso 1) | **API nueva:** `GET /api/plan/dias?desde=AAAA-MM-DD` (sin `desde`, el hoy de la casa) devuelve los huecos con algo de los 7 días que empiezan en `desde`, cada receta completa, como `GET /api/plan/:fecha`; el servicio pide los huecos y luego los ingredientes de todas sus recetas de una vez (no una consulta por receta). Inicio la pide en vez de `GET /api/plan/:fecha`, que sigue para P-15. **Al volver a Inicio:** al abrir la app o tocar la pestaña, Hoy; al volver con Atrás de un día (por ejemplo, tras "Elegir" el jueves), ese día: Inicio guarda el día en su entrada del historial (`history.replaceState({ ...history.state, dia })`), y una entrada nueva no lo tiene. **Día sin nada:** igual que hoy, "Comida · Sin planificar · Elegir" y lo mismo con la cena, cada una a `/plan/:fecha/:tipo` | Elección del autor (2026-12-03). Una petición con todo hace que deslizar sea inmediato y que los 7 días queden en la caché de la API del SW para verlos sin conexión; 7 peticiones al abrir Inicio despertarían Neon con más consultas, y pedirlos al deslizar enseñaría "Cargando…" en cada día. Volver al día de donde vienes respeta lo que estabas haciendo; abrir la app en Hoy es lo que dice el nombre de la portada. Dejar el día vacío igual que hoy deja planificarlo de un toque. |
+| D-71 | 2026-12-03 | Landing (fase 24; contesta sus preguntas del paso 1) | **En `/` sin sesión** y sin la app instalada: Inicio pregunta `GET /api/yo` y, con 401, pinta la landing (P-36) en la misma URL, como pantalla pública; con sesión, Inicio; instalada y sin sesión, Entrar como hasta ahora. **Para quien la usaría**, sin parte técnica. **Composición A:** cabecera con titular, "Crear cuenta" y "Entrar" y un iPhone con Inicio; "Cómo funciona" en **4 pasos** (apuntar lo que compras, el aviso de lo que caduca, cocinar con lo que tienes, planificar y la lista), cada uno con su **captura real en un iPhone** y un **dibujo nuevo en color**; "Instálala en tu smartphone" con iPhone (iOS) y Android, tres pasos dibujados en cada uno y el sistema del móvil ya marcado; "Crear cuenta" al final. Titular **"Tu cocina, bajo control"** y textos cercanos, con ejemplos de casa. Capturas a 375 px en claro y oscuro de una cuenta de demostración de desarrollo, en WebP con sharp; dibujos SVG propios con la paleta de D-59; nada externo. **Estilo animado: doodle + narrativa con scroll:** dibujos de trazo que se dibujan solos al entrar (una vez) y, desde 48em, el iPhone fijo (`sticky`) que cambia de captura en cada paso; CSS `view()` con un IntersectionObserver de respaldo, sin paquetes. **Excepción a D-56 solo en la landing:** el trazo dura unos 800 ms y anima `stroke-dashoffset`; sin bucles; nada con "Reducir movimiento" | Elección del autor (2026-12-03), viendo dos maquetas (un iPhone grande por paso, o recortes que asoman en tarjetas): la A enseña la app de verdad, paso a paso. El estilo, entre cuatro muestras animadas (doodle, mascota olla, capas con parallax y narrativa con scroll): el trazo a mano encaja con los iconos de línea de la app y pesa poco, y el iPhone fijo explica los pasos sin saltos. La excepción a D-56 es solo para una página que se ve una vez: dentro de la app sigue igual. El vídeo hecho con IA (Higgsfield, opcional) queda aparcado: pide una cuenta de pago y deforma el texto de las pantallas. En `/` la ve quien llega por un enlace sin cuenta, y la app instalada no la necesita (ya sabe qué es). Las capturas reales no se quedan viejas sin darse cuenta: se rehacen con el mismo guion. Los dibujos en color dan a la portada un tono propio, distinto de los iconos de línea de la app. |
 
 ### 11.2 Propuestas (aceptadas el 2026-10-19 como D-16 a D-26; P-12 pasa a la fase B)
 

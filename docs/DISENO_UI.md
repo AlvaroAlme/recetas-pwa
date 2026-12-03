@@ -1359,6 +1359,53 @@ Pública; la abre el enlace del correo. Al cargar, `POST /api/auth/confirmar-ema
   - **Adaptarla con el Ayudante** (secundario): abre el Ayudante con "¿Me adaptas la receta de roscón de Reyes a lo que tengo?" escrito y sin enviar (`tomarMensaje()`, como "Usar pronto", D-61).
 - Las fotos de las recetas no van en `ARCHIVOS` del SW: se guardan en la caché la primera vez que se ven. Sin red y sin foto, se ve el fondo `--color-superficie-2`.
 
+#### P-36 · Landing — `/` sin sesión · pública (fase 24, D-71)
+```
+┌──────────────────────────────┐
+│ (olla) Stockpot               │  sin cabecera de la app ni pestañas
+│                               │
+│ Tu cocina, bajo control       │  h1, Fraunces
+│ ¿Quedan huevos? ¿Caduca el    │  el texto, tenue
+│ yogur? Stockpot lo sabe antes │
+│ que tú, y te dice qué cocinar │
+│ con lo que hay en casa.       │
+│ [ Crear cuenta ] [  Entrar  ] │  principal / secundario
+│   (dibujo)  ┌──────┐ (dibujo) │
+│             │iPhone│          │  captura de Inicio
+│             │Inicio│          │
+│             └──────┘          │
+│ CÓMO FUNCIONA                 │  h2
+│ (1) Apunta lo que compras     │  h3 + texto
+│     Vuelves del súper, le     │
+│     haces una foto al ticket… │
+│   (ticket)  ┌──────┐          │  captura de Nuevo producto (o del ticket)
+│             └──────┘          │
+│ (2) Te avisa de lo que caduca │  captura de Usar pronto · (campana)
+│ (3) Cocina con lo que tienes  │  captura de una receta o del Ayudante · (sartén)
+│ (4) Planifica y compra        │  captura de Semana o de la Lista · (lista)
+│ INSTÁLALA EN TU SMARTPHONE    │  h2
+│ Funciona desde el navegador…  │
+│ [ iPhone (iOS) ][ Android ]   │  dos botones (aria-pressed)
+│ (⬆) Compartir  (+) Añadir a   │  tres dibujos con su texto
+│     pantalla de inicio  (▢)   │  (Android: menú ⋮ › Instalar
+│     Ábrela                    │   aplicación › Ábrela)
+│ [      Crear cuenta      ]    │  principal
+│ Privacidad                    │  enlace a /privacidad
+└──────────────────────────────┘
+```
+- Pantalla **pública** (`app--publica`, como Entrar): sin barra de pestañas ni cabecera de la app. Desde 48em, el titular y el iPhone del principio van uno al lado del otro, y los pasos alternan captura a la izquierda y a la derecha.
+- **iPhone dibujado** con CSS (borde redondeado y la isla), con la captura dentro: `<picture>` con la de claro y, con `media="(prefers-color-scheme: dark)"`, la de oscuro; WebP de 375 px de ancho (y 750 para pantallas 2x), `loading="lazy"` salvo la primera; `alt` que dice qué enseña ("Inicio de Stockpot: lo que comes hoy y lo que caduca pronto").
+- **Dibujos estilo doodle:** SVG propios de trazo, como hechos a mano (`stroke-linecap: round`), con rellenos planos de la paleta de marca (D-59), `aria-hidden`, al lado de cada iPhone.
+- **Animación (D-71, excepción a D-56 solo aquí):**
+  - cada dibujo **se traza solo** (`stroke-dasharray` + `stroke-dashoffset`, unos 800 ms) la primera vez que entra en pantalla; los rellenos aparecen con `opacity` al final; sin bucles;
+  - **narrativa con scroll desde 48em:** el iPhone se queda fijo (`position: sticky`) en una columna y los 4 pasos pasan por la otra; al llegar a cada paso, su captura aparece encima de la anterior (`opacity`, 300 ms); en el móvil, cada paso lleva su iPhone, que aparece (`opacity` + `translateY`) al entrar;
+  - con `animation-timeline: view()` donde lo haya (Safari 26) y, si no, un IntersectionObserver que añade la clase `--visto`; sin paquetes;
+  - con "Reducir movimiento", todo sale ya dibujado y en su sitio.
+- **Los pasos** llevan su número en un círculo con tinte (`--color-tinte` y `--color-sobre-tinte`); son una lista ordenada (`<ol>`).
+- **Instalar:** dos botones (`aria-pressed`) con iPhone (iOS) y Android; sale marcado el del móvil con el que entras (por el `userAgent`; en el ordenador, iPhone) y el otro queda a un toque.
+- **Títulos** (`h1`–`h3`) con `--color-texto`, que se lean en claro y en oscuro.
+- **Textos cercanos, con ejemplos de casa** (aprobados en la segunda vista previa): paso 2 "¿Esas espinacas del fondo? Te avisa a tiempo, para que acaben en el plato y no en la basura."; paso 3 "Abres la nevera y no se te ocurre nada: el Ayudante te propone un plato con lo que hay."; paso 4 "Decide qué coméis esta semana. Cuando se acaba la leche, se apunta sola en la lista de la compra."
+
 #### P-17 · Invitar / unirse — `/hogar/invitar` · `/hogar/unirse` · E-2
 ```
 INVITAR                             UNIRSE
