@@ -2146,6 +2146,41 @@ router, `ilustraciones.js`, el trazo, "Instálala" y el final.
   - la olla se queda, junto a "¿Empezamos?";
   - la captura de Lista (Lucía: Patatas, Plátanos, Café y Pan), en claro y
     oscuro, 375 y 750 px, con `herramientas/capturasLanding.js webp`.
+- **Paso 3, escrito y probado en local el 2026-12-04** (falta el "ok" del
+  autor):
+  - `landing.js`: `PRODUCTOS` (texto, captura y escena: `foco` y `area`
+    en unidades del dibujo, `abierta`, `enLaPuerta`) y `ESCENAS` (la
+    portada, los 5 y el final). La escena la elige un IntersectionObserver
+    de la franja central sobre el titular, los 5 `<li>` y un hueco final
+    (`.landing__fin`, donde la cámara se aleja);
+  - la cámara es un div con la nevera dentro: `ponerCamara()` calcula el
+    zoom (el producto ocupa el 75 % de la escena, como mucho ×2,4) y el
+    translate que lleva su centro al centro, y los pasa al CSS en
+    `--camara-x`, `--camara-y` y `--camara-zoom` (CSSOM: la CSP no lo
+    bloquea). El menú va por dentro de la puerta girada: `proyectar()` hace
+    la cuenta del navegador (giro de 112° sobre la bisagra y perspectiva)
+    y `caja()` proyecta las cuatro esquinas;
+  - la puerta y la cámara se esperan con `setTimeout` (1 s y 0,8 s): hacia
+    un producto, primero la puerta; hacia la nevera entera, primero la
+    cámara. Así subir deshace el recorrido en el mismo orden;
+  - `landing.css`: la escena con `container-type: size` y la nevera y su
+    `perspective` en `cqh` (se ve igual en el móvil y en el ordenador);
+    móvil: escena sticky arriba (44 % de alto, con el fondo de la página);
+    ordenador: dos columnas, la escena centrada con esquinas redondas y el
+    título de cada paso arriba (el paso se activa por su borde de arriba).
+    `isolation: isolate` en el iPhone: si no, su isla asomaba por encima
+    de la nevera fija;
+  - "Reducir movimiento": sin transiciones ni zoom; con la puerta abierta,
+    la cámara se aleja lo justo para que quepa la puerta, y un marco
+    discontinuo (`.nevera__resalte`) rodea el producto;
+  - `sw.js` en `app-v72` con los `nevera-*` en lugar de los 4 `paso-*.svg`
+    (borrados). La captura de Inicio ya no se usa (se queda en
+    `web/img/landing/`);
+  - probado: 346 pruebas; 375 y 1280 px, claro y oscuro, con y sin
+    "Reducir movimiento"; axe 0 en las 8 combinaciones; sin errores de CSP
+    (solo el 401 de `/api/yo`, que es como la portada sabe que no hay
+    sesión); bajar, llegar al final y volver arriba (puerta cerrada,
+    zoom 1).
 
 **Hecho cuando (además de lo de arriba que siga valiendo):**
 - en `/` sin sesión sale la nevera cerrada con el titular y los botones;

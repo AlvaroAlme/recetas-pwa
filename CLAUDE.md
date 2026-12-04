@@ -111,8 +111,13 @@ captura en un iPhone pequeño. Dos maquetas animadas vistas por el autor.
 **D-73, paso 2: hecho** (2026-12-04): `nevera-cuerpo`, `nevera-puerta` y
 `nevera-puerta-dentro` (SVG de 200 × 400 que encajan) y la captura de
 Lista; la olla se queda en el final.
-**Siguiente:** D-73, paso 3: la pantalla (`landing.js`, `landing.css`,
-`sw.js`; fuera los 4 `paso-*.svg`).
+**D-73, paso 3: escrito y probado en local** (2026-12-04, falta el "ok"
+del autor): `landing.js` (`ESCENAS`; `ponerCamara()` calcula translate y
+zoom y los pasa en `--camara-*`; el menú de dentro de la puerta se
+proyecta a mano con el giro y la perspectiva; la puerta y la cámara se
+esperan con `setTimeout`), `landing.css` (medidas en `cqh` de la escena,
+`isolation` en el iPhone) y `sw.js` en `app-v72`; fuera los `paso-*.svg`.
+**Siguiente:** D-73, paso 4: desplegar y probar en el iPhone.
 **Pendiente fuera del código:** subir DMARC a `p=quarantine` en Cloudflare
 a partir del 2026-12-09 (D-53) y borrar la regla amplia del firewall del PC
 (SEC-01).

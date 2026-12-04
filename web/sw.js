@@ -7,7 +7,7 @@
  * el navegador ve que este archivo es distinto, instala el nuevo y borra la
  * caché vieja.
  */
-const VERSION = 'app-v71';
+const VERSION = 'app-v72';
 
 /** La copia de las respuestas de la API. Mismo nombre que en api.js. */
 const CACHE_API = 'api-v1';
@@ -130,11 +130,11 @@ const ARCHIVOS = [
   ...['navidad', 'semana_santa', 'todos_los_santos', 'primavera', 'verano', 'otono', 'invierno', 'banner-productos'].flatMap(
     (clave) => [`/img/temporada/${clave}-600.webp`, `/img/temporada/${clave}-1200.webp`]
   ),
-  // Fase 24 (D-71): los dibujos de la landing (unos 30 KB), porque app.js
+  // Fase 24 (D-71 y D-73): los dibujos de la landing (unos 30 KB), porque app.js
   // importa landing.js y el JS tiene que estar entero sin red. Las capturas
   // (unos 900 KB) no: la landing es para quien aún no tiene la app, y eso
   // pasa con red; sin red, el <img> se queda vacío y no rompe nada.
-  ...['olla', 'paso-compra', 'paso-caduca', 'paso-ayudante', 'paso-semana', 'instalar-compartir', 'instalar-anadir', 'instalar-abrir', 'instalar-menu', 'instalar-descargar'].map(
+  ...['olla', 'nevera-cuerpo', 'nevera-puerta', 'nevera-puerta-dentro', 'instalar-compartir', 'instalar-anadir', 'instalar-abrir', 'instalar-menu', 'instalar-descargar'].map(
     (nombre) => `/img/landing/${nombre}.svg`
   ),
 ];

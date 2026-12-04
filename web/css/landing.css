@@ -1,12 +1,12 @@
 /*
- * La landing (D-71, P-36): lo que ve en / quien no tiene sesión ni la app
- * instalada. Primero el móvil (un iPhone por paso, zoom a la notificación en
- * el paso 2) y desde 48em el escenario: el iPhone fijo en el centro y los
- * pasos a un lado y a otro.
+ * La landing (D-71 y D-73, P-36): lo que ve en / quien no tiene sesión ni la
+ * app instalada. Una nevera dibujada que se abre y se recorre producto a
+ * producto con el scroll (landing.js calcula dónde mira la cámara), luego
+ * "Instálala" y el final.
  *
- * Excepción a D-56 SOLO aquí: el trazo dura ~800 ms y el zoom ~3,4 s. Todo
- * se anima una vez (la clase .visto la pone un IntersectionObserver y no se
- * quita) y nada se mueve con "Reducir movimiento" (al final del archivo).
+ * Excepción a D-56 SOLO aquí: el trazo dura ~800 ms, la puerta 1 s y la
+ * cámara 0,8 s. Con "Reducir movimiento" nada se mueve (al final del
+ * archivo).
  */
 
 /* ---------- La página sin cabecera y más ancha ---------- */
@@ -85,7 +85,11 @@
   to { opacity: 1; }
 }
 
-/* ---------- Portada ---------- */
+/* ---------- El recorrido: la nevera fija y los textos ----------
+ * Móvil: la nevera, fija arriba (sticky, con el fondo de la página para que
+ * el texto pase por debajo sin verse) y los textos debajo, uno tras otro.
+ * Desde 48em, una al lado de la otra (al final del archivo).
+ */
 
 .landing {
   display: flex;
@@ -94,10 +98,101 @@
   padding-block: var(--espacio-xl) var(--espacio-xxxl);
 }
 
-.landing__portada {
+.landing__recorrido {
   display: flex;
   flex-direction: column;
-  gap: var(--espacio-xl);
+}
+
+.landing__escena {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 44svh;
+  /* De borde a borde: me salgo del margen de la pantalla. */
+  margin-inline: calc(-1 * var(--espacio-l));
+  overflow: clip;
+  background: var(--color-fondo);
+  /* Medidas en cqh (el alto de la escena): la nevera y su perspectiva
+     crecen con la escena, así se ve igual en el móvil y en el ordenador. */
+  container-type: size;
+}
+
+/* La cámara: todo el dibujo dentro. landing.js le pone --camara-x, -y y
+   -zoom; con el origen en la esquina, la cuenta es la de ponerCamara(). */
+.landing__camara {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: 0 0;
+  transform: translate(var(--camara-x, 0px), var(--camara-y, 0px)) scale(var(--camara-zoom, 1));
+  transition: transform 0.8s var(--curva-suave);
+}
+
+/* ---------- La nevera ---------- */
+
+.nevera {
+  position: relative;
+  flex: none;
+  height: 88cqh;
+  width: 44cqh;   /* los dibujos son de 200 × 400 */
+  /* La perspectiva es de .nevera, así que la usa su hija, la puerta: es la
+     distancia a la que "estoy" mirando. Cuanto más cerca, más exagerado. */
+  perspective: 180cqh;
+}
+
+.nevera__cuerpo,
+.nevera__puerta,
+.nevera__cara {
+  position: absolute;
+  inset: 0;
+}
+
+/* La puerta gira sobre la bisagra (el borde derecho) y sus dos caras giran
+   con ella en 3D (preserve-3d). */
+.nevera__puerta {
+  transform-origin: 100% 50%;
+  transform-style: preserve-3d;
+  transition: transform 1s var(--curva-suave);
+}
+
+/* 112°: pasa de 90 (de canto), así que se ve la cara de dentro. El mismo
+   número que GIRO_PUERTA en landing.js. */
+.nevera--abierta .nevera__puerta {
+  transform: rotateY(112deg);
+}
+
+/* Cada cara solo se ve de frente: la de dentro está dada la vuelta, así que
+   con la puerta cerrada no se ve, y abierta tapa a la de fuera. */
+.nevera__cara {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.nevera__cara--dentro {
+  transform: rotateY(180deg);
+}
+
+/* El marco de "Reducir movimiento": rodea el producto del paso (sin zoom).
+   Con movimiento no se ve: ya se acerca la cámara. */
+.nevera__resalte {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--resalte-ancho, 0px);
+  height: var(--resalte-alto, 0px);
+  border: 3px dashed #e8877b;
+  border-radius: 14px;
+  opacity: 0;
+  transform: translate(var(--resalte-x, 0px), var(--resalte-y, 0px));
+  pointer-events: none;
+}
+
+/* ---------- Los textos ---------- */
+
+.landing__presentacion {
+  padding-block: var(--espacio-xl);
 }
 
 .landing__marca {
@@ -130,146 +225,22 @@
   gap: var(--espacio-m);
 }
 
-.landing__escaparate {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-}
-
-/* La olla se asoma por delante de la esquina del iPhone (z-index 1). */
-.landing__olla {
-  position: absolute;
-  z-index: 1;
-  left: 0;
-  bottom: 0;
-  width: 38%;
-  max-width: 170px;
-}
-
-/* ---------- El iPhone ---------- */
-
-.telefono {
-  position: relative;
-  width: 220px;
-  padding: 8px;
-  border-radius: 34px;
-  background: #10161c;
-  /* El anillo fino es para el oscuro: el marco casi negro sobre el fondo
-     azul noche no se distinguía. */
-  box-shadow:
-    0 0 0 1px var(--color-borde-control),
-    0 12px 30px rgb(0 0 0 / 0.18);
-}
-
-/* La isla de arriba. */
-.telefono::before {
-  content: '';
-  position: absolute;
-  top: 12px;
-  left: 50%;
-  z-index: 2;
-  width: 30%;
-  height: 14px;
-  border-radius: var(--radio-pildora);
-  background: #10161c;
-  transform: translateX(-50%);
-}
-
-/*
- * Las capturas no tienen barra de estado: empiezan en la cabecera de la app.
- * Así que arriba dejo una franja vacía (como la barra de estado de un iPhone
- * de verdad) donde va la isla, y la captura empieza debajo; si no, la isla
- * tapaba el título. La franja es un padding del 12 %: en un padding, el % es
- * del ancho, así que crece con el iPhone. Y el alto total, con box-sizing:
- * border-box, es la captura (812 de 375) más esa franja (12 % de 375 = 45):
- * por eso 375 / 857.
- */
-.telefono__pantalla {
-  position: relative;
-  overflow: hidden;
-  padding-top: 12%;
-  border-radius: 26px;
-  aspect-ratio: 375 / 857;
-  background: var(--color-fondo);
-}
-
-/* Solo la captura (va en un <picture>): el icono de la notificación también
-   es un <img> y no tiene que estirarse. */
-.telefono__pantalla picture img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-/* ---------- La notificación del paso 2 ---------- */
-
-.notificacion {
-  position: absolute;
-  top: 40px;
-  left: 6px;
-  right: 6px;
-  z-index: 3;
-  display: flex;
-  gap: var(--espacio-s);
-  align-items: flex-start;
-  padding: var(--espacio-s);
-  border-radius: 12px;
-  background: rgb(255 251 243 / 0.95);
-  color: #1b2630;
-  box-shadow: 0 4px 12px rgb(0 0 0 / 0.2);
-  font-size: 9px;
-  line-height: 1.3;
-  text-align: start;   /* en el ordenador heredaba el centrado de la sección */
-  opacity: 0;
-  transform: translateY(-130%);
-}
-
-.notificacion__icono {
-  width: 20px;
-  height: 20px;
-  border-radius: 5px;
-  flex: none;
-}
-
-.notificacion__texto {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-}
-
-.notificacion__app {
-  color: #545f69;
-}
-
-/* ---------- Cómo funciona (móvil: un iPhone por paso) ---------- */
-
-.landing__subtitulo {
-  margin: 0 0 var(--espacio-xl);
-  font-family: var(--fuente-titulos);
-  font-size: clamp(1.6rem, 6vw, 2.4rem);
-  text-align: center;
-}
-
-.landing__escena {
-  display: none;
-}
-
 .landing__pasos {
-  text-align: start;   /* el título de la sección va centrado; los pasos, no */
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacio-xxxl);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* Cada paso es alto: así se queda un rato en el medio y la cámara para en
+   su producto. */
 .landing__paso {
   display: grid;
   grid-template-columns: auto 1fr;
   column-gap: var(--espacio-m);
   align-items: baseline;
+  align-content: center;
+  min-height: 70svh;
+  padding-block: var(--espacio-xxl);
 }
 
 .landing__numero {
@@ -288,7 +259,6 @@
 }
 
 .landing__paso-texto,
-.landing__dibujo,
 .landing__ventana {
   grid-column: 1 / -1;
 }
@@ -298,18 +268,10 @@
   color: var(--color-texto-secundario);
 }
 
-.landing__dibujo {
-  width: 60%;
-  max-width: 220px;
-  margin-inline: auto;
-}
-
-/* La ventana recorta el zoom: el iPhone crece dentro y no tapa nada. */
+/* El iPhone pequeño de cada paso aparece la primera vez que entra. */
 .landing__ventana {
   display: flex;
   justify-content: center;
-  overflow: hidden;
-  padding-block: var(--espacio-l);
   opacity: 0;
   transform: translateY(24px);
   transition:
@@ -322,31 +284,130 @@
   transform: none;
 }
 
-.landing__zoom {
-  transform-origin: 50% 0;
+/* El hueco del final: al pasar por el medio, la cámara se aleja. */
+.landing__fin {
+  height: 35svh;
 }
 
-.landing__ventana.visto .landing__zoom--aviso {
-  animation: zoom-aviso 3.4s var(--curva-suave) 0.5s both;
+/* ---------- El iPhone ---------- */
+
+.telefono {
+  position: relative;
+  /* Los z-index de dentro (la isla, la notificación) se quedan dentro del
+     iPhone: si no, en el móvil la isla asomaba por encima de la nevera fija. */
+  isolation: isolate;
+  width: 160px;
+  padding: 6px;
+  border-radius: 26px;
+  background: #10161c;
+  /* El anillo fino es para el oscuro: el marco casi negro sobre el fondo
+     azul noche no se distinguía. */
+  box-shadow:
+    0 0 0 1px var(--color-borde-control),
+    0 12px 30px rgb(0 0 0 / 0.18);
 }
 
-.landing__ventana.visto .landing__zoom--aviso .notificacion {
-  animation: llega-aviso 350ms var(--curva-salida) 1.3s forwards;
+/* La isla de arriba. */
+.telefono::before {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  z-index: 2;
+  width: 30%;
+  height: 11px;
+  border-radius: var(--radio-pildora);
+  background: #10161c;
+  transform: translateX(-50%);
 }
 
-@keyframes zoom-aviso {
-  0% { transform: scale(1); }
-  30%, 75% { transform: scale(1.8); }
-  100% { transform: scale(1); }
+/*
+ * Las capturas no tienen barra de estado: empiezan en la cabecera de la app.
+ * Así que arriba dejo una franja vacía (como la barra de estado de un iPhone
+ * de verdad) donde va la isla, y la captura empieza debajo; si no, la isla
+ * tapaba el título. La franja es un padding del 12 %: en un padding, el % es
+ * del ancho, así que crece con el iPhone. Y el alto total, con box-sizing:
+ * border-box, es la captura (812 de 375) más esa franja (12 % de 375 = 45):
+ * por eso 375 / 857.
+ */
+.telefono__pantalla {
+  position: relative;
+  overflow: hidden;
+  padding-top: 12%;
+  border-radius: 20px;
+  aspect-ratio: 375 / 857;
+  background: var(--color-fondo);
 }
 
-@keyframes llega-aviso {
-  to { opacity: 1; transform: none; }
+/* Solo la captura (va en un <picture>): el icono de la notificación también
+   es un <img> y no tiene que estirarse. */
+.telefono__pantalla picture img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ---------- La notificación del paso 2 ----------
+ * Baja cuando el paso 2 está en el medio (la clase .activa la pone
+ * landing.js) y se va al seguir.
+ */
+
+.notificacion {
+  position: absolute;
+  top: 28px;
+  left: 5px;
+  right: 5px;
+  z-index: 3;
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  padding: 6px;
+  border-radius: 10px;
+  background: rgb(255 251 243 / 0.95);
+  color: #1b2630;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.2);
+  font-size: 8px;
+  line-height: 1.3;
+  text-align: start;
+  opacity: 0;
+  transform: translateY(-130%);
+  transition:
+    opacity 350ms var(--curva-salida) 300ms,
+    transform 350ms var(--curva-salida) 300ms;
+}
+
+.landing__paso.activa .notificacion {
+  opacity: 1;
+  transform: none;
+}
+
+.notificacion__icono {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  flex: none;
+}
+
+.notificacion__texto {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.notificacion__app {
+  color: #545f69;
 }
 
 /* ---------- Instalar ---------- */
 
 .landing__seccion {
+  text-align: center;
+}
+
+.landing__subtitulo {
+  margin: 0 0 var(--espacio-xl);
+  font-family: var(--fuente-titulos);
+  font-size: clamp(1.6rem, 6vw, 2.4rem);
   text-align: center;
 }
 
@@ -394,7 +455,7 @@
   margin: 0;
 }
 
-/* ---------- Final ---------- */
+/* ---------- Final: la olla junto a "¿Empezamos?" ---------- */
 
 .landing__final {
   display: flex;
@@ -402,6 +463,17 @@
   align-items: center;
   gap: var(--espacio-m);
   text-align: center;
+}
+
+.landing__final-cabecera {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-m);
+}
+
+.landing__olla {
+  flex: none;
+  width: 96px;
 }
 
 /* .boton ocupa todo el ancho (es lo cómodo en el móvil); aquí, en el
@@ -412,106 +484,63 @@
 
 .landing__final h2 {
   margin: 0;
-  font-family: var(--fuente-titulos);
-  font-size: clamp(1.6rem, 6vw, 2.4rem);
 }
 
-/* ---------- Ordenador: el iPhone fijo en el centro ---------- */
+/* ---------- Ordenador: la nevera a un lado y los textos al otro ---------- */
 
 @media (min-width: 48em) {
-  .landing__portada {
-    flex-direction: row;
-    align-items: center;
-  }
-
-  .landing__presentacion,
-  .landing__escaparate {
-    flex: 1;
-  }
-
-  .telefono {
-    width: 250px;
-  }
-
-  /* La escena y la lista comparten la misma celda: la escena se queda
-     pegada (sticky) mientras los pasos pasan por delante. */
-  .landing__narrativa {
+  .landing__recorrido {
     display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--espacio-xxxl);
+    align-items: start;
   }
 
-  .landing__escena,
-  .landing__pasos {
-    grid-area: 1 / 1;
-  }
-
+  /* Centrada en la pantalla mientras pasan los textos. */
   .landing__escena {
-    position: sticky;
-    top: calc(50vh - 280px);
+    top: calc(50svh - min(280px, 40svh));
+    z-index: auto;
+    height: min(560px, 80svh);
+    margin-inline: 0;
+    border-radius: 24px;   /* con el zoom, la escena es una ventana: esquinas redondas */
+    background: none;
+  }
+
+  /* La portada ocupa la pantalla, con el texto a la altura de la nevera. */
+  .landing__presentacion {
     display: flex;
+    flex-direction: column;
     justify-content: center;
-    height: 560px;
+    min-height: calc(100svh - 2 * var(--espacio-xl));
+    padding-block: 0;
   }
 
-  .landing__telefono-fijo {
-    align-self: center;
-  }
-
-  /* Pegadas abajo, debajo de la franja de la barra de estado: su alto es el
-     de la captura (en top, un % sería del alto y no cuadraría). */
-  .landing__capa {
-    position: absolute;
-    inset: auto 0 0;
-    opacity: 0;
-    transition: opacity 300ms var(--curva-salida);
-  }
-
-  .landing__capa.activa {
-    opacity: 1;
-  }
-
-  .landing__telefono-fijo .notificacion {
-    transition:
-      opacity 350ms var(--curva-salida),
-      transform 350ms var(--curva-salida);
-  }
-
-  .landing__telefono-fijo.avisando .notificacion {
-    opacity: 1;
-    transform: none;
-  }
-
-  .landing__dibujo-fijo {
-    position: absolute;
-    top: 50%;
-    width: 200px;
-    opacity: 0;
-    transform: translateY(-50%);
-    transition: opacity 300ms var(--curva-salida);
-  }
-
-  .landing__dibujo-fijo--derecha { left: calc(50% + 170px); }
-  .landing__dibujo-fijo--izquierda { right: calc(50% + 170px); }
-
-  .landing__dibujo-fijo.activa {
-    opacity: 1;
-  }
-
+  /* El número y el título arriba, el texto debajo y el iPhone a la derecha.
+     Arriba del todo porque el paso se activa cuando su borde de arriba
+     cruza el medio de la pantalla: así el título está ahí cuando la cámara
+     llega a su producto. La fila 3 (1fr) se queda con lo que sobra, para
+     que el iPhone (que ocupa las tres) no estire la fila del título. */
   .landing__paso {
-    position: relative;
-    z-index: 1;
-    width: calc(50% - 170px);
-    min-height: 70vh;
-    align-content: center;
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto auto 1fr;
+    align-content: start;
+    min-height: 85svh;
   }
 
-  .landing__paso--derecha {
-    margin-left: auto;
+  .landing__numero,
+  .landing__paso-titulo {
+    grid-row: 1;
   }
 
-  /* En el ordenador el dibujo y el iPhone de cada paso ya están en la escena. */
-  .landing__paso .landing__dibujo,
-  .landing__paso .landing__ventana {
-    display: none;
+  .landing__paso-texto {
+    grid-column: 1 / 3;
+    grid-row: 2;
+  }
+
+  .landing__ventana {
+    grid-column: 3;
+    grid-row: 1 / -1;
+    align-self: start;
   }
 }
 
@@ -532,28 +561,26 @@
     animation: none !important;
   }
 
+  /* La puerta cambia de golpe y la cámara no se acerca (landing.js deja el
+     zoom en 1): en su lugar, el marco alrededor del producto. */
+  .landing__camara,
+  .nevera__puerta {
+    transition: none;
+  }
+
+  .nevera__resalte.activo {
+    opacity: 1;
+  }
+
   .landing__ventana {
     opacity: 1;
     transform: none;
     transition: none;
   }
 
-  .landing__zoom--aviso,
-  .landing__ventana.visto .landing__zoom--aviso {
-    animation: none;
-    transform: none;
-  }
-
-  .landing__zoom--aviso .notificacion,
-  .landing__ventana.visto .landing__zoom--aviso .notificacion {
+  .notificacion {
     opacity: 1;
     transform: none;
-    animation: none;
-  }
-
-  .landing__capa,
-  .landing__dibujo-fijo,
-  .landing__telefono-fijo .notificacion {
     transition: none;
   }
 }

@@ -1404,7 +1404,15 @@ MÓVIL                               ORDENADOR (≥ 48em)
   un `<ol>` que se lee en orden; los textos de la lista y el menú del
   dibujo no cuentan (ya lo dice el paso).
 - **"Reducir movimiento":** nada gira ni se acerca: la nevera sale abierta
-  (cerrada en el paso de la lista) y el producto del paso se resalta quieto.
+  (cerrada en el paso de la lista) y el producto del paso se resalta quieto
+  con un marco discontinuo coral (`.nevera__resalte`); con la puerta
+  abierta, el dibujo se aleja lo justo para que quepa la puerta.
+- **Medidas (paso 3):** móvil, la escena ocupa el 44 % de alto, de borde a
+  borde, y el iPhone de cada paso mide 160 px debajo de su texto;
+  ordenador, dos columnas (la escena centrada, hasta 560 px, con esquinas
+  de 24 px) y en cada paso el número y el título arriba, el texto debajo y
+  el iPhone a la derecha. El zoom deja el producto en el 75 % de la escena,
+  como mucho ×2,4.
 
 Lo que había antes de D-73:
 ```
