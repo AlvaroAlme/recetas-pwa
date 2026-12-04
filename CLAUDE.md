@@ -117,7 +117,20 @@ zoom y los pasa en `--camara-*`; el menú de dentro de la puerta se
 proyecta a mano con el giro y la perspectiva; la puerta y la cámara se
 esperan con `setTimeout`), `landing.css` (medidas en `cqh` de la escena,
 `isolation` en el iPhone) y `sw.js` en `app-v72`; fuera los `paso-*.svg`.
-**Siguiente:** D-73, paso 4: desplegar y probar en el iPhone.
+En producción `app-v72` (`03169ae`): la nevera.
+**D-74 (2026-12-04): la portada pasa a ser una cocina ilustrada**
+(sustituye a la nevera de D-73): cocina isométrica sin paredes en estilo
+retro plano (paleta v4), con imágenes del autor hechas con IA (Recraft y
+otras, a 2000 px, fondo blanco quitado) en capas (cocina vacía, portada con
+el gorro sentado, mesa recortada, 4 posturas del gorro y la olla). El
+Ayudante es un gorro de cocinero que anda contigo por 5 paradas (encimera,
+nevera, fogones, mesa y vitrina) con un bocadillo; la olla sale de un
+salto en los fogones y al final el círculo se cierra sobre ella. **Paso 1
+hecho** con la maqueta (artefacto privado "Stockpot · Cocina con
+ilustraciones"; los archivos, en el scratchpad de la sesión).
+**Siguiente:** D-74, paso 2: contestar sus preguntas (ARQUITECTURA §10:
+capturas, movimiento, segunda postura, portada igual a la cocina, licencia
+y créditos, peso) y pasar las imágenes a `web/img/landing/`.
 **Pendiente fuera del código:** subir DMARC a `p=quarantine` en Cloudflare
 a partir del 2026-12-09 (D-53) y borrar la regla amplia del firewall del PC
 (SEC-01).

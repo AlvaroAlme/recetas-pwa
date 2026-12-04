@@ -1359,7 +1359,67 @@ Pública; la abre el enlace del correo. Al cargar, `POST /api/auth/confirmar-ema
   - **Adaptarla con el Ayudante** (secundario): abre el Ayudante con "¿Me adaptas la receta de roscón de Reyes a lo que tengo?" escrito y sin enviar (`tomarMensaje()`, como "Usar pronto", D-61).
 - Las fotos de las recetas no van en `ARCHIVOS` del SW: se guardan en la caché la primera vez que se ven. Sin red y sin foto, se ve el fondo `--color-superficie-2`.
 
-#### P-36 · Landing — `/` sin sesión · pública (fase 24, D-71 y D-73)
+#### P-36 · Landing — `/` sin sesión · pública (fase 24, D-71, D-73 y D-74)
+
+**Desde D-74 (2026-12-04), la portada y "Cómo funciona" son una cocina
+ilustrada con el Ayudante andando** (sustituye a la nevera de D-73, que
+queda debajo como historia; siguen los textos de los 5 pasos, sus
+"Instálala" y el final; las capturas, por decidir):
+```
+MÓVIL (la maqueta)                  ORDENADOR (≥ 860 px en la maqueta)
+┌──────────────────────────────┐    ┌───────────────────────────────────────────┐
+│ cocina a pantalla completa,  │    │ cocina a pantalla completa (sticky)       │
+│ fija (sticky), zoom a la     │    │ zoom a la parada en la parte libre        │
+│ parada en la parte de arriba │    │      (¡Caducan hoy!)   ┌────────────────┐ │
+│      (¡Caducan hoy!)         │    │          gorro ▲       │ 2 Te avisa de  │ │
+│          gorro ▲             │    │                        │ lo que caduca  │ │
+│ ┌──────────────────────────┐ │    │                        │ texto          │ │
+│ │ 2 Te avisa de lo que     │ │    │                        └────────────────┘ │
+│ │ caduca · texto (tarjeta) │ │    └───────────────────────────────────────────┘
+│ └──────────────────────────┘ │
+└──────────────────────────────┘
+```
+Cada parada ocupa una pantalla de scroll; la tarjeta (crema, borde y sombra
+dura azul noche) va encima de la escena: abajo en el móvil y a la derecha
+en el ordenador.
+- **Estilo:** ilustración retro plana (colores planos, líneas gruesas y
+  finas, sombras de puntos) con la paleta v4: azul noche `#0f2f45`, arena
+  `#f6ead2`, cielo `#8fb3c9`, rojo `#a3121b`, coral `#e8877b`, mostaza
+  `#eab54a` y crema `#fffbf3`. Cocina isométrica sin paredes, sobre un
+  fondo de rayos de sol. Títulos en Fraunces 700.
+- **Arriba:** la portada es la cocina entera con el gorro sentado en la
+  mesa, con "Tu cocina, bajo control", el texto y los botones en una
+  tarjeta azul noche con la marca en coral.
+- **Al bajar:** la portada se funde con la cocina vacía y el gorro
+  "de verdad" (en el primer 35 % del primer tramo). La cámara (`translate`
+  y `scale` sobre la imagen de 1024 × 1024, con `transform-origin: 0 0`)
+  encuadra cada parada en lo que deja libre la tarjeta (arriba en el
+  móvil, a un lado en el ordenador), con el zoom en escala logarítmica y
+  como mucho ×3,2.
+- **El gorro:** anda por el suelo alternando `anda1` y `anda2` cada 150 ms,
+  mirando hacia donde va (`scaleX(±1)`); rodea la mesa por un punto de paso
+  (`via`) y, si pisa por detrás de ella, la mesa (otra capa) lo tapa. En la
+  parada se queda con su postura (`saluda`, o `espinacas` en la nevera).
+- **El bocadillo:** fuera de la cámara (se lee igual con cualquier zoom),
+  a la derecha del gorro y sin salirse de la pantalla; solo con el gorro
+  parado. Textos: "¡Hola!", "¡Apuntado!", "¡Caducan hoy!", "¡Sale una
+  crema!", "Lunes: lentejas", "Falta café" y "¡A cocinar!".
+- **Las 5 paradas:** 1 la encimera (compra), 2 la nevera (caduca), 3 los
+  fogones (Ayudante: la olla sale de un salto en el fuego de delante, con
+  rebote), 4 la mesa (semana), 5 la vitrina (lista). **El final:** la
+  cámara va a la olla y el círculo de las películas antiguas (un
+  `radial-gradient`) se cierra sobre ella, con "¿Empezamos?".
+- **Accesibilidad:** las imágenes y el bocadillo son decorativos; los pasos
+  son un `<ol>` que se lee en orden.
+- **"Reducir movimiento":** la cámara salta a cada parada sin recorrido, el
+  gorro no anda, no hay líneas de velocidad ni círculo.
+- **Por decidir en el paso 2 (ARQUITECTURA §10):** el movimiento (Suave,
+  Dibujo animado o Encaja), si cada paso lleva su captura en el iPhone
+  pequeño (la maqueta no las tiene), la segunda postura de andar, la
+  portada y la cocina vacía como un solo dibujo, créditos y peso de las
+  imágenes.
+
+Lo que había antes de D-74 (D-73):
 
 **Desde D-73 (2026-12-04), la portada y "Cómo funciona" son una nevera
 con scroll** (lo de debajo, hasta "Instalar", queda como historia de D-71;

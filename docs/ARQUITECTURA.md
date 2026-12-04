@@ -2197,6 +2197,67 @@ router, `ilustraciones.js`, el trazo, "Instálala" y el final.
   lee en orden con el lector de pantalla;
 - axe sin problemas en claro y en oscuro, y sin errores de CSP.
 
+#### La cocina ilustrada (D-74, 2026-12-04)
+Con la nevera ya en producción (`app-v72`), el autor cambia la portada
+por una cocina isométrica ilustrada por él con IA (estilo retro plano), con
+el gorro de cocinero como Ayudante, que te acompaña andando de parada en
+parada (D-74, P-36). Sustituye a la nevera de D-73; siguen valiendo `/`,
+el router, los textos de los 5 pasos, "Instálala en tu smartphone" y el
+final.
+- Pasos: 1 la decisión (D-74 y P-36; hecho el 2026-12-04, con la maqueta
+  de las imágenes del autor); 2 las imágenes en `web/img/landing/` (de las
+  originales a 2000 px: fondo blanco quitado, recortes y WebP), con su
+  licencia y sus créditos apuntados; 3 la pantalla (`landing.js`,
+  `landing.css`, `sw.js`; fuera los `nevera-*.svg`); 4 desplegar e
+  iPhone.
+- **Paso 1, hecho el 2026-12-04:**
+  - maquetas: tres en SVG dibujadas a mano (la última, retro plano con 4
+    personajes para elegir) y la buena, con las imágenes del autor
+    (Recraft y otras, ampliadas a 2000 px), publicada como artefacto
+    privado "Stockpot · Cocina con ilustraciones";
+  - el vídeo con Higgsfield se descartó (sin fotograma inicial y final en
+    el plan gratuito, y Genjutsu es de vídeo a vídeo): el recorrido con
+    scroll va al ritmo de quien baja, pesa menos y se puede parar con
+    "Reducir movimiento";
+  - la olla no está al principio (en la primera versión flotaba detrás de
+    los fogones): sale de un salto en el fuego de delante al llegar a la
+    parada 3.
+- **Preguntas para el paso 2 (con el autor):**
+  - las capturas: la maqueta no las tiene; ¿cada paso sigue con la suya
+    en el iPhone pequeño (como en D-71 y D-73)?
+  - el movimiento: "Suave" (la cámara y el gorro siguen al scroll),
+    "Dibujo animado" (un salto rápido con líneas de velocidad) o "Encaja"
+    (`scroll-snap` y la cámara va sola). Los tres están en la maqueta;
+  - una segunda postura de andar con la otra pierna delante (ahora
+    `anda1` y `anda2` se alternan, pero son casi iguales);
+  - que la portada (el gorro sentado en la mesa) y la cocina vacía sean el
+    mismo dibujo, píxel a píxel (ahora el fundido lo disimula);
+  - la licencia de las imágenes de cada herramienta (si se pueden usar en
+    una web pública y qué crédito piden), apuntada como las fotos de D-66;
+  - el peso: unos 1,1 MB en WebP (la cocina 430 KB, la olla 220 KB y la
+    portada 180 KB): ¿se cachean en `ARCHIVOS` o la primera vez que se
+    ven, como las fotos de temporada?
+
+**Hecho cuando (además de lo de arriba que siga valiendo):**
+- en `/` sin sesión sale la cocina con el gorro sentado en la mesa, el
+  titular y los botones;
+- al bajar, la imagen se funde con la cocina vacía y el gorro anda (dos
+  posturas alternas, mirando hacia donde va, la mesa lo tapa si pasa por
+  detrás) por las 5 paradas en orden, cada una con su bocadillo, su texto
+  (y su captura, si se quedan); en los fogones sale la olla de un salto;
+  al final el círculo se cierra sobre la olla;
+- subir con el scroll deshace el recorrido sin saltos;
+- la parada se encuadra en lo que deja libre la tarjeta (arriba en el
+  móvil, a la izquierda en el ordenador); el bocadillo nunca se sale de
+  la pantalla;
+- con "Reducir movimiento" la cámara va a cada parada sin recorrido, el
+  gorro no anda y no hay círculo;
+- las imágenes son decorativas (`alt=""` o `aria-hidden`), el bocadillo
+  también (lo importante ya lo dice el paso) y el texto de cada paso se lee
+  en orden con el lector de pantalla;
+- los créditos de las imágenes apuntados;
+- axe sin problemas en claro y en oscuro, y sin errores de CSP.
+
 ---
 
 ## 11. Registro de decisiones
@@ -2276,6 +2337,7 @@ router, `ilustraciones.js`, el trazo, "Instálala" y el final.
 | D-71 | 2026-12-03 | Landing (fase 24; contesta sus preguntas del paso 1) | **En `/` sin sesión** y sin la app instalada: Inicio pregunta `GET /api/yo` y, con 401, pinta la landing (P-36) en la misma URL, como pantalla pública; con sesión, Inicio; instalada y sin sesión, Entrar como hasta ahora. **Para quien la usaría**, sin parte técnica. **Composición A:** cabecera con titular, "Crear cuenta" y "Entrar" y un iPhone con Inicio; "Cómo funciona" en **4 pasos** (apuntar lo que compras, el aviso de lo que caduca, cocinar con lo que tienes, planificar y la lista), cada uno con su **captura real en un iPhone** y un **dibujo nuevo en color**; "Instálala en tu smartphone" con iPhone (iOS) y Android, tres pasos dibujados en cada uno y el sistema del móvil ya marcado; "Crear cuenta" al final. Titular **"Tu cocina, bajo control"** y textos cercanos, con ejemplos de casa. Capturas a 375 px en claro y oscuro de una cuenta de demostración de desarrollo, en WebP con sharp; dibujos SVG propios con la paleta de D-59; nada externo. **Estilo animado: doodle + narrativa con scroll:** dibujos de trazo que se dibujan solos al entrar (una vez) y, desde 48em, el iPhone fijo (`sticky`) **en el centro**, con los pasos alternando de lado y el dibujo al otro, que cambia de captura en cada paso; en el móvil, el paso 2 hace **zoom a la parte de arriba del iPhone** y cae la notificación; el paso 3 tiene **un ayudante** (blob con gorro, como los avatares de D-52) que dice que con lo que tienes sale un plato; el paso 4 es **"Planifica la semana"** (calendario y captura de Semana; la lista, pequeña). CSS `view()` con un IntersectionObserver de respaldo, sin paquetes. **Excepción a D-56 solo en la landing:** el trazo dura unos 800 ms y anima `stroke-dashoffset`; el zoom, unos 3,4 s, solo `transform`; todo una vez, sin bucles; nada con "Reducir movimiento" | Elección del autor (2026-12-03), viendo dos maquetas (un iPhone grande por paso, o recortes que asoman en tarjetas): la A enseña la app de verdad, paso a paso. El estilo, entre cuatro muestras animadas (doodle, mascota olla, capas con parallax y narrativa con scroll): el trazo a mano encaja con los iconos de línea de la app y pesa poco, y el iPhone fijo explica los pasos sin saltos. La excepción a D-56 es solo para una página que se ve una vez: dentro de la app sigue igual. El vídeo hecho con IA (Higgsfield, opcional) queda aparcado: pide una cuenta de pago y deforma el texto de las pantallas. En `/` la ve quien llega por un enlace sin cuenta, y la app instalada no la necesita (ya sabe qué es). Las capturas reales no se quedan viejas sin darse cuenta: se rehacen con el mismo guion. Los dibujos en color dan a la portada un tono propio, distinto de los iconos de línea de la app. |
 | D-72 | 2026-12-03 | El Ayudante no escribe el id de las recetas (arreglo; sin cambiar D-51) | **Lo que pasaba:** en desarrollo, a "¿Qué hago para cenar con lo que tengo?" contestó "…la crema de calabaza y espinacas, que ya tienes guardada (receta 39)…": el `id` le llegaba en el resultado de `leer_recetas` (y `leer_semana` pasaba igual las recetas del cuadrante como `{ id, nombre }`), y como nada decía que era interno, lo citaba. **Arreglo (opción A, elegida por el autor):** solo cambia **lo que devuelven** las herramientas, no las instrucciones ni las definiciones. `resumirRecetas()` da el id como **`recetaId`** (el mismo nombre que en `proponer_huecos`) y añade delante `nota: NOTA_RECETA_ID` ("recetaId es un dato interno: úsalo solo en proponer_huecos y no lo escribas nunca en tu respuesta."); `resumirSemana()` da la receta de un hueco como `{ recetaId, nombre }` y la misma nota, solo si alguna comida es una receta guardada. Los resultados viejos del historial no se tocan (se reenvían tal cual) | Cambiar las instrucciones o la descripción de una herramienta contradecía D-51 y costaba la caché de las conversaciones abiertas (con `drop_block`, D-64, no se rompían). Cambiar lo que devuelve una herramienta no cambia el prefijo de lo ya guardado: no hay excepción a D-51 ni se pierde nada. Ya había un texto del servidor en ese resultado (`aviso`, "solo ves las N más recientes"). Borrar "(receta 39)" del texto al pintarlo se descartó: el streaming llega a trozos, se puede escribir de muchas formas y el historial seguiría llevándolo. No es seguro al 100 %: si vuelve a salir, la siguiente opción es la descripción de `leer_recetas` (otra excepción a D-51, como D-64) |
 | D-73 | 2026-12-04 | La portada de la landing es una nevera con scroll (fase 24; cambia la composición A de D-71) | **La nevera es la portada y la explicación:** sustituye a la cabecera con el iPhone y a la sección "Cómo funciona" (no se repite nada). Cerrada, con "Tu cocina, bajo control" y los botones; al bajar, **la puerta se abre girando sobre la bisagra** (`rotateY` con perspectiva, dos caras: por fuera azul con el tirador y los imanes, por dentro sus baldas y el menú de la semana) y **la cámara va de producto en producto** (zoom con `transform`), cada uno con su texto y la captura real de esa parte en un iPhone pequeño. **5 productos:** 1 huevos y ticket, "Apunta lo que compras" (Nuevo producto); 2 espinacas con la campana, "Te avisa de lo que caduca" (Usar pronto y el aviso); 3 calabaza y tomate en el cajón, "Cocina con lo que tienes" (Ayudante); 4 el menú por dentro de la puerta, "Planifica la semana" (Semana); 5 **la nevera se cierra** y la cámara va a la lista pegada en la puerta, "Lo que falta, a la lista" (Lista, captura nueva). Al final se aleja: "¿Empezamos?". Ordenador: la nevera fija (`sticky`) a un lado y los textos pasan al otro; móvil: la nevera fija arriba y el texto sube por debajo. Movimiento: la puerta 1 s y la cámara 0,8 s, solo `transform`; si la puerta se abre o se cierra, la cámara espera a que acabe; el paso activo lo dice el IntersectionObserver de la franja central (como en el paso 3); con "Reducir movimiento", sin animar: la nevera abierta (cerrada en la lista), sin zoom y el producto del paso resaltado. Se quedan "Instálala en tu smartphone", el final, las capturas y el trazo (`marcarVisto()`); se quitan los 4 dibujos `paso-*`. | Maquetas animadas vistas por el autor (2026-12-04): la primera puerta (un panel plano al lado) no le gustó; pidió que se viera abrirse y que la lista cerrara el recorrido en la puerta. Enseña la app como una cocina de verdad, sin repetir los pasos. La excepción a D-56 crece (1 s y 0,8 s), pero solo en la landing y con "Reducir movimiento" quieta. |
+| D-74 | 2026-12-04 | La portada de la landing es una cocina ilustrada con el Ayudante andando (fase 24; sustituye a la nevera de D-73) | **Una cocina isométrica sin paredes, estilo ilustración retro:** colores planos, líneas gruesas y finas y sombras de puntos, con la paleta del rediseño v4 (azul noche, arena, cielo, rojo, coral, mostaza). **Imágenes del autor hechas con IA** (Recraft y otras), ampliadas a 2000 px y con el fondo blanco quitado, en capas: la cocina vacía, la portada (la misma cocina con el gorro sentado en la mesa), la mesa recortada (tapa al gorro cuando pasa por detrás), el gorro en 4 posturas (`saluda`, `anda1`, `anda2`, `espinacas`) y la olla. **Personajes:** el Ayudante es **un gorro de cocinero** que te acompaña andando; la olla es Stockpot. **Recorrido con scroll:** la portada se funde con la cocina vacía y la cámara (`translate` y `scale` sobre la imagen, en píxeles de la imagen) va por 5 paradas con el gorro andando hasta cada una y un bocadillo: 1 la encimera, "Apunta lo que compras" ("¡Apuntado!"); 2 la nevera, "Te avisa de lo que caduca" (con las espinacas, "¡Caducan hoy!"); 3 los fogones, "Cocina con lo que tienes" (la olla sale de un salto en el fuego); 4 la mesa, "Planifica la semana"; 5 la vitrina, "Lo que falta, a la lista". Al final, el círculo de las películas antiguas se cierra sobre la olla: "¿Empezamos?". Cada parada, una pantalla de scroll con su tarjeta encima de la escena (abajo en el móvil, a la derecha en el ordenador). El bocadillo va fuera de la cámara (se lee igual con cualquier zoom) y no se sale de la pantalla. Con "Reducir movimiento", la cámara va a cada parada sin recorrido y el gorro no anda. Sigue la excepción a D-56 solo en la landing. **Quedan para el paso 2:** el movimiento (Suave, Dibujo animado o Encaja), si cada paso lleva su captura en el iPhone pequeño, una segunda postura de andar, la portada y la cocina vacía como el mismo dibujo, la licencia y los créditos de las imágenes y su peso (unos 1,1 MB). | El autor quería un estilo propio y reconocible ("colores planos, mezcla de líneas gruesas y finas, sombras a base de puntos"). Tres maquetas en SVG hechas a mano y una con sus imágenes (2026-12-04): la buena es la suya. El vídeo con IA (Higgsfield) no salió en el plan gratuito, y el scroll va al ritmo de quien lee, pesa menos y se puede parar. Un personaje que anda contigo enseña la app como una visita por la cocina, y la nevera de D-73 cabe dentro como una parada. El rediseño de toda la app con el estilo v4 es otra decisión. |
 
 ### 11.2 Propuestas (aceptadas el 2026-10-19 como D-16 a D-26; P-12 pasa a la fase B)
 
