@@ -2321,6 +2321,16 @@ final.
   "¿Empezamos?" pasa a una sección propia después de "Instálala", sin snap
   (se ve al clavarse el pie). `sw.js` en `app-v74`. Probado en local: 346
   pruebas y axe 0 a 375 y 1280 px, en claro y en oscuro.
+- **Paso 4, segundo cambio que pidió el autor (2026-12-05):** nada decía
+  que había que seguir bajando. Eligió **una flecha ⌄ abajo en cada
+  tarjeta** (la portada y los 5 pasos; la última parada no tiene). Es un
+  `<button>` de 44 × 44 con `aria-label` ("Ver cómo funciona" en la
+  portada, "Siguiente paso" en los pasos) que, al tocarlo, baja a la parada
+  siguiente con `scrollIntoView()` (de golpe con "Reducir movimiento"). La
+  flecha bota despacio (1,6 s, solo `transform`; quieta con "Reducir
+  movimiento") y es el icono nuevo `abajo` de `iconos.js`. `sw.js` en
+  `app-v75`. Probado en local: 346 pruebas, axe 0 a 375 y 1280 px en claro
+  y oscuro, y las 6 flechas bajan una parada cada una.
 
 **Hecho cuando (además de lo de arriba que siga valiendo):**
 - en `/` sin sesión sale la cocina con el gorro sentado en la mesa, el

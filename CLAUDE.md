@@ -152,8 +152,11 @@ no se llega a ellos).
 en el iPhone. Cambio que pidió el autor: "Instálala" antes de
 "¿Empezamos?" (en el iPhone, Safari y la app instalada no comparten la
 sesión); la última parada, sin tarjeta, y "¿Empezamos?" en su sección tras
-"Instálala". `sw.js` en `app-v74`: escrito y probado en local, sin subir.
-**Siguiente:** subir `app-v74`, verlo en el iPhone y el "ok" del autor para
+"Instálala" (`app-v74`, `9bc4584`). Después, una flecha ⌄ en cada tarjeta
+que dice que hay que seguir bajando y, al tocarla, baja una parada (icono
+`abajo` en `iconos.js`; `sw.js` en `app-v75`): escrito y probado en local,
+sin subir.
+**Siguiente:** subir `app-v75`, verlo en el iPhone y el "ok" del autor para
 cerrar D-74 (con el snap en "Instálala" y el pie, y solo
 IntersectionObserver en vez de `view()`).
 **Pendiente fuera del código:** subir DMARC a `p=quarantine` en Cloudflare

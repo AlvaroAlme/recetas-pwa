@@ -1440,6 +1440,11 @@ en el ordenador.
   parada no lleva tarjeta; "¿Empezamos?" es una sección sobre el fondo de la
   página, centrada, con el botón de 360 px como mucho y sin snap propio
   (se ve al clavarse el pie).
+- **Flecha de "sigue bajando" (paso 4):** abajo en cada tarjeta (la
+  portada y los 5 pasos), centrada, un ⌄ de 24 px en
+  `--color-texto-secundario` dentro de un botón de 44 × 44 que lleva a la
+  parada siguiente. Bota 6 px cada 1,6 s; con "Reducir movimiento", quieta.
+  En los pasos va en una fila propia, debajo del texto y del iPhone.
 
 Lo que había antes de D-74 (D-73):
 

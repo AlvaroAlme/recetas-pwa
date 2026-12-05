@@ -398,6 +398,44 @@ html.landing-encaja {
   transform: none;
 }
 
+/* La flecha de abajo de cada tarjeta: hay que seguir bajando (y, al tocarla,
+   baja a la parada siguiente). Bota despacio para que se vea. En los pasos
+   ocupa una fila entera, debajo del texto y del iPhone. */
+.landing__siguiente {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: var(--espacio-s) auto calc(var(--espacio-s) * -1);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-texto-secundario);
+  cursor: pointer;
+}
+
+.landing__paso .landing__siguiente {
+  grid-column: 1 / -1;
+}
+
+.landing__siguiente .icono {
+  width: 24px;
+  height: 24px;
+  animation: sigue-bajando 1600ms ease-in-out infinite;
+}
+
+@keyframes sigue-bajando {
+  0%,
+  100% {
+    transform: translateY(-2px);
+  }
+
+  50% {
+    transform: translateY(4px);
+  }
+}
+
 /* El final: "¿Empezamos?", después de "Instálala" (en el iPhone, Safari y la
    app instalada no comparten la sesión: mejor instalar antes de crear la
    cuenta). Sin snap propio: se ve al clavarse el pie. */
@@ -650,7 +688,8 @@ html.landing-encaja {
 
   /* La cámara salta y el gorro no anda (landing.js); aquí, lo que se mueve solo. */
   .landing__olla-personaje img,
-  .landing__gorro.andando .landing__postura {
+  .landing__gorro.andando .landing__postura,
+  .landing__siguiente .icono {
     animation: none;
   }
 

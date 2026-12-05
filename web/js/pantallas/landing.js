@@ -19,6 +19,7 @@
  * con rodeos y cambia de postura, y eso no lo sabe hacer una transición de
  * CSS. Con "Reducir movimiento", la cámara salta a cada parada y nada anda.
  */
+import { crearIcono } from '../componentes/iconos.js';
 import { crearIlustracion, marcarVisto } from '../componentes/ilustraciones.js';
 import { el } from '../dom.js';
 
@@ -325,6 +326,27 @@ export function pantallaLanding() {
   const escena = el('div', { class: 'landing__escena', 'aria-hidden': 'true' }, camara, bocadillo, iris);
 
   // ---------- Las paradas: una tarjeta por pantalla ----------
+  /**
+   * La flecha de abajo de cada tarjeta: dice que hay que seguir bajando y,
+   * si la tocas, te lleva a la parada siguiente. Uso `paradas` y `reducir`,
+   * que se crean más abajo: no pasa nada, porque solo los leo al tocarla y
+   * para entonces ya existen.
+   * @param {number} i El número de la parada en la que está.
+   * @param {string} nombre Lo que lee VoiceOver.
+   * @returns {HTMLButtonElement}
+   */
+  const crearSiguiente = (i, nombre) =>
+    el(
+      'button',
+      {
+        type: 'button',
+        class: 'landing__siguiente',
+        'aria-label': nombre,
+        onclick: () => paradas[i + 1].scrollIntoView({ behavior: reducir.matches ? 'auto' : 'smooth' }),
+      },
+      crearIcono('abajo')
+    );
+
   const presentacion = el(
     'div',
     { class: 'landing__parada landing__parada--portada' },
@@ -338,7 +360,8 @@ export function pantallaLanding() {
         { class: 'landing__lema' },
         '¿Quedan huevos? ¿Caduca el yogur? Stockpot lo sabe antes que tú, y te dice qué cocinar con lo que hay en casa.'
       ),
-      crearBotones()
+      crearBotones(),
+      crearSiguiente(0, 'Ver cómo funciona')
     )
   );
 
@@ -356,7 +379,8 @@ export function pantallaLanding() {
           'div',
           { class: 'landing__ventana' },
           crearTelefono([crearCaptura(paso.captura, paso.alt), ...(paso.aviso ? [crearNotificacion()] : [])])
-        )
+        ),
+        crearSiguiente(i + 1, 'Siguiente paso')
       )
     )
   );
