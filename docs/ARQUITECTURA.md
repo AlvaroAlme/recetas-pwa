@@ -2311,6 +2311,16 @@ final.
     los cuatro; el recorrido con la rueda se clava en las 7 paradas y llega
     al pie; con "Reducir movimiento" la cámara salta, el gorro no anda y no
     hay círculo.
+- **Paso 4, desplegado el 2026-12-05** (`app-v73`, `c976146`) y probado por
+  el autor en el iPhone. Un cambio que pidió: **"Instálala" va antes de
+  "¿Empezamos?"**. En el iPhone, Safari y la app instalada no comparten la
+  sesión, así que quien crea la cuenta en Safari y luego instala tiene que
+  volver a entrar: mejor instalar primero. La última parada se queda sin
+  tarjeta (el círculo se cierra sobre la olla en toda la pantalla, con
+  "¡A cocinar!"; `medir()` toma toda la pantalla si no hay tarjeta) y
+  "¿Empezamos?" pasa a una sección propia después de "Instálala", sin snap
+  (se ve al clavarse el pie). `sw.js` en `app-v74`. Probado en local: 346
+  pruebas y axe 0 a 375 y 1280 px, en claro y en oscuro.
 
 **Hecho cuando (además de lo de arriba que siga valiendo):**
 - en `/` sin sesión sale la cocina con el gorro sentado en la mesa, el

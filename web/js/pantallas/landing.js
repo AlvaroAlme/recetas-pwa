@@ -6,7 +6,8 @@
  * La portada es una cocina ilustrada (D-74) que se queda fija a pantalla
  * completa mientras pasan por encima las "paradas": la portada, los cinco
  * pasos y el final, cada una del alto de la pantalla, con su tarjeta (abajo
- * en el móvil, a la derecha en el ordenador). La página se clava en cada
+ * en el móvil, a la derecha en el ordenador; el final no lleva). Después
+ * vienen "Instálala", "¿Empezamos?" y el pie. La página se clava en cada
  * parada (scroll-snap, "Encaja") y entonces:
  * - la cámara (un div con todas las capas dentro, al que cambio translate y
  *   scale) va sola hasta lo que hay que ver de esa parada;
@@ -360,19 +361,12 @@ export function pantallaLanding() {
     )
   );
 
-  const final = el(
-    'div',
-    { class: 'landing__parada landing__parada--final' },
-    el(
-      'section',
-      { class: 'landing__tarjeta landing__final', 'aria-labelledby': 'landing-final' },
-      el('h2', { id: 'landing-final', class: 'landing__subtitulo' }, '¿Empezamos?'),
-      el('a', { class: 'boton boton--primario', href: '/registro' }, 'Crear cuenta'),
-      el('p', {}, '¿Ya tienes cuenta? ', el('a', { href: '/entrar' }, 'Entra'))
-    )
-  );
+  // La última parada no tiene tarjeta: solo el círculo cerrándose sobre la
+  // olla, que se ve en toda la pantalla.
+  const final = el('div', { class: 'landing__parada landing__parada--final' });
 
-  // Las paradas en el mismo orden que PARADAS: la tarjeta de cada una me dice lo que tapa.
+  // Las paradas en el mismo orden que PARADAS: la tarjeta de cada una me dice
+  // lo que tapa (la del final es null: no tapa nada).
   const paradas = [presentacion, ...pasos, final];
   const tarjetas = paradas.map((parada) => parada.querySelector('.landing__tarjeta'));
 
@@ -392,7 +386,18 @@ export function pantallaLanding() {
     el('p', {}, el('a', { href: '/privacidad' }, 'Privacidad'))
   );
 
-  const contenido = el('div', { class: 'landing' }, recorrido, crearInstalar(), pie);
+  // "¿Empezamos?" va después de "Instálala": en el iPhone, Safari y la app
+  // instalada no comparten la sesión, así que mejor instalar y crear la
+  // cuenta ya dentro de la app.
+  const empezar = el(
+    'section',
+    { class: 'landing__seccion landing__final', 'aria-labelledby': 'landing-final' },
+    el('h2', { id: 'landing-final', class: 'landing__subtitulo' }, '¿Empezamos?'),
+    el('a', { class: 'boton boton--primario', href: '/registro' }, 'Crear cuenta'),
+    el('p', {}, '¿Ya tienes cuenta? ', el('a', { href: '/entrar' }, 'Entra'))
+  );
+
+  const contenido = el('div', { class: 'landing' }, recorrido, crearInstalar(), empezar, pie);
 
   // ---------- El movimiento ----------
   const reducir = matchMedia('(prefers-reduced-motion: reduce)');
@@ -432,9 +437,12 @@ export function pantallaLanding() {
     const alto = escena.clientHeight;
     encuadres = PARADAS.map((parada, i) => {
       const tarjeta = tarjetas[i];
-      const libre = ancha.matches
-        ? { ancho: Math.max(ancho - tarjeta.offsetWidth - ancho * 0.1, 260), alto: alto - 40 }
-        : { ancho, alto: Math.max(alto - tarjeta.offsetHeight - 40, 200) };
+      // Sin tarjeta (el final), toda la pantalla está libre.
+      const libre = !tarjeta
+        ? { ancho, alto: alto - 40 }
+        : ancha.matches
+          ? { ancho: Math.max(ancho - tarjeta.offsetWidth - ancho * 0.1, 260), alto: alto - 40 }
+          : { ancho, alto: Math.max(alto - tarjeta.offsetHeight - 40, 200) };
       const [x0, y0, x1, y1] = parada.caja;
       return {
         s: Math.min((libre.ancho / (x1 - x0)) * 0.94, (libre.alto / (y1 - y0)) * 0.94, ZOOM_MAXIMO),

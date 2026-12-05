@@ -148,7 +148,14 @@ tarjetas de la app en claro y oscuro) y `sw.js` en `app-v73`
 (`ILUSTRACIONES` con `guardarFoto()`; fuera los `nevera-*.svg`). Pendiente
 del "ok": "Instálala" y el pie también tienen snap (con `mandatory`, si no,
 no se llega a ellos).
-**Siguiente:** D-74, paso 4: desplegar y probar en el iPhone.
+**D-74, paso 4: desplegado** (2026-12-05, `app-v73`, `c976146`) y probado
+en el iPhone. Cambio que pidió el autor: "Instálala" antes de
+"¿Empezamos?" (en el iPhone, Safari y la app instalada no comparten la
+sesión); la última parada, sin tarjeta, y "¿Empezamos?" en su sección tras
+"Instálala". `sw.js` en `app-v74`: escrito y probado en local, sin subir.
+**Siguiente:** subir `app-v74`, verlo en el iPhone y el "ok" del autor para
+cerrar D-74 (con el snap en "Instálala" y el pie, y solo
+IntersectionObserver en vez de `view()`).
 **Pendiente fuera del código:** subir DMARC a `p=quarantine` en Cloudflare
 a partir del 2026-12-09 (D-53) y borrar la regla amplia del firewall del PC
 (SEC-01).

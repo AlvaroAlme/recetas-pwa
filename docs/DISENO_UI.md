@@ -1410,7 +1410,9 @@ en el ordenador.
   fogones (Ayudante: la olla sale de un salto en el fuego de delante, con
   rebote), 4 la mesa (semana), 5 la vitrina (lista). **El final:** la
   cámara va a la olla y el círculo de las películas antiguas (un
-  `radial-gradient`) se cierra sobre ella, con "¿Empezamos?".
+  `radial-gradient`) se cierra sobre ella, sin tarjeta y con "¡A
+  cocinar!". Después, "Instálala", "¿Empezamos?" y el pie (desde el paso
+  4; antes "¿Empezamos?" iba encima del círculo).
 - **Accesibilidad:** las imágenes y el bocadillo son decorativos; los pasos
   son un `<ol>` que se lee en orden.
 - **"Reducir movimiento":** la cámara salta a cada parada sin recorrido, el
@@ -1432,6 +1434,12 @@ en el ordenador.
   `mandatory`, "Instálala" y el pie también tienen snap (si no, no se podría
   llegar a ellos); si "Instálala" no cabe en la pantalla se baja libre por
   dentro.
+- **Paso 4 (2026-12-05), tras probarlo en el iPhone:** "Instálala" va
+  antes de "¿Empezamos?" (en el iPhone, Safari y la app instalada no
+  comparten la sesión: mejor instalar y crear la cuenta dentro). La última
+  parada no lleva tarjeta; "¿Empezamos?" es una sección sobre el fondo de la
+  página, centrada, con el botón de 360 px como mucho y sin snap propio
+  (se ve al clavarse el pie).
 
 Lo que había antes de D-74 (D-73):
 

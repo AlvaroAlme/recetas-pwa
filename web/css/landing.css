@@ -3,7 +3,7 @@
  * ni la app instalada. Una cocina ilustrada, fija a pantalla completa, con
  * las paradas pasando por encima (una tarjeta por pantalla) y el gorro
  * andando de una a otra (landing.js mueve la cámara, el gorro y la olla),
- * luego "Instálala" y el pie.
+ * luego "Instálala", "¿Empezamos?" y el pie.
  *
  * Excepción a D-56 SOLO aquí: el trazo de los dibujos dura ~800 ms y la
  * cámara ~1,1 s de parada a parada. Con "Reducir movimiento" la cámara salta
@@ -12,7 +12,7 @@
 
 /* ---------- La página sin cabecera y de borde a borde ----------
  * La cocina ocupa toda la pantalla: le quito a la pantalla su margen y su
- * ancho máximo, y se los pongo solo a "Instálala" y al pie.
+ * ancho máximo, y se los pongo solo a "Instálala", "¿Empezamos?" y al pie.
  */
 
 .app--portada .cabecera {
@@ -398,13 +398,21 @@ html.landing-encaja {
   transform: none;
 }
 
-/* El final: "¿Empezamos?" con el círculo cerrado sobre la olla, encima. */
+/* El final: "¿Empezamos?", después de "Instálala" (en el iPhone, Safari y la
+   app instalada no comparten la sesión: mejor instalar antes de crear la
+   cuenta). Sin snap propio: se ve al clavarse el pie. */
 .landing__final {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--espacio-m);
-  text-align: center;
+  padding-block: var(--espacio-xxl) var(--espacio-l);
+}
+
+/* El botón, del ancho de los de las tarjetas (fuera de ellas se estiraría). */
+.landing__final .boton {
+  width: 100%;
+  max-width: 360px;
 }
 
 .landing__final .landing__subtitulo {
@@ -543,6 +551,11 @@ html.landing-encaja {
 
 .landing__pie {
   scroll-snap-align: end;
+}
+
+/* "¿Empezamos?" no se clava: queda a la vista al clavarse el pie. */
+.landing__seccion.landing__final {
+  scroll-snap-align: none;
 }
 
 .landing__pie p {
