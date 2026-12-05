@@ -35,3 +35,7 @@ fotos-originales/
 # Capturas de la landing (fase 24, D-71): los PNG de 750 × 1624. Solo se
 # suben las WebP de web/img/landing/ (herramientas/capturasLanding.js).
 capturas-originales/
+
+# Ilustraciones de la landing (D-74): las originales de Gemini y el script de
+# Python que las prepara. Solo se suben las WebP de web/img/landing/.
+ilustraciones-originales/

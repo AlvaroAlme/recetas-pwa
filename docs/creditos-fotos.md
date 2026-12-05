@@ -45,3 +45,28 @@ cada una y de dónde sale: es lo justo y así se puede volver a ella.
 | `cocido-madrileno` | Receta típica (P-35) (los ingredientes, no el plato) | [José Maria Ali Anaya Ccallocunto](https://www.pexels.com/es-es/foto/ingredientes-frescos-para-una-comida-casera-abundante-41290016/) | Pexels | [Licencia de Pexels](https://www.pexels.com/license/) |
 | `alcachofas-con-jamon` | Receta típica (P-35) | [Martin Adams](https://unsplash.com/es/fotos/fotografia-de-primer-plano-de-verduras-verdes-y-moradas-5XXfyMMan84) | Unsplash | [Licencia de Unsplash](https://unsplash.com/license) |
 | `crema-de-puerros` | Receta típica (P-35) | [Julia Kicova](https://unsplash.com/es/fotos/cuenco-de-ceramica-blanca-con-liquido-verde-rIxoNvlcg0o) | Unsplash | [Licencia de Unsplash](https://unsplash.com/license) |
+
+## Ilustraciones de la landing (fase 24, D-74)
+
+La cocina, el gorro de cocinero (el Ayudante) y la olla de la portada de la
+landing los generó el autor con **Gemini** (Google) el 2026-12-05, sin la
+marca de agua visible (la invisible, SynthID, se queda). Google no reclama
+la propiedad de lo que genera Gemini (y una imagen hecha solo con IA puede
+no tener derechos de autor).
+
+- Se rehicieron con Gemini porque las primeras, del plan gratuito de
+  Recraft, son de Recraft y solo admiten uso personal (D-74, paso 2). No se
+  le pasaron como referencia: se describieron con texto.
+- Las originales (JPG de 1024 px con fondo magenta) se guardan en
+  `ilustraciones-originales/` (no se sube), con `preparar.py`, que quita el
+  magenta, recorta la mesa, separa las cuatro posturas del gorro, borra la
+  nube de vapor de la olla y las pasa a WebP en `web/img/landing/`.
+- Si una ilustración se cambia, se cambia también su fila.
+
+| Archivo | Qué es | Original | Herramienta |
+|---|---|---|---|
+| `cocina.webp` | La cocina vacía, el fondo del recorrido | `cocina.jpg` | Gemini, con cuatro ediciones (estilo, suelo de baldosas, mantel y colores) |
+| `cocina-portada.webp` | La misma cocina con el gorro sentado en la mesa | `portada.jpg` | Gemini, editando la cocina |
+| `cocina-mesa.webp` | La mesa recortada de la cocina, para tapar al gorro | `cocina.jpg` | Recorte con `preparar.py` |
+| `gorro-saluda.webp`, `gorro-anda1.webp`, `gorro-anda2.webp`, `gorro-espinacas.webp` | Las cuatro posturas del gorro | `gorro-posturas.jpg` | Gemini, con una edición (el segundo paso de andar) |
+| `olla-personaje.webp` | La olla con la tapa flotando | `olla.jpg` | Gemini (la nube de vapor, borrada con `preparar.py`) |

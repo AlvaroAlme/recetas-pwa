@@ -1364,7 +1364,7 @@ Pública; la abre el enlace del correo. Al cargar, `POST /api/auth/confirmar-ema
 **Desde D-74 (2026-12-04), la portada y "Cómo funciona" son una cocina
 ilustrada con el Ayudante andando** (sustituye a la nevera de D-73, que
 queda debajo como historia; siguen los textos de los 5 pasos, sus
-"Instálala" y el final; las capturas, por decidir):
+sus capturas, "Instálala" y el final):
 ```
 MÓVIL (la maqueta)                  ORDENADOR (≥ 860 px en la maqueta)
 ┌──────────────────────────────┐    ┌───────────────────────────────────────────┐
@@ -1390,12 +1390,14 @@ en el ordenador.
 - **Arriba:** la portada es la cocina entera con el gorro sentado en la
   mesa, con "Tu cocina, bajo control", el texto y los botones en una
   tarjeta azul noche con la marca en coral.
-- **Al bajar:** la portada se funde con la cocina vacía y el gorro
-  "de verdad" (en el primer 35 % del primer tramo). La cámara (`translate`
+- **Al bajar:** el gorro de pie sale donde estaba el sentado y del mismo
+  tamaño (la portada se cambia por la cocina vacía en un instante), baja de
+  la mesa de un salto y echa a andar, encogiéndose hasta su tamaño (175 px
+  de imagen) mientras se aleja. La cámara (`translate`
   y `scale` sobre la imagen de 1024 × 1024, con `transform-origin: 0 0`)
   encuadra cada parada en lo que deja libre la tarjeta (arriba en el
   móvil, a un lado en el ordenador), con el zoom en escala logarítmica y
-  como mucho ×3,2.
+  como mucho ×2,6 (las imágenes son de 1024 px).
 - **El gorro:** anda por el suelo alternando `anda1` y `anda2` cada 150 ms,
   mirando hacia donde va (`scaleX(±1)`); rodea la mesa por un punto de paso
   (`via`) y, si pisa por detrás de ella, la mesa (otra capa) lo tapa. En la
@@ -1413,11 +1415,11 @@ en el ordenador.
   son un `<ol>` que se lee en orden.
 - **"Reducir movimiento":** la cámara salta a cada parada sin recorrido, el
   gorro no anda, no hay líneas de velocidad ni círculo.
-- **Por decidir en el paso 2 (ARQUITECTURA §10):** el movimiento (Suave,
-  Dibujo animado o Encaja), si cada paso lleva su captura en el iPhone
-  pequeño (la maqueta no las tiene), la segunda postura de andar, la
-  portada y la cocina vacía como un solo dibujo, créditos y peso de las
-  imágenes.
+- **Paso 2 (2026-12-05):** movimiento "Encaja" (la página se clava en
+  cada parada y la cámara va sola; sin snap en "Instálala" ni en el final);
+  cada paso con su captura en el iPhone pequeño (dónde va en la tarjeta,
+  en el paso 3); las imágenes se rehacen con Gemini, con una
+  segunda postura de andar y la portada igual a la cocina salvo el gorro.
 
 Lo que había antes de D-74 (D-73):
 

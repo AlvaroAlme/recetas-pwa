@@ -128,9 +128,19 @@ nevera, fogones, mesa y vitrina) con un bocadillo; la olla sale de un
 salto en los fogones y al final el círculo se cierra sobre ella. **Paso 1
 hecho** con la maqueta (artefacto privado "Stockpot · Cocina con
 ilustraciones"; los archivos, en el scratchpad de la sesión).
-**Siguiente:** D-74, paso 2: contestar sus preguntas (ARQUITECTURA §10:
-capturas, movimiento, segunda postura, portada igual a la cocina, licencia
-y créditos, peso) y pasar las imágenes a `web/img/landing/`.
+**D-74, paso 2: preguntas contestadas** (2026-12-05): las imágenes se
+rehacen con Gemini (las de Recraft gratis son de Recraft: solo uso
+personal), con una segunda postura de andar y la portada igual a la cocina
+salvo el gorro; movimiento "Encaja" (snap solo en el recorrido); cada paso
+con su captura; las imágenes en la caché la primera vez que se ven.
+**D-74, paso 2: hecho** (2026-12-05): cocina, portada, 4 posturas del gorro
+y olla generadas en Gemini (fondo magenta); `ilustraciones-originales/`
+(no se sube) con los JPG y `preparar.py`; 8 WebP en `web/img/landing/`
+(`cocina*`, `gorro-*`, `olla-personaje`; unos 490 KB) y sus créditos en
+`docs/creditos-fotos.md`. Maqueta aprobada: paradas medidas otra vez, el
+gorro baja de la mesa de un salto, zoom máximo ×2,6.
+**Siguiente:** D-74, paso 3: la pantalla (`landing.js`, `landing.css`,
+`sw.js`; fuera los `nevera-*.svg`), con las capturas en cada paso.
 **Pendiente fuera del código:** subir DMARC a `p=quarantine` en Cloudflare
 a partir del 2026-12-09 (D-53) y borrar la regla amplia del firewall del PC
 (SEC-01).
