@@ -1,59 +1,87 @@
 /**
- * @file La landing (P-36, D-71 y D-73): qué es Stockpot y cómo se usa, para
- * quien llega sin cuenta. Sale en "/" cuando no hay sesión y la app no está
- * instalada (lo decide pantallaPortada() en app.js).
+ * @file La landing (P-36, D-71, D-73 y D-74): qué es Stockpot y cómo se usa,
+ * para quien llega sin cuenta. Sale en "/" cuando no hay sesión y la app no
+ * está instalada (lo decide pantallaPortada() en app.js).
  *
- * La portada es una nevera dibujada (D-73). Se queda fija (sticky) mientras
- * los textos pasan a su lado (ordenador) o por debajo (móvil), y el texto que
- * cruza el medio de la pantalla decide la "escena":
- * - arriba, la nevera cerrada con el titular y los botones;
- * - pasos 1 a 4: la puerta se abre girando sobre la bisagra y la cámara se
- *   acerca a cada producto (huevos, espinacas, calabaza y el menú por dentro
- *   de la puerta);
- * - paso 5: la puerta se cierra y la cámara va a la lista pegada fuera;
- * - al acabar, la cámara se aleja.
- * La "cámara" es un div con todo el dibujo dentro al que le cambio
- * translate y scale. Yo solo calculo números y los paso al CSS con
- * variables; el movimiento (las transiciones) está en landing.css, y con
- * "Reducir movimiento" no hay zoom: resalto el producto con un marco quieto.
+ * La portada es una cocina ilustrada (D-74) que se queda fija a pantalla
+ * completa mientras pasan por encima las "paradas": la portada, los cinco
+ * pasos y el final, cada una del alto de la pantalla, con su tarjeta (abajo
+ * en el móvil, a la derecha en el ordenador). La página se clava en cada
+ * parada (scroll-snap, "Encaja") y entonces:
+ * - la cámara (un div con todas las capas dentro, al que cambio translate y
+ *   scale) va sola hasta lo que hay que ver de esa parada;
+ * - el gorro de cocinero (el Ayudante) anda hasta allí, con dos posturas que
+ *   se alternan, y dice algo en un bocadillo;
+ * - en los fogones sale la olla de un salto y, al final, un círculo de las
+ *   películas antiguas se cierra sobre ella.
+ * Todo eso lo muevo yo con requestAnimationFrame: el gorro va por un camino
+ * con rodeos y cambia de postura, y eso no lo sabe hacer una transición de
+ * CSS. Con "Reducir movimiento", la cámara salta a cada parada y nada anda.
  */
 import { crearIlustracion, marcarVisto } from '../componentes/ilustraciones.js';
 import { el } from '../dom.js';
 
-const CAPTURAS = '/img/landing/';
+const IMAGENES = '/img/landing/';
 
 /** Lo ancho que se ve una captura dentro de su iPhone pequeño, para que el navegador elija 375 o 750. */
-const ANCHO_CAPTURA = '160px';
+const ANCHO_CAPTURA = '(min-width: 48em) 140px, 112px';
 
-/** Los grados que gira la puerta al abrirse: el mismo número que en landing.css (.nevera--abierta). */
-const GIRO_PUERTA = 112;
+/** El ancho a partir del cual la tarjeta va a la derecha (el mismo que en landing.css). */
+const ANCHA = '(min-width: 48em)';
 
-/** Lo que tardan la puerta y la cámara (en landing.css, 1 s y 0,8 s): lo que espera una a la otra. */
-const DURACION_PUERTA = 1000;
-const DURACION_CAMARA = 800;
+/** La cocina mide 1024 × 1024 px: todas las medidas de aquí van en píxeles de esa imagen. */
+const LADO = 1024;
 
-/** Cuánto de la escena ocupa el producto al acercarme (el resto es aire alrededor). */
-const AIRE = 0.75;
+/** Lo alto que es el gorro de pie, y cuánto más grande sale al principio (230 px, como el sentado de la portada). */
+const ALTO_GORRO = 175;
+const TAMANO_PORTADA = 1.31;
 
-/** El zoom máximo: más cerca, en el móvil, el producto llenaba la escena y ya no se veía la nevera. */
-const ZOOM_MAXIMO = 2.4;
+/** La parte del primer tramo que dura el salto de la mesa al suelo. */
+const SALTO = 0.2;
+
+/** La olla, en el fuego de delante: dónde apoya y lo alta que es. */
+const OLLA = { pie: [406, 388], alto: 112 };
+
+/** La mesa: si el gorro pisa por detrás de sus patas (y < fondo), entre x0 y x1, la mesa lo tapa. */
+const MESA = { x0: 370, x1: 660, fondo: 760 };
+
+/** El zoom máximo: las imágenes son de 1024 px y, más cerca, se verían borrosas. */
+const ZOOM_MAXIMO = 2.6;
+
+/** Lo que tarda la cámara de una parada a la siguiente (si salta varias, algo más). */
+const DURACION = 1100;
+
+/** Cada cuánto cambia el gorro de pie al andar. */
+const PASO_MS = 150;
 
 /**
- * Los cinco productos de la nevera, en orden. Cada uno con:
- * - su texto y su captura (con el alt de lo que enseña);
- * - escena: dónde mira la cámara. "foco" es el centro del producto y
- *   "area" lo que ocupa (ancho y alto), las dos en las unidades del dibujo
- *   (el viewBox de los SVG, 200 × 400); "abierta", cómo está la puerta, y
- *   "enLaPuerta", si el producto está por dentro de la puerta (el menú).
- * "aviso": su iPhone enseña la notificación de que algo caduca (paso 2).
+ * Las paradas, en el orden del scroll: la portada, los cinco pasos y el final.
+ * - caja: lo que tiene que verse [x0, y0, x1, y1];
+ * - gorro: dónde pisa el gorro (en la portada, donde está sentado);
+ * - via: puntos por los que pasa al venir aquí (para rodear la mesa);
+ * - baja: en la portada, dónde cae al saltar de la mesa;
+ * - postura y dice: cómo se queda y lo que dice en el bocadillo.
  */
-const PRODUCTOS = [
+const PARADAS = [
+  { caja: [40, 225, 990, 925], gorro: [445, 730], baja: [430, 822], postura: 'saluda', dice: '¡Hola!' },
+  { caja: [500, 240, 800, 640], gorro: [660, 610], via: [[330, 715]], postura: 'saluda', dice: '¡Apuntado!' },
+  { caja: [60, 230, 400, 720], gorro: [262, 690], via: [[400, 585]], postura: 'espinacas', dice: '¡Caducan hoy!' },
+  { caja: [300, 270, 530, 580], gorro: [470, 566], via: [[340, 610]], postura: 'saluda', dice: '¡Sale una crema!' },
+  { caja: [330, 520, 700, 860], gorro: [590, 822], via: [[690, 700]], postura: 'saluda', dice: 'Lunes: lentejas' },
+  { caja: [740, 240, 980, 700], gorro: [800, 675], postura: 'saluda', dice: 'Falta café' },
+  { caja: [345, 262, 470, 400], gorro: [470, 566], postura: 'saluda', dice: '¡A cocinar!' },
+];
+
+/** Las cuatro posturas del gorro, con el ancho de su imagen (todas miden 563 de alto, así no saltan al cambiar). */
+const POSTURAS = { saluda: 345, anda1: 335, anda2: 301, espinacas: 328 };
+
+/** Los cinco pasos, con su texto y su captura (con el alt de lo que enseña). "aviso": su iPhone enseña la notificación. */
+const PASOS = [
   {
     titulo: 'Apunta lo que compras',
     texto: 'Vuelves del súper, le haces una foto al ticket y cada cosa va a su sitio: nevera, despensa o congelador.',
     captura: 'producto',
     alt: 'Nuevo producto en Stockpot: la leche y el arroz ya apuntados y el yogur a medias, para añadir los tres de una vez.',
-    escena: { abierta: true, foco: [74, 90], area: [110, 70] },
   },
   {
     titulo: 'Te avisa de lo que caduca',
@@ -61,37 +89,26 @@ const PRODUCTOS = [
     captura: 'pronto',
     alt: 'Usar pronto: la pechuga de pollo ya caducada, las espinacas que caducan hoy y el yogur, que caduca mañana.',
     aviso: true,
-    escena: { abierta: true, foco: [140, 180], area: [96, 100] },
   },
   {
     titulo: 'Cocina con lo que tienes',
-    texto: 'Abres la nevera y no se te ocurre nada: el Ayudante mira lo que hay y te propone un plato.',
+    texto: 'Abres la nevera y no se te ocurre nada: el Ayudante (sí, el que te acompaña) mira lo que hay y te propone un plato.',
     captura: 'ayudante',
     alt: 'El Ayudante contesta qué hacer para cenar: una crema de calabaza y espinacas con lo que hay en casa.',
-    escena: { abierta: true, foco: [95, 342], area: [125, 60] },
   },
   {
     titulo: 'Planifica la semana',
     texto: 'Decide qué coméis cada día con las recetas que ya tienes.',
     captura: 'semana',
     alt: 'Semana: la comida y la cena de cada día, empezando por el lunes.',
-    escena: { abierta: true, foco: [100, 98], area: [120, 120], enLaPuerta: true },
   },
   {
     titulo: 'Lo que falta, a la lista',
     texto: 'Lo que se acaba y lo que piden las recetas de la semana va solo a la lista, compartida con tu casa.',
     captura: 'lista',
     alt: 'Lista de la compra: patatas, plátanos, café y pan, para todos los de casa.',
-    escena: { abierta: false, foco: [106, 132], area: [100, 130] },
   },
 ];
-
-/**
- * Todas las escenas en el orden del scroll: la portada (la nevera cerrada y
- * entera), los cinco productos y el final (cerrada y entera otra vez). Sin
- * "foco", la cámara enseña la nevera entera.
- */
-const ESCENAS = [{ abierta: false }, ...PRODUCTOS.map((producto) => producto.escena), { abierta: false }];
 
 /** "Instálala en tu smartphone": los tres pasos de cada sistema, con su dibujo. */
 const SISTEMAS = {
@@ -113,23 +130,71 @@ const SISTEMAS = {
   },
 };
 
+// ---------- Cuentas pequeñas ----------
+
+/** x, pero sin pasar de a ni de b. */
+const limitar = (x, a = 0, b = 1) => Math.min(Math.max(x, a), b);
+/** El punto que está a t del camino de a a b (t = 0, a; t = 1, b). */
+const mezclar = (a, b, t) => a + (b - a) * t;
+/** Arranca y frena despacio. */
+const suave = (t) => t * t * (3 - 2 * t);
+/** Se pasa un poco y vuelve, como un muelle (la olla al caer). */
+const conRebote = (t) => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2;
+
+/**
+ * Dónde está el gorro cuando ha hecho t de un camino que va de a a b pasando
+ * por los puntos de via. Mido lo que mide cada tramo y reparto t según lo
+ * largos que son: así anda siempre a la misma velocidad.
+ * @param {number[]} a
+ * @param {number[]} b
+ * @param {number[][] | undefined} via
+ * @param {number} t De 0 a 1.
+ * @returns {number[]} [x, y]
+ */
+function enCamino(a, b, via, t) {
+  const puntos = [a, ...(via ?? []), b];
+  const tramos = puntos.slice(1).map((p, k) => Math.hypot(p[0] - puntos[k][0], p[1] - puntos[k][1]));
+  let falta = t * tramos.reduce((suma, largo) => suma + largo, 0);
+  for (let n = 0; n < tramos.length; n++) {
+    if (falta <= tramos[n] || n === tramos.length - 1) {
+      const f = tramos[n] ? limitar(falta / tramos[n]) : 1;
+      return [mezclar(puntos[n][0], puntos[n + 1][0], f), mezclar(puntos[n][1], puntos[n + 1][1], f)];
+    }
+    falta -= tramos[n];
+  }
+  return b;
+}
+
+// ---------- Las piezas de la página ----------
+
+/**
+ * Una imagen de la cocina (decorativa: alt vacío).
+ * @param {string} nombre 'cocina', 'gorro-saluda'… (sin .webp)
+ * @param {string} clase
+ * @param {number} ancho
+ * @param {number} alto
+ * @returns {HTMLImageElement}
+ */
+function crearImagen(nombre, clase, ancho, alto) {
+  return el('img', { class: clase, src: `${IMAGENES}${nombre}.webp`, alt: '', width: ancho, height: alto, decoding: 'async' });
+}
+
 /**
  * Una captura de la app, en claro o en oscuro según el sistema (<picture>),
  * y de 375 o 750 px según la pantalla (srcset): el navegador baja solo una.
- * Todas son lazy: ninguna está arriba del todo.
  * @param {string} nombre 'producto', 'pronto'…
  * @param {string} alt Qué enseña.
  * @returns {HTMLPictureElement}
  */
 function crearCaptura(nombre, alt) {
   const fuentes = (modo) =>
-    `${CAPTURAS}captura-${nombre}-${modo}-375.webp 375w, ${CAPTURAS}captura-${nombre}-${modo}-750.webp 750w`;
+    `${IMAGENES}captura-${nombre}-${modo}-375.webp 375w, ${IMAGENES}captura-${nombre}-${modo}-750.webp 750w`;
   return el(
     'picture',
     { class: 'landing__captura' },
     el('source', { media: '(prefers-color-scheme: dark)', srcset: fuentes('oscuro'), sizes: ANCHO_CAPTURA }),
     el('img', {
-      src: `${CAPTURAS}captura-${nombre}-claro-375.webp`,
+      src: `${IMAGENES}captura-${nombre}-claro-375.webp`,
       srcset: fuentes('claro'),
       sizes: ANCHO_CAPTURA,
       width: 375,
@@ -235,283 +300,314 @@ function crearInstalar() {
  * @returns {import('../router.js').Vista}
  */
 export function pantallaLanding() {
-  // ---------- La nevera ----------
-  // Tres dibujos que encajan: el cuerpo por dentro y la puerta, que tiene dos
-  // caras (por fuera y por dentro) pegadas espalda con espalda.
-  const cuerpo = crearIlustracion('nevera-cuerpo', 'nevera__cuerpo');
-  const fuera = crearIlustracion('nevera-puerta', 'nevera__cara');
-  const dentro = crearIlustracion('nevera-puerta-dentro', 'nevera__cara nevera__cara--dentro');
-  const resalte = el('div', { class: 'nevera__resalte' });
-  const nevera = el('div', { class: 'nevera' }, cuerpo, el('div', { class: 'nevera__puerta' }, fuera, dentro), resalte);
-  const camara = el('div', { class: 'landing__camara' }, nevera);
-  const escenario = el('div', { class: 'landing__escena', 'aria-hidden': 'true' }, camara);
+  // ---------- La cocina: las capas, de atrás adelante ----------
+  // La olla y el gorro van entre la cocina y la mesa; si el gorro pasa por
+  // detrás de la mesa, le pongo .detras y baja por debajo de ella.
+  const nombresPosturas = Object.keys(POSTURAS);
+  const imagenesGorro = nombresPosturas.map((postura) => crearImagen(`gorro-${postura}`, 'landing__postura', POSTURAS[postura], 563));
+  const gorro = el('div', { class: 'landing__gorro' }, imagenesGorro);
+  const olla = el('div', { class: 'landing__olla-personaje' }, crearImagen('olla-personaje', '', 473, 683));
+  const portada = crearImagen('cocina-portada', 'landing__capa landing__portada', LADO, LADO);
+  const camara = el(
+    'div',
+    { class: 'landing__camara' },
+    crearImagen('cocina', 'landing__capa', LADO, LADO),
+    olla,
+    gorro,
+    crearImagen('cocina-mesa', 'landing__mesa', 270, 257),
+    portada
+  );
+  // El bocadillo y el círculo van fuera de la cámara: así el texto se lee
+  // igual de grande con cualquier zoom.
+  const bocadillo = el('p', { class: 'landing__bocadillo' });
+  const iris = el('div', { class: 'landing__iris' });
+  const escena = el('div', { class: 'landing__escena', 'aria-hidden': 'true' }, camara, bocadillo, iris);
 
-  // ---------- Los textos que pasan al lado ----------
+  // ---------- Las paradas: una tarjeta por pantalla ----------
   const presentacion = el(
     'div',
-    { class: 'landing__presentacion' },
-    el('p', { class: 'landing__marca' }, el('img', { src: '/iconos/icono.svg', alt: '', width: 36, height: 36 }), 'Stockpot'),
-    el('h1', { id: 'landing-titulo', class: 'landing__titulo' }, 'Tu cocina, bajo control'),
+    { class: 'landing__parada landing__parada--portada' },
     el(
-      'p',
-      { class: 'landing__lema' },
-      '¿Quedan huevos? ¿Caduca el yogur? Stockpot lo sabe antes que tú, y te dice qué cocinar con lo que hay en casa.'
-    ),
-    crearBotones()
+      'div',
+      { class: 'landing__tarjeta landing__presentacion' },
+      el('p', { class: 'landing__marca' }, el('img', { src: '/iconos/icono.svg', alt: '', width: 36, height: 36 }), 'Stockpot'),
+      el('h1', { id: 'landing-titulo', class: 'landing__titulo' }, 'Tu cocina, bajo control'),
+      el(
+        'p',
+        { class: 'landing__lema' },
+        '¿Quedan huevos? ¿Caduca el yogur? Stockpot lo sabe antes que tú, y te dice qué cocinar con lo que hay en casa.'
+      ),
+      crearBotones()
+    )
   );
 
-  const pasos = PRODUCTOS.map((producto, i) =>
+  const pasos = PASOS.map((paso, i) =>
     el(
       'li',
-      { class: 'landing__paso' },
-      el('span', { class: 'landing__numero', 'aria-hidden': 'true' }, String(i + 1)),
-      el('h3', { class: 'landing__paso-titulo' }, producto.titulo),
-      el('p', { class: 'landing__paso-texto' }, producto.texto),
+      { class: 'landing__parada' },
       el(
-        'div',
-        { class: 'landing__ventana' },
-        crearTelefono([crearCaptura(producto.captura, producto.alt), ...(producto.aviso ? [crearNotificacion()] : [])])
+        'article',
+        { class: 'landing__tarjeta landing__paso' },
+        el('span', { class: 'landing__numero', 'aria-hidden': 'true' }, String(i + 1)),
+        el('h3', { class: 'landing__paso-titulo' }, paso.titulo),
+        el('p', { class: 'landing__paso-texto' }, paso.texto),
+        el(
+          'div',
+          { class: 'landing__ventana' },
+          crearTelefono([crearCaptura(paso.captura, paso.alt), ...(paso.aviso ? [crearNotificacion()] : [])])
+        )
       )
     )
   );
 
-  // Un hueco vacío después del paso 5: cuando pasa por el medio, la cámara
-  // se aleja (la última escena) antes de que la nevera se vaya hacia arriba.
-  const fin = el('div', { class: 'landing__fin', 'aria-hidden': 'true' });
-
-  const textos = el(
+  const final = el(
     'div',
-    { class: 'landing__textos' },
-    presentacion,
-    el('h2', { class: 'solo-lector' }, 'Cómo funciona'),
-    el('ol', { class: 'landing__pasos' }, pasos),
-    fin
+    { class: 'landing__parada landing__parada--final' },
+    el(
+      'section',
+      { class: 'landing__tarjeta landing__final', 'aria-labelledby': 'landing-final' },
+      el('h2', { id: 'landing-final', class: 'landing__subtitulo' }, '¿Empezamos?'),
+      el('a', { class: 'boton boton--primario', href: '/registro' }, 'Crear cuenta'),
+      el('p', {}, '¿Ya tienes cuenta? ', el('a', { href: '/entrar' }, 'Entra'))
+    )
   );
 
-  // Lo que va pasando por el medio, en el mismo orden que ESCENAS.
-  const marcas = [presentacion, ...pasos, fin];
+  // Las paradas en el mismo orden que PARADAS: la tarjeta de cada una me dice lo que tapa.
+  const paradas = [presentacion, ...pasos, final];
+  const tarjetas = paradas.map((parada) => parada.querySelector('.landing__tarjeta'));
 
   const recorrido = el(
     'section',
     { class: 'landing__recorrido', 'aria-labelledby': 'landing-titulo' },
-    escenario,
-    textos
+    escena,
+    presentacion,
+    el('h2', { class: 'solo-lector' }, 'Cómo funciona'),
+    el('ol', { class: 'landing__pasos' }, pasos),
+    final
   );
 
-  const final = el(
-    'section',
-    { class: 'landing__seccion landing__final', 'aria-labelledby': 'landing-final' },
-    el(
-      'div',
-      { class: 'landing__final-cabecera' },
-      crearIlustracion('olla', 'landing__olla'),
-      el('h2', { id: 'landing-final', class: 'landing__subtitulo' }, '¿Empezamos?')
-    ),
-    el('a', { class: 'boton boton--primario', href: '/registro' }, 'Crear cuenta'),
-    el('p', {}, '¿Ya tienes cuenta? ', el('a', { href: '/entrar' }, 'Entra')),
+  const pie = el(
+    'footer',
+    { class: 'landing__seccion landing__pie' },
     el('p', {}, el('a', { href: '/privacidad' }, 'Privacidad'))
   );
 
-  const contenido = el('div', { class: 'landing' }, recorrido, crearInstalar(), final);
+  const contenido = el('div', { class: 'landing' }, recorrido, crearInstalar(), pie);
 
   // ---------- El movimiento ----------
   const reducir = matchMedia('(prefers-reduced-motion: reduce)');
-
-  /** La escena que toca ahora (la del texto que está en el medio). */
-  let actual = 0;
-  /** La escena en la que está la cámara (puede ir por detrás de "actual" mientras espera a la puerta). */
-  let camaraEn = 0;
-  let puertaAbierta = false;
-  /** El temporizador de la espera entre la puerta y la cámara. */
-  let espera = 0;
-
-  /** @type {{ disconnect(): void }[]} */
-  let observadores = [];
+  const ancha = matchMedia(ANCHA);
+  const N = PARADAS.length;
 
   /**
-   * Dónde cae un punto del dibujo dentro de la nevera, en px.
-   * Lo normal es una regla de tres: el dibujo mide 200 de ancho y la nevera,
-   * nevera.offsetWidth. Lo difícil es el menú, que va por dentro de la
-   * puerta abierta: la puerta está girada y, con la perspectiva, lo que se
-   * acerca a ti se ve más grande. Así que hago la cuenta que hace el
-   * navegador:
-   * 1) Giro: por dentro, la bisagra queda a la izquierda del dibujo, así que
-   *    la x del dibujo es la distancia del punto a la bisagra ("brazo").
-   *    Girando GIRO_PUERTA grados, el punto queda a brazo · cos(giro) de la
-   *    bisagra en horizontal (el coseno de 112° es negativo: a la derecha de
-   *    la nevera) y a brazo · sen(giro) hacia mí (z).
-   * 2) Perspectiva: lo que está a z px más cerca se ve
-   *    perspectiva / (perspectiva − z) veces más grande, contando desde el
-   *    centro de la nevera (perspective-origin, que es el 50 % 50 %).
-   * @param {number} xDibujo En unidades del dibujo (de 0 a 200).
-   * @param {number} yDibujo (de 0 a 400).
-   * @param {boolean} [enLaPuerta] Si está por dentro de la puerta abierta.
-   * @returns {number[]} [x, y] en px, desde la esquina de la nevera.
+   * El encuadre de cada parada: s, el zoom; c, el centro de su caja (en px
+   * de la imagen); a, dónde quiero ese centro en la pantalla, y r, el radio
+   * del círculo del final. Lo recalculo si cambia el tamaño.
+   * @type {{ s: number, c: number[], a: number[], r: number }[]}
    */
-  function proyectar(xDibujo, yDibujo, enLaPuerta = false) {
-    const ancho = nevera.offsetWidth;
-    const alto = nevera.offsetHeight;
-    const escala = ancho / 200;
-    const x = xDibujo * escala;
-    const y = yDibujo * escala;
-    if (!enLaPuerta) return [x, y];
+  let encuadres = [];
+  /** Por dónde va la cámara: 2,5 es a medio camino entre la parada 2 y la 3. */
+  let q = 0;
+  /** El viaje en marcha: de dónde sale, adónde va y cuándo empezó. */
+  let desde = 0;
+  let hacia = 0;
+  let inicio = 0;
+  let fotograma = 0;
+  /** Hacia dónde mira el gorro (1, derecha; -1, izquierda), qué pie lleva delante y desde cuándo. */
+  let mira = 1;
+  let pieDerecho = true;
+  let ultimoPaso = 0;
+  let posturaPuesta = '';
+  let textoPuesto = '';
 
-    const giro = (GIRO_PUERTA * Math.PI) / 180;
-    const xGirada = ancho - x * Math.cos(giro);
-    const z = x * Math.sin(giro);
-    const perspectiva = parseFloat(getComputedStyle(nevera).perspective);
-    const aumento = perspectiva / (perspectiva - z);
-    return [ancho / 2 + (xGirada - ancho / 2) * aumento, alto / 2 + (y - alto / 2) * aumento];
+  /**
+   * Calculo el encuadre de cada parada. La caja tiene que caber en lo que
+   * deja libre su tarjeta: en el móvil, lo de encima de la tarjeta; en el
+   * ordenador, lo de su izquierda. El zoom es lo que cabe por lo ancho o por
+   * lo alto (lo que llegue antes, con un poco de aire y nunca más que
+   * ZOOM_MAXIMO).
+   */
+  function medir() {
+    const ancho = escena.clientWidth;
+    const alto = escena.clientHeight;
+    encuadres = PARADAS.map((parada, i) => {
+      const tarjeta = tarjetas[i];
+      const libre = ancha.matches
+        ? { ancho: Math.max(ancho - tarjeta.offsetWidth - ancho * 0.1, 260), alto: alto - 40 }
+        : { ancho, alto: Math.max(alto - tarjeta.offsetHeight - 40, 200) };
+      const [x0, y0, x1, y1] = parada.caja;
+      return {
+        s: Math.min((libre.ancho / (x1 - x0)) * 0.94, (libre.alto / (y1 - y0)) * 0.94, ZOOM_MAXIMO),
+        c: [(x0 + x1) / 2, (y0 + y1) / 2],
+        a: [libre.ancho / 2, (ancha.matches ? 20 : 0) + libre.alto / 2],
+        r: Math.min(libre.ancho, libre.alto) * 0.42,
+      };
+    });
   }
 
   /**
-   * La caja (en px de la nevera) que ocupa un rectángulo del dibujo: proyecto
-   * sus cuatro esquinas y me quedo con lo que llega más a la izquierda, a la
-   * derecha, arriba y abajo. Sin girar, sale el mismo rectángulo; por dentro
-   * de la puerta, lo que se ve es un trapecio (lo cercano, más grande) y la
-   * caja lo envuelve.
-   * @param {number[]} centro [x, y] en unidades del dibujo.
-   * @param {number[]} area [ancho, alto] en unidades del dibujo.
-   * @param {boolean} [enLaPuerta]
-   * @returns {{ izquierda: number, arriba: number, ancho: number, alto: number }}
+   * El gorro, en una postura: enseño su imagen y escondo las otras (están
+   * todas cargadas, así que cambiar no parpadea).
+   * @param {string} postura
    */
-  function caja(centro, area, enLaPuerta = false) {
-    const esquinas = [-1, 1].flatMap((lado) =>
-      [-1, 1].map((altura) =>
-        proyectar(centro[0] + (lado * area[0]) / 2, centro[1] + (altura * area[1]) / 2, enLaPuerta)
-      )
-    );
-    const xs = esquinas.map(([x]) => x);
-    const ys = esquinas.map(([, y]) => y);
-    const izquierda = Math.min(...xs);
-    const arriba = Math.min(...ys);
-    return { izquierda, arriba, ancho: Math.max(...xs) - izquierda, alto: Math.max(...ys) - arriba };
+  function ponerPostura(postura) {
+    if (postura === posturaPuesta) return;
+    posturaPuesta = postura;
+    imagenesGorro.forEach((imagen, i) => imagen.classList.toggle('activa', nombresPosturas[i] === postura));
   }
 
   /**
-   * La nevera entera con la puerta abierta: el cuerpo más la puerta, que se
-   * sale por la derecha y, como se acerca, también un poco por arriba y por
-   * abajo.
-   * @returns {{ izquierda: number, arriba: number, ancho: number, alto: number }}
+   * Pinto lo que se ve entre la parada i y la siguiente, avanzado e (de 0 a
+   * 1). Es la misma cuenta para la cámara, el gorro, la olla y el círculo.
+   * @param {number} i
+   * @param {number} e
+   * @param {boolean} enMarcha Si va de camino (anda y no habla).
    */
-  function cajaAbierta() {
-    const puerta = caja([100, 200], [200, 400], true);
-    const arriba = Math.min(0, puerta.arriba);
-    const derecha = Math.max(nevera.offsetWidth, puerta.izquierda + puerta.ancho);
-    const abajo = Math.max(nevera.offsetHeight, puerta.arriba + puerta.alto);
-    return { izquierda: 0, arriba, ancho: derecha, alto: abajo - arriba };
-  }
+  function pintar(i, e, enMarcha) {
+    const A = encuadres[i];
+    const B = encuadres[i + 1];
 
-  /**
-   * Pongo la cámara (y el marco de "Reducir movimiento") en una escena.
-   * Elijo qué enmarcar:
-   * - con foco, el producto, para que ocupe el AIRE de la escena por lo
-   *   ancho o por lo alto (lo que llegue antes, y nunca más que ZOOM_MAXIMO);
-   * - con "Reducir movimiento" no me acerco: si la puerta está abierta,
-   *   enmarco la nevera entera con su puerta (si no, se cortaba por la
-   *   derecha) y el producto lo señala el marco quieto;
-   * - si no, nada: la nevera cerrada, entera (zoom 1, sin mover).
-   * El translate lleva el centro de lo enmarcado al centro de la escena: con
-   * transform-origin en la esquina (0 0), un punto (x, y) acaba en
-   * (translate + zoom · x), y quiero que acabe en el medio.
-   * @param {number} indice
-   */
-  function ponerCamara(indice) {
-    camaraEn = indice;
-    const escena = ESCENAS[indice];
-    const producto = escena.foco ? caja(escena.foco, escena.area, escena.enLaPuerta) : null;
+    // La cámara: el zoom se mezcla en escala logarítmica (de ×1 a ×2 se siente
+    // igual de rápido que de ×2 a ×4) y el translate deja el centro de la caja
+    // donde toca. Con transform-origin en la esquina (0 0), un punto (x, y)
+    // acaba en (translate + zoom · x).
+    const s = Math.exp(mezclar(Math.log(A.s), Math.log(B.s), e));
+    const tx = mezclar(A.a[0], B.a[0], e) - s * mezclar(A.c[0], B.c[0], e);
+    const ty = mezclar(A.a[1], B.a[1], e) - s * mezclar(A.c[1], B.c[1], e);
+    camara.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${s.toFixed(4)})`;
 
-    // El marco quieto rodea el producto (en px de la nevera: la cámara lo escala con ella).
-    resalte.classList.toggle('activo', Boolean(producto));
-    if (producto) {
-      resalte.style.setProperty('--resalte-x', `${producto.izquierda}px`);
-      resalte.style.setProperty('--resalte-y', `${producto.arriba}px`);
-      resalte.style.setProperty('--resalte-ancho', `${producto.ancho}px`);
-      resalte.style.setProperty('--resalte-alto', `${producto.alto}px`);
+    // La portada (la cocina con el gorro sentado) se cambia por la cocina
+    // vacía y el gorro de pie en un instante, en el mismo sitio.
+    const fundido = i === 0 ? limitar(e / 0.06) : 1;
+    portada.style.opacity = String(1 - fundido);
+    gorro.style.opacity = String(fundido);
+
+    // El gorro. En el primer tramo, primero baja de un salto de la mesa
+    // (PARADAS[0].baja) y luego anda; en los demás, anda de una parada a la otra.
+    const PA = PARADAS[i];
+    const PB = PARADAS[i + 1];
+    const bajando = i === 0 && e < SALTO;
+    const donde = (t) => {
+      if (i !== 0) return enCamino(PA.gorro, PB.gorro, PB.via, t);
+      if (t < SALTO) return enCamino(PA.gorro, PA.baja, undefined, t / SALTO);
+      return enCamino(PA.baja, PB.gorro, PB.via, (t - SALTO) / (1 - SALTO));
+    };
+    const [gx, gy] = donde(e);
+    // Mira hacia donde va: comparo dónde estaba un poco antes y dónde estará un poco después.
+    const [antes] = donde(Math.max(e - 0.02, 0));
+    const [despues] = donde(Math.min(e + 0.02, 1));
+    if (enMarcha && !bajando && Math.abs(despues - antes) > 0.5) mira = despues > antes ? 1 : -1;
+    const alto = bajando ? Math.sin((e / SALTO) * Math.PI) * 40 : 0;
+    // Al salir de la portada mide como el sentado y se va haciendo pequeño mientras se aleja.
+    const tam = i === 0 ? mezclar(TAMANO_PORTADA, 1, suave(e)) : 1;
+    gorro.style.transform = `translate(${gx.toFixed(1)}px, ${(gy - alto).toFixed(1)}px) scale(${(tam * mira).toFixed(3)}, ${tam.toFixed(3)})`;
+    gorro.classList.toggle('detras', !bajando && gy < MESA.fondo && gx > MESA.x0 && gx < MESA.x1);
+
+    const cerca = PARADAS[Math.round(i + e)];
+    if (enMarcha && !bajando) {
+      // Anda: los dos pies, alternos cada PASO_MS.
+      const ahora = performance.now();
+      if (ahora - ultimoPaso > PASO_MS) {
+        pieDerecho = !pieDerecho;
+        ultimoPaso = ahora;
+      }
+      ponerPostura(pieDerecho ? 'anda1' : 'anda2');
+    } else {
+      ponerPostura(bajando ? 'saluda' : cerca.postura);
     }
+    gorro.classList.toggle('andando', enMarcha && !bajando);
 
-    let marco = null;
-    let aire = AIRE;
-    let maximo = ZOOM_MAXIMO;
-    if (producto && !reducir.matches) {
-      marco = producto;
-    } else if (escena.abierta) {
-      marco = cajaAbierta();
-      aire = 0.94;
-      maximo = 1;   // solo alejarme, nunca acercarme
+    // El bocadillo, solo con el gorro parado, a su derecha (sin salirse de la pantalla).
+    if (cerca.dice !== textoPuesto) {
+      textoPuesto = cerca.dice;
+      bocadillo.textContent = cerca.dice;
     }
+    const bx = limitar(tx + s * (gx + 30), 8, escena.clientWidth - bocadillo.offsetWidth - 8);
+    const by = ty + s * (gy - alto - ALTO_GORRO * tam * 0.92);
+    bocadillo.style.transform = `translate(${bx.toFixed(1)}px, ${by.toFixed(1)}px) translateY(-100%)`;
+    bocadillo.classList.toggle('visible', !enMarcha && fundido === 1);
 
-    let zoom = 1;
-    let x = 0;
-    let y = 0;
-    if (marco) {
-      const anchoEscena = escenario.clientWidth;
-      const altoEscena = escenario.clientHeight;
-      zoom = Math.min((anchoEscena * aire) / marco.ancho, (altoEscena * aire) / marco.alto, maximo);
-      // El centro, en px de la cámara: la nevera está centrada dentro.
-      const cx = nevera.offsetLeft + marco.izquierda + marco.ancho / 2;
-      const cy = nevera.offsetTop + marco.arriba + marco.alto / 2;
-      x = anchoEscena / 2 - zoom * cx;
-      y = altoEscena / 2 - zoom * cy;
+    // La olla no está hasta los fogones (la parada 3): sale de un salto al llegar.
+    const llegada = limitar((i + e - 2.35) / 0.55);
+    olla.style.opacity = llegada > 0 ? '1' : '0';
+    olla.style.transform = `translateY(${((1 - llegada) * -40).toFixed(1)}px) scale(${(llegada < 1 ? conRebote(llegada) : 1).toFixed(3)})`;
+
+    // El final: el círculo se cierra sobre la olla (con "Reducir movimiento", no).
+    const ix = tx + s * OLLA.pie[0];
+    const iy = ty + s * (OLLA.pie[1] - OLLA.alto / 2);
+    let radio = null;
+    if (i === N - 2 && !reducir.matches) {
+      const g = suave(limitar((e - 0.3) / 0.7));
+      const w = escena.clientWidth;
+      const h = escena.clientHeight;
+      // Empieza tan grande que no se ve: lo que hay hasta la esquina más lejana.
+      const lejos = Math.max(...[[0, 0], [w, 0], [0, h], [w, h]].map(([x, y]) => Math.hypot(x - ix, y - iy))) + 4;
+      radio = mezclar(lejos, B.r, g);
     }
+    iris.style.setProperty('--iris-radio', radio === null ? '300vmax' : `${radio.toFixed(1)}px`);
+    iris.style.setProperty('--iris-x', `${ix.toFixed(1)}px`);
+    iris.style.setProperty('--iris-y', `${iy.toFixed(1)}px`);
+  }
 
-    camara.style.setProperty('--camara-x', `${x}px`);
-    camara.style.setProperty('--camara-y', `${y}px`);
-    camara.style.setProperty('--camara-zoom', String(zoom));
+  /** Pinto el punto q del recorrido (entre dos paradas, o en una). */
+  function pintarEn(punto, enMarcha) {
+    const i = Math.min(Math.floor(punto), N - 2);
+    pintar(i, punto - i, enMarcha);
   }
 
   /**
-   * Abro o cierro la puerta. Por dentro solo la trazo la primera vez que se
-   * abre (antes no se ve).
-   * @param {boolean} abierta
+   * Un fotograma del viaje: cuánto tiempo ha pasado de lo que dura, con una
+   * curva que arranca y frena despacio, y pinto ese punto. Si no ha
+   * llegado, pido el siguiente.
+   * @param {number} ahora
    */
-  function ponerPuerta(abierta) {
-    puertaAbierta = abierta;
-    nevera.classList.toggle('nevera--abierta', abierta);
-    if (abierta) marcarVisto(dentro);
+  function avanzar(ahora) {
+    const dura = DURACION * Math.max(1, Math.abs(hacia - desde) * 0.6);
+    const t = limitar((ahora - inicio) / dura);
+    const curva = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+    q = mezclar(desde, hacia, curva);
+    pintarEn(q, t < 1);
+    fotograma = t < 1 ? requestAnimationFrame(avanzar) : 0;
   }
 
   /**
-   * Voy a la escena del texto que pasa por el medio. Si la puerta tiene que
-   * moverse, una cosa espera a la otra, para que nunca se crucen:
-   * - si voy a acercarme a un producto, primero la puerta y luego la cámara;
-   * - si voy a ver la nevera entera (arriba y al final), al revés: primero
-   *   la cámara se aleja y luego la puerta se cierra.
-   * Así, al subir con el scroll, el recorrido se deshace en el mismo orden.
+   * Voy a una parada. Con "Reducir movimiento", de golpe; si no, desde donde
+   * esté la cámara ahora (aunque vaya de camino a otra).
    * @param {number} indice
    */
   function irA(indice) {
-    if (indice === actual) return;
-    actual = indice;
-    clearTimeout(espera);
-    const escena = ESCENAS[indice];
-
-    if (escena.abierta === puertaAbierta || reducir.matches) {
-      ponerPuerta(escena.abierta);
-      ponerCamara(indice);
-    } else if (escena.foco) {
-      ponerPuerta(escena.abierta);
-      espera = setTimeout(() => ponerCamara(indice), DURACION_PUERTA);
-    } else {
-      // Si la cámara ya estaba lejos (no le dio tiempo a acercarse), no espero.
-      const yaLejos = !ESCENAS[camaraEn].foco;
-      ponerCamara(indice);
-      espera = setTimeout(() => ponerPuerta(escena.abierta), yaLejos ? 0 : DURACION_CAMARA);
+    pasos.forEach((paso, i) => paso.classList.toggle('activa', i === indice - 1));
+    if (reducir.matches) {
+      cancelAnimationFrame(fotograma);
+      fotograma = 0;
+      q = indice;
+      pintarEn(q, false);
+      return;
     }
+    // Ya voy hacia ella, o ya estoy en ella: no hago nada.
+    if (indice === hacia && (fotograma || q === indice)) return;
+    desde = q;
+    hacia = indice;
+    inicio = performance.now();
+    if (!fotograma) fotograma = requestAnimationFrame(avanzar);
   }
+
+  /** @type {{ disconnect(): void }[]} */
+  let observadores = [];
 
   return {
     titulo: 'Tu cocina, bajo control',
     portada: true,
     contenido,
-    // Empiezo a mirar el scroll cuando la pantalla ya está puesta.
+    // Empiezo a mirar el scroll cuando la pantalla ya está puesta (antes no hay medidas).
     alMostrar() {
-      // La nevera está arriba: se traza nada más llegar.
-      marcarVisto(cuerpo);
-      marcarVisto(fuera);
+      // La página se clava en cada parada; lo quito al salir (alSalir).
+      document.documentElement.classList.add('landing-encaja');
+      medir();
+      pintarEn(q, false);
 
       // 1) Lo que entra en pantalla, una sola vez: los iPhone de los pasos
-      //    aparecen y los dibujos de abajo se trazan.
+      //    aparecen y los dibujos de "Instálala" se trazan.
       const entradas = new IntersectionObserver(
         (cambios) => {
           for (const cambio of cambios) {
@@ -522,32 +618,32 @@ export function pantallaLanding() {
         },
         { threshold: 0.3 }
       );
-      for (const nodo of contenido.querySelectorAll('.landing__ventana, .landing__instalar .ilustracion-hueco, .landing__olla')) {
+      for (const nodo of contenido.querySelectorAll('.landing__ventana, .landing__instalar .ilustracion-hueco')) {
         entradas.observe(nodo);
       }
 
-      // 2) Qué texto está en el medio: con rootMargin recorto la zona que miro
-      //    a una franja del 10 % en el centro; el que la cruza manda.
+      // 2) Qué parada está en el medio: con rootMargin recorto la zona que
+      //    miro a una franja del 10 % en el centro; la que la cruza manda.
       const centro = new IntersectionObserver(
         (cambios) => {
           for (const cambio of cambios) {
-            if (!cambio.isIntersecting) continue;
-            const indice = marcas.indexOf(cambio.target);
-            pasos.forEach((paso, i) => paso.classList.toggle('activa', i === indice - 1));
-            irA(indice);
+            if (cambio.isIntersecting) irA(paradas.indexOf(cambio.target));
           }
         },
         { rootMargin: '-45% 0px -45% 0px' }
       );
-      for (const marca of marcas) centro.observe(marca);
+      for (const parada of paradas) centro.observe(parada);
 
       // 3) Si cambia el tamaño (girar el móvil, la ventana del ordenador),
-      //    los px de la cámara ya no valen: la recoloco donde esté.
-      const tamano = new ResizeObserver(() => ponerCamara(camaraEn));
-      tamano.observe(escenario);
+      //    los encuadres ya no valen: los recalculo y repinto donde esté.
+      const tamano = new ResizeObserver(() => {
+        medir();
+        pintarEn(q, Boolean(fotograma));
+      });
+      tamano.observe(escena);
 
       // 4) Si alguien cambia "Reducir movimiento" con la página abierta.
-      const alCambiarMovimiento = () => ponerCamara(camaraEn);
+      const alCambiarMovimiento = () => irA(Math.round(hacia));
       reducir.addEventListener('change', alCambiarMovimiento);
 
       observadores = [
@@ -558,7 +654,9 @@ export function pantallaLanding() {
       ];
     },
     alSalir() {
-      clearTimeout(espera);
+      cancelAnimationFrame(fotograma);
+      fotograma = 0;
+      document.documentElement.classList.remove('landing-encaja');
       for (const observador of observadores) observador.disconnect();
     },
   };

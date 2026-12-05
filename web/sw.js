@@ -7,7 +7,7 @@
  * el navegador ve que este archivo es distinto, instala el nuevo y borra la
  * caché vieja.
  */
-const VERSION = 'app-v72';
+const VERSION = 'app-v73';
 
 /** La copia de las respuestas de la API. Mismo nombre que en api.js. */
 const CACHE_API = 'api-v1';
@@ -130,17 +130,28 @@ const ARCHIVOS = [
   ...['navidad', 'semana_santa', 'todos_los_santos', 'primavera', 'verano', 'otono', 'invierno', 'banner-productos'].flatMap(
     (clave) => [`/img/temporada/${clave}-600.webp`, `/img/temporada/${clave}-1200.webp`]
   ),
-  // Fase 24 (D-71 y D-73): los dibujos de la landing (unos 30 KB), porque app.js
-  // importa landing.js y el JS tiene que estar entero sin red. Las capturas
-  // (unos 900 KB) no: la landing es para quien aún no tiene la app, y eso
-  // pasa con red; sin red, el <img> se queda vacío y no rompe nada.
-  ...['olla', 'nevera-cuerpo', 'nevera-puerta', 'nevera-puerta-dentro', 'instalar-compartir', 'instalar-anadir', 'instalar-abrir', 'instalar-menu', 'instalar-descargar'].map(
+  // Fase 24 (D-71, D-73 y D-74): los dibujos de "Instálala" (unos 15 KB),
+  // porque app.js importa landing.js y el JS tiene que estar entero sin red.
+  // Las capturas (unos 900 KB) no: la landing es para quien aún no tiene la
+  // app, y eso pasa con red; sin red, el <img> se queda vacío y no rompe
+  // nada. Las ilustraciones de la cocina, tampoco: se guardan al verse
+  // (ILUSTRACIONES).
+  ...['instalar-compartir', 'instalar-anadir', 'instalar-abrir', 'instalar-menu', 'instalar-descargar'].map(
     (nombre) => `/img/landing/${nombre}.svg`
   ),
 ];
 
 /** Las fotos de temporada que no están en ARCHIVOS se guardan al verse (D-66). */
 const FOTOS_TEMPORADA = '/img/temporada/';
+
+/**
+ * Las ilustraciones de la cocina de la landing (D-74, unos 490 KB): se
+ * guardan la primera vez que se ven, como las fotos. Quien tiene la app
+ * instalada no ve la landing, así que no las descarga para nada.
+ */
+const ILUSTRACIONES = ['cocina', 'cocina-portada', 'cocina-mesa', 'gorro-saluda', 'gorro-anda1', 'gorro-anda2', 'gorro-espinacas', 'olla-personaje'].map(
+  (nombre) => `/img/landing/${nombre}.webp`
+);
 
 self.addEventListener('install', (evento) => {
   evento.waitUntil(precachear());
@@ -165,7 +176,7 @@ self.addEventListener('fetch', (evento) => {
     return;
   }
 
-  if (url.pathname.startsWith(FOTOS_TEMPORADA)) {
+  if (url.pathname.startsWith(FOTOS_TEMPORADA) || ILUSTRACIONES.includes(url.pathname)) {
     evento.respondWith(guardarFoto(peticion));
     return;
   }
@@ -262,9 +273,9 @@ async function desdeLaCache(clave, peticion) {
 }
 
 /**
- * Una foto de temporada (D-66): de la caché si ya la tengo (las de ARCHIVOS,
- * o una receta que ya se vio); si no, de la red, y me guardo una copia para
- * la próxima vez sin red. Las fotos no cambian sin cambiar VERSION, así que
+ * Una foto de temporada (D-66) o una ilustración de la landing (D-74): de la
+ * caché si ya la tengo (las de ARCHIVOS, o una que ya se vio); si no, de la
+ * red, y me guardo una copia para la próxima vez sin red. Las fotos no cambian sin cambiar VERSION, así que
  * no hace falta volver a pedirlas.
  * @param {Request} peticion
  * @returns {Promise<Response>}

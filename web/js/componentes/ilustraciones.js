@@ -27,7 +27,7 @@ const pedidos = new Map();
 /**
  * Pido un dibujo y lo leo como SVG. Si falla, lo olvido para poder pedirlo
  * otra vez (por ejemplo, al volver la red).
- * @param {string} nombre 'olla', 'nevera-cuerpo'… (sin .svg)
+ * @param {string} nombre 'instalar-compartir', 'instalar-abrir'… (sin .svg)
  * @returns {Promise<SVGSVGElement>}
  */
 function leerDibujo(nombre) {
@@ -102,7 +102,7 @@ export function marcarVisto(nodo) {
  * Un hueco con el dibujo dentro. Devuelvo el hueco al momento y el dibujo
  * entra cuando llega: así la pantalla no espera a los dibujos para pintarse.
  * Es decorativo (aria-hidden): lo que cuenta ya lo dice el texto de al lado.
- * @param {string} nombre 'olla', 'nevera-cuerpo'… (sin .svg)
+ * @param {string} nombre 'instalar-compartir', 'instalar-abrir'… (sin .svg)
  * @param {string} [clase] Para colocarlo desde el CSS de la landing.
  * @returns {HTMLDivElement}
  */

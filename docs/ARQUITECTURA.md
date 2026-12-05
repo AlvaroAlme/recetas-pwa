@@ -2271,6 +2271,46 @@ final.
     baja de la mesa de un salto, la olla en el fuego de delante, zoom máximo
     ×2,6 (las imágenes son de 1024 px) y "Encaja" de partida. axe 0 a 375 y
     1280 px.
+- **Paso 3, escrito y probado en local el 2026-12-05** (lo escribió Claude
+  a petición del autor; falta su "ok"). Las tarjetas son las de la app
+  (`--color-superficie`, borde y sombra, en claro y oscuro); solo la escena
+  (la ilustración y los rayos) es retro:
+  - `landing.js`: `PARADAS` (7: la portada, las 5 y la olla; cada una con
+    su caja de la imagen que se encuadra, dónde se queda el gorro, sus
+    `via`, su postura y su bocadillo) y `PASOS` con los textos y las
+    capturas. `medir()` calcula el encuadre de cada parada con lo que deja
+    libre su tarjeta; un `requestAnimationFrame` lleva la cámara y el gorro
+    de una parada a otra (`suave()`, unos 1,1 s, más si se salta más de
+    una); un IntersectionObserver con una franja del 10 % en el centro dice
+    en qué parada estás; un ResizeObserver vuelve a medir. La clase
+    `landing-encaja` en `<html>` pone el snap y se quita al salir;
+  - el gorro: un `div` en el punto de los pies con las 4 posturas una
+    encima de otra (solo se ve la `.activa`), `anda1` y `anda2` cada
+    150 ms, `scale(tamaño × mira, tamaño)`, `.detras` (z-index por debajo
+    de la mesa) si pisa detrás de ella, y el salto de la mesa en el primer
+    20 % del primer tramo. La olla sale con `conRebote()` y el círculo es
+    un `radial-gradient` con `--iris-*` puestos desde JavaScript (la CSP
+    deja los estilos por CSSOM);
+  - "¿Empezamos?" va en la séptima parada, la del círculo, y el pie con
+    "Privacidad" va al final, después de "Instálala";
+  - `landing.css`: escena `sticky` de `100svh`, cámara de 1024 × 1024 con
+    `transform-origin: 0 0`, cada parada de `100svh` con
+    `scroll-snap-align: start` y su tarjeta abajo (móvil) o a la derecha
+    (desde 48em); con "Reducir movimiento" ni el gorro anda ni bota la olla;
+  - `sw.js` en `app-v73`: fuera de `ARCHIVOS` la olla y los `nevera-*.svg`
+    (borrados); las 8 ilustraciones (`ILUSTRACIONES`) se guardan con
+    `guardarFoto()` la primera vez que se ven. `olla.svg` se queda en el
+    repo, sin usar;
+  - **cambio sobre el paso 2 (pendiente del "ok"):** con `mandatory`, una
+    posición sin punto de snap no se puede quedar quieta, así que
+    "Instálala" (`start`) y el pie (`end`) también tienen snap: si no, no se
+    podría llegar a ellos. Cuando "Instálala" es más alta que la pantalla
+    (320 × 568) el navegador deja bajar libre dentro de ella;
+  - probado: 346 pruebas; Playwright a 375 y 1280 px, claro y oscuro, sin
+    errores en la consola (salvo el 401 esperado de `/api/yo`); axe 0 en
+    los cuatro; el recorrido con la rueda se clava en las 7 paradas y llega
+    al pie; con "Reducir movimiento" la cámara salta, el gorro no anda y no
+    hay círculo.
 
 **Hecho cuando (además de lo de arriba que siga valiendo):**
 - en `/` sin sesión sale la cocina con el gorro sentado en la mesa, el

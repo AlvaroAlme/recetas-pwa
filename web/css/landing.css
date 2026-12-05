@@ -1,22 +1,35 @@
 /*
- * La landing (D-71 y D-73, P-36): lo que ve en / quien no tiene sesión ni la
- * app instalada. Una nevera dibujada que se abre y se recorre producto a
- * producto con el scroll (landing.js calcula dónde mira la cámara), luego
- * "Instálala" y el final.
+ * La landing (D-71, D-73 y D-74, P-36): lo que ve en / quien no tiene sesión
+ * ni la app instalada. Una cocina ilustrada, fija a pantalla completa, con
+ * las paradas pasando por encima (una tarjeta por pantalla) y el gorro
+ * andando de una a otra (landing.js mueve la cámara, el gorro y la olla),
+ * luego "Instálala" y el pie.
  *
- * Excepción a D-56 SOLO aquí: el trazo dura ~800 ms, la puerta 1 s y la
- * cámara 0,8 s. Con "Reducir movimiento" nada se mueve (al final del
- * archivo).
+ * Excepción a D-56 SOLO aquí: el trazo de los dibujos dura ~800 ms y la
+ * cámara ~1,1 s de parada a parada. Con "Reducir movimiento" la cámara salta
+ * y nada anda (landing.js; al final de este archivo, lo que es de CSS).
  */
 
-/* ---------- La página sin cabecera y más ancha ---------- */
+/* ---------- La página sin cabecera y de borde a borde ----------
+ * La cocina ocupa toda la pantalla: le quito a la pantalla su margen y su
+ * ancho máximo, y se los pongo solo a "Instálala" y al pie.
+ */
 
 .app--portada .cabecera {
   display: none;
 }
 
+.app--portada .pantalla {
+  padding: 0;
+}
+
 .app--portada .pantalla__contenido {
-  max-width: 1040px;
+  max-width: none;
+}
+
+/* "Encaja": la página se clava en cada parada (lo pone y lo quita landing.js). */
+html.landing-encaja {
+  scroll-snap-type: y mandatory;
 }
 
 /* ---------- Colores de los dibujos ---------- */
@@ -85,114 +98,225 @@
   to { opacity: 1; }
 }
 
-/* ---------- El recorrido: la nevera fija y los textos ----------
- * Móvil: la nevera, fija arriba (sticky, con el fondo de la página para que
- * el texto pase por debajo sin verse) y los textos debajo, uno tras otro.
- * Desde 48em, una al lado de la otra (al final del archivo).
+/* ---------- El recorrido: la cocina fija y las paradas encima ----------
+ * La escena es sticky y mide una pantalla; la primera parada sube una
+ * pantalla (margin-top negativo) para empezar encima de ella, y las demás
+ * van detrás, cada una del alto de la pantalla.
  */
 
 .landing {
   display: flex;
   flex-direction: column;
   gap: var(--espacio-xxxl);
-  padding-block: var(--espacio-xl) var(--espacio-xxxl);
+  padding-bottom: var(--espacio-xl);
 }
 
 .landing__recorrido {
-  display: flex;
-  flex-direction: column;
+  position: relative;
 }
 
 .landing__escena {
   position: sticky;
   top: 0;
-  z-index: 2;
-  height: 44svh;
-  /* De borde a borde: me salgo del margen de la pantalla. */
-  margin-inline: calc(-1 * var(--espacio-l));
-  overflow: clip;
-  background: var(--color-fondo);
-  /* Medidas en cqh (el alto de la escena): la nevera y su perspectiva
-     crecen con la escena, así se ve igual en el móvil y en el ordenador. */
-  container-type: size;
+  height: 100svh;
+  overflow: hidden;
+  /* Rayos de sol, como un cartel antiguo, detrás de la cocina. */
+  background: repeating-conic-gradient(from 0deg at 50% 58%, #f6ead2 0 7.5deg, #eedfbd 7.5deg 15deg);
 }
 
-/* La cámara: todo el dibujo dentro. landing.js le pone --camara-x, -y y
-   -zoom; con el origen en la esquina, la cuenta es la de ponerCamara(). */
+@media (prefers-color-scheme: dark) {
+  .landing__escena {
+    background: repeating-conic-gradient(from 0deg at 50% 58%, #1c2f3e 0 7.5deg, #22384a 7.5deg 15deg);
+  }
+}
+
+/* La cámara: la cocina de 1024 × 1024 px con todas sus capas. landing.js le
+   pone translate y scale; con el origen en la esquina, la cuenta es la de
+   pintar(). */
 .landing__camara {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transform-origin: 0 0;
-  transform: translate(var(--camara-x, 0px), var(--camara-y, 0px)) scale(var(--camara-zoom, 1));
-  transition: transform 0.8s var(--curva-suave);
-}
-
-/* ---------- La nevera ---------- */
-
-.nevera {
-  position: relative;
-  flex: none;
-  height: 88cqh;
-  width: 44cqh;   /* los dibujos son de 200 × 400 */
-  /* La perspectiva es de .nevera, así que la usa su hija, la puerta: es la
-     distancia a la que "estoy" mirando. Cuanto más cerca, más exagerado. */
-  perspective: 180cqh;
-}
-
-.nevera__cuerpo,
-.nevera__puerta,
-.nevera__cara {
-  position: absolute;
-  inset: 0;
-}
-
-/* La puerta gira sobre la bisagra (el borde derecho) y sus dos caras giran
-   con ella en 3D (preserve-3d). */
-.nevera__puerta {
-  transform-origin: 100% 50%;
-  transform-style: preserve-3d;
-  transition: transform 1s var(--curva-suave);
-}
-
-/* 112°: pasa de 90 (de canto), así que se ve la cara de dentro. El mismo
-   número que GIRO_PUERTA en landing.js. */
-.nevera--abierta .nevera__puerta {
-  transform: rotateY(112deg);
-}
-
-/* Cada cara solo se ve de frente: la de dentro está dada la vuelta, así que
-   con la puerta cerrada no se ve, y abierta tapa a la de fuera. */
-.nevera__cara {
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
-}
-
-.nevera__cara--dentro {
-  transform: rotateY(180deg);
-}
-
-/* El marco de "Reducir movimiento": rodea el producto del paso (sin zoom).
-   Con movimiento no se ve: ya se acerca la cámara. */
-.nevera__resalte {
   position: absolute;
   top: 0;
   left: 0;
-  width: var(--resalte-ancho, 0px);
-  height: var(--resalte-alto, 0px);
-  border: 3px dashed #e8877b;
-  border-radius: 14px;
+  width: 1024px;
+  height: 1024px;
+  transform-origin: 0 0;
+}
+
+.landing__camara img {
+  position: absolute;
+  display: block;
+  max-width: none;
+}
+
+/* La cocina vacía y la portada (la misma, con el gorro sentado) ocupan toda la cámara. */
+.landing__capa {
+  top: 0;
+  left: 0;
+  width: 1024px;
+  height: 1024px;
+}
+
+.landing__portada {
+  z-index: 4;
+}
+
+/* La mesa, recortada, en su sitio exacto encima de la cocina: tapa al gorro si pasa por detrás. */
+.landing__mesa {
+  top: 558px;
+  left: 379px;
+  width: 270px;
+  height: 257px;
+  z-index: 2;
+}
+
+/* El gorro: un punto (sus pies) que landing.js lleva por el suelo; las
+   imágenes cuelgan de él hacia arriba y hacia los lados. */
+.landing__gorro {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  transform-origin: 0 0;
+}
+
+.landing__gorro.detras {
+  z-index: 1;
+}
+
+.landing__camara .landing__postura {
+  left: 0;
+  top: 0;
+  width: auto;
+  height: 175px;
+  transform: translate(-50%, -100%);
+  visibility: hidden;
+}
+
+.landing__camara .landing__postura.activa {
+  visibility: visible;
+}
+
+/* Al andar, un bamboleo pequeño, como en los dibujos animados antiguos. */
+.landing__gorro.andando .landing__postura {
+  animation: bamboleo 0.3s ease-in-out infinite alternate;
+}
+
+@keyframes bamboleo {
+  to { translate: 0 -5px; }
+}
+
+/* La olla, en el fuego de delante (pie en 406, 388 y 112 px de alto). */
+.landing__olla-personaje {
+  position: absolute;
+  top: 276px;
+  left: 367px;
+  z-index: 1;
+  width: 78px;
+  height: 112px;
   opacity: 0;
-  transform: translate(var(--resalte-x, 0px), var(--resalte-y, 0px));
+  transform-origin: 50% 100%;
+}
+
+.landing__olla-personaje img {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+  animation: bota 1.1s ease-in-out infinite;
+}
+
+@keyframes bota {
+  50% { transform: translateY(-6px) scale(0.985, 1.03); }
+}
+
+/* El bocadillo: fuera de la cámara, así se lee igual con cualquier zoom. Es
+   parte del dibujo, así que tiene sus colores (no cambia en oscuro). */
+.landing__bocadillo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 6px 12px;
+  border: 2.5px solid #0f2f45;
+  border-radius: 14px;
+  background: #fffbf3;
+  color: #0f2f45;
+  box-shadow: 3px 3px 0 #0f2f45;
+  font-family: var(--fuente-titulos);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 200ms var(--curva-salida);
   pointer-events: none;
 }
 
-/* ---------- Los textos ---------- */
+.landing__bocadillo.visible {
+  opacity: 1;
+}
 
-.landing__presentacion {
-  padding-block: var(--espacio-xl);
+/* El piquito, un cuadrado girado con dos bordes. */
+.landing__bocadillo::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  bottom: -10px;
+  width: 15px;
+  height: 15px;
+  border-right: 2.5px solid #0f2f45;
+  border-bottom: 2.5px solid #0f2f45;
+  background: #fffbf3;
+  transform: rotate(45deg) skew(8deg, 8deg);
+}
+
+/* El círculo del final: transparente por dentro y azul noche por fuera.
+   landing.js le pone el centro (la olla) y el radio. */
+.landing__iris {
+  position: absolute;
+  inset: -2px;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--iris-x, 50%) var(--iris-y, 50%),
+    transparent var(--iris-radio, 300vmax),
+    #0f2f45 calc(var(--iris-radio, 300vmax) + 1.5px)
+  );
+}
+
+/* ---------- Las paradas ---------- */
+
+.landing__pasos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.landing__parada {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 100svh;
+  padding: var(--espacio-m) var(--espacio-m) max(var(--espacio-l), env(safe-area-inset-bottom));
+  scroll-snap-align: start;
+}
+
+.landing__parada--portada {
+  margin-top: -100svh;
+}
+
+/* Las tarjetas son de la app (claro y oscuro); lo retro es solo la escena. */
+.landing__tarjeta {
+  width: 100%;
+  max-width: 440px;
+  padding: var(--espacio-l);
+  border: 1px solid var(--color-borde);
+  border-radius: 20px;
+  background: var(--color-superficie);
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.18);
 }
 
 .landing__marca {
@@ -206,16 +330,16 @@
 }
 
 .landing__titulo {
-  margin: var(--espacio-l) 0 var(--espacio-s);
+  margin: var(--espacio-m) 0 var(--espacio-s);
   font-family: var(--fuente-titulos);
-  font-size: clamp(2rem, 8vw, 3.4rem);
+  font-size: clamp(2rem, 8vw, 3rem);
   line-height: 1.05;
   color: var(--color-texto);
 }
 
 .landing__lema,
 .landing__entradilla {
-  margin: 0 0 var(--espacio-xl);
+  margin: 0 0 var(--espacio-l);
   color: var(--color-texto-secundario);
 }
 
@@ -225,53 +349,43 @@
   gap: var(--espacio-m);
 }
 
-.landing__pasos {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* Cada paso es alto: así se queda un rato en el medio y la cámara para en
-   su producto. */
+/* Cada paso: el número y el título arriba, el texto debajo y el iPhone a la
+   derecha, ocupando las dos filas. */
 .landing__paso {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto 1fr auto;
+  grid-template-rows: auto 1fr;
   column-gap: var(--espacio-m);
-  align-items: baseline;
-  align-content: center;
-  min-height: 70svh;
-  padding-block: var(--espacio-xxl);
+  align-items: start;
 }
 
 .landing__numero {
   font-family: var(--fuente-titulos);
-  font-size: 3rem;
+  font-size: 2.4rem;
   font-weight: 700;
   line-height: 1;
   color: var(--color-tinte);
 }
 
 .landing__paso-titulo {
+  align-self: center;
   margin: 0;
   font-family: var(--fuente-titulos);
   font-size: var(--texto-titulo);
+  line-height: 1.15;
   color: var(--color-texto);
 }
 
-.landing__paso-texto,
-.landing__ventana {
-  grid-column: 1 / -1;
-}
-
 .landing__paso-texto {
-  margin: var(--espacio-s) 0 var(--espacio-l);
+  grid-column: 1 / 3;
+  margin: var(--espacio-s) 0 0;
   color: var(--color-texto-secundario);
 }
 
 /* El iPhone pequeño de cada paso aparece la primera vez que entra. */
 .landing__ventana {
-  display: flex;
-  justify-content: center;
+  grid-column: 3;
+  grid-row: 1 / -1;
   opacity: 0;
   transform: translateY(24px);
   transition:
@@ -284,9 +398,21 @@
   transform: none;
 }
 
-/* El hueco del final: al pasar por el medio, la cámara se aleja. */
-.landing__fin {
-  height: 35svh;
+/* El final: "¿Empezamos?" con el círculo cerrado sobre la olla, encima. */
+.landing__final {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-m);
+  text-align: center;
+}
+
+.landing__final .landing__subtitulo {
+  margin: 0;
+}
+
+.landing__final p {
+  margin: 0;
 }
 
 /* ---------- El iPhone ---------- */
@@ -294,9 +420,9 @@
 .telefono {
   position: relative;
   /* Los z-index de dentro (la isla, la notificación) se quedan dentro del
-     iPhone: si no, en el móvil la isla asomaba por encima de la nevera fija. */
+     iPhone (en D-73, la isla asomaba por encima de la nevera fija). */
   isolation: isolate;
-  width: 160px;
+  width: 112px;
   padding: 6px;
   border-radius: 26px;
   background: #10161c;
@@ -348,7 +474,7 @@
 }
 
 /* ---------- La notificación del paso 2 ----------
- * Baja cuando el paso 2 está en el medio (la clase .activa la pone
+ * Baja cuando la parada 2 está en pantalla (la clase .activa la pone
  * landing.js) y se va al seguir.
  */
 
@@ -376,7 +502,7 @@
     transform 350ms var(--curva-salida) 300ms;
 }
 
-.landing__paso.activa .notificacion {
+.landing__parada.activa .notificacion {
   opacity: 1;
   transform: none;
 }
@@ -398,10 +524,29 @@
   color: #545f69;
 }
 
-/* ---------- Instalar ---------- */
+/* ---------- Instalar y el pie ---------- */
 
+/* Con el margen y el ancho que le quité a la pantalla. También se clavan:
+   con "mandatory", lo que no es una parada no se podría leer. */
 .landing__seccion {
+  width: 100%;
+  max-width: 1040px;
+  margin-inline: auto;
+  padding-inline: max(var(--espacio-l), env(safe-area-inset-left)) max(var(--espacio-l), env(safe-area-inset-right));
   text-align: center;
+  scroll-snap-align: start;
+}
+
+.landing__instalar {
+  padding-top: var(--espacio-xxl);
+}
+
+.landing__pie {
+  scroll-snap-align: end;
+}
+
+.landing__pie p {
+  margin: 0;
 }
 
 .landing__subtitulo {
@@ -455,92 +600,21 @@
   margin: 0;
 }
 
-/* ---------- Final: la olla junto a "¿Empezamos?" ---------- */
-
-.landing__final {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--espacio-m);
-  text-align: center;
-}
-
-.landing__final-cabecera {
-  display: flex;
-  align-items: center;
-  gap: var(--espacio-m);
-}
-
-.landing__olla {
-  flex: none;
-  width: 96px;
-}
-
-/* .boton ocupa todo el ancho (es lo cómodo en el móvil); aquí, en el
-   ordenador, un botón de 1000 px parecería una barra. */
-.landing__final .boton {
-  max-width: 360px;
-}
-
-.landing__final h2 {
-  margin: 0;
-}
-
-/* ---------- Ordenador: la nevera a un lado y los textos al otro ---------- */
+/* ---------- Ordenador: la tarjeta a la derecha ---------- */
 
 @media (min-width: 48em) {
-  .landing__recorrido {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: var(--espacio-xxxl);
-    align-items: start;
+  .landing__parada {
+    align-items: center;
+    justify-content: flex-end;
+    padding: var(--espacio-xxl) 5vw;
   }
 
-  /* Centrada en la pantalla mientras pasan los textos. */
-  .landing__escena {
-    top: calc(50svh - min(280px, 40svh));
-    z-index: auto;
-    height: min(560px, 80svh);
-    margin-inline: 0;
-    border-radius: 24px;   /* con el zoom, la escena es una ventana: esquinas redondas */
-    background: none;
+  .landing__tarjeta {
+    max-width: 420px;
   }
 
-  /* La portada ocupa la pantalla, con el texto a la altura de la nevera. */
-  .landing__presentacion {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-height: calc(100svh - 2 * var(--espacio-xl));
-    padding-block: 0;
-  }
-
-  /* El número y el título arriba, el texto debajo y el iPhone a la derecha.
-     Arriba del todo porque el paso se activa cuando su borde de arriba
-     cruza el medio de la pantalla: así el título está ahí cuando la cámara
-     llega a su producto. La fila 3 (1fr) se queda con lo que sobra, para
-     que el iPhone (que ocupa las tres) no estire la fila del título. */
-  .landing__paso {
-    grid-template-columns: auto 1fr auto;
-    grid-template-rows: auto auto 1fr;
-    align-content: start;
-    min-height: 85svh;
-  }
-
-  .landing__numero,
-  .landing__paso-titulo {
-    grid-row: 1;
-  }
-
-  .landing__paso-texto {
-    grid-column: 1 / 3;
-    grid-row: 2;
-  }
-
-  .landing__ventana {
-    grid-column: 3;
-    grid-row: 1 / -1;
-    align-self: start;
+  .telefono {
+    width: 140px;
   }
 }
 
@@ -561,15 +635,10 @@
     animation: none !important;
   }
 
-  /* La puerta cambia de golpe y la cámara no se acerca (landing.js deja el
-     zoom en 1): en su lugar, el marco alrededor del producto. */
-  .landing__camara,
-  .nevera__puerta {
-    transition: none;
-  }
-
-  .nevera__resalte.activo {
-    opacity: 1;
+  /* La cámara salta y el gorro no anda (landing.js); aquí, lo que se mueve solo. */
+  .landing__olla-personaje img,
+  .landing__gorro.andando .landing__postura {
+    animation: none;
   }
 
   .landing__ventana {

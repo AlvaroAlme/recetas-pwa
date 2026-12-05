@@ -139,8 +139,16 @@ y olla generadas en Gemini (fondo magenta); `ilustraciones-originales/`
 (`cocina*`, `gorro-*`, `olla-personaje`; unos 490 KB) y sus créditos en
 `docs/creditos-fotos.md`. Maqueta aprobada: paradas medidas otra vez, el
 gorro baja de la mesa de un salto, zoom máximo ×2,6.
-**Siguiente:** D-74, paso 3: la pantalla (`landing.js`, `landing.css`,
-`sw.js`; fuera los `nevera-*.svg`), con las capturas en cada paso.
+**D-74, paso 3: escrito y probado en local** (2026-12-05, falta el "ok"
+del autor): `landing.js` (`PARADAS` y `PASOS`; `medir()` encuadra cada
+parada en lo que deja libre su tarjeta; un `requestAnimationFrame` lleva
+cámara y gorro; IntersectionObserver en una franja del centro; la clase
+`landing-encaja` en `<html>` pone el snap), `landing.css` (escena sticky,
+tarjetas de la app en claro y oscuro) y `sw.js` en `app-v73`
+(`ILUSTRACIONES` con `guardarFoto()`; fuera los `nevera-*.svg`). Pendiente
+del "ok": "Instálala" y el pie también tienen snap (con `mandatory`, si no,
+no se llega a ellos).
+**Siguiente:** D-74, paso 4: desplegar y probar en el iPhone.
 **Pendiente fuera del código:** subir DMARC a `p=quarantine` en Cloudflare
 a partir del 2026-12-09 (D-53) y borrar la regla amplia del firewall del PC
 (SEC-01).

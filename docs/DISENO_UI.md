@@ -1420,6 +1420,18 @@ en el ordenador.
   cada paso con su captura en el iPhone pequeño (dónde va en la tarjeta,
   en el paso 3); las imágenes se rehacen con Gemini, con una
   segunda postura de andar y la portada igual a la cocina salvo el gorro.
+- **Paso 3 (2026-12-05, falta el "ok"):** el autor eligió "Como la
+  maqueta" y "Tarjetas de la app". Las tarjetas (la portada, los pasos y
+  "¿Empezamos?") son las de la app: `--color-superficie`, borde, radio de
+  20 px y sombra, en claro y oscuro, de 440 px como mucho (420 desde 48em).
+  La de la portada lleva la marca, el titular, el lema y los botones; la de
+  cada paso, número, título y texto con el iPhone pequeño (112 px, 140 px
+  desde 48em) a la derecha. Solo la escena es retro: rayos arena en claro
+  y azul noche en oscuro. "¿Empezamos?" va en la séptima parada, encima del
+  círculo; después vienen "Instálala" y un pie con "Privacidad". Con
+  `mandatory`, "Instálala" y el pie también tienen snap (si no, no se podría
+  llegar a ellos); si "Instálala" no cabe en la pantalla se baja libre por
+  dentro.
 
 Lo que había antes de D-74 (D-73):
 
