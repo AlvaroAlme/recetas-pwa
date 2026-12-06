@@ -149,23 +149,19 @@ según el tono del blob (`compartido/fondoAvatar.js`); en oscuro, el azul
 y arena para los muy oscuros; a 24 y 32 px, línea fina y sin sombra.
 353 pruebas.
 En producción: `app-v83` (`7676da1` en `main`, migraciones hasta la 014).
-**Arreglos del iPhone (D-77): escritos y probados en local** (2026-12-06,
-falta el "ok" del autor; `app-v84`, **migración 015**; 356 pruebas):
+**Arreglos del iPhone (D-77): aprobados** el 2026-12-06 en el iPhone
+(`app-v85`, `278f0cb` en `main`, **migración 015**; 356 pruebas):
 - el Ayudante abre en el último mensaje: `abrirAbajo` en la Vista (el
   router baja en vez de subir a 0) y un `ResizeObserver` que lo mantiene
-  abajo hasta que la persona toca o se va;
+  abajo hasta que la persona toca o se va; entra sin View Transition, con
+  un fundido de 150 ms (`fundirDentro()`), porque Safari descoloca sus
+  fotos si el scroll cambia dentro de ella;
 - un tupper de casa en el cuadrante: cuarta opción en Planificar hueco,
   `tupper_id` con clave ajena doble `(tupper_id, hogar_id)` y el nombre
   copiado en `texto_libre` (aviso, chat y equilibrio no cambian); avisa si
   caduca antes del día; "Tupper" en Semana, Plan del día e Inicio.
-Desplegado en `app-v84` (`dab7fb0`). En el iPhone, el Ayudante parpadeaba
-al entrar (Safari descoloca la View Transition si el scroll cambia dentro):
-**escrito y probado en local** (`app-v85`, falta el "ok"): la pantalla con
-`abrirAbajo` entra sin View Transition, con un fundido de 150 ms
-(`fundirDentro()` en `router.js`). Para reproducir cosas de Safari:
-WebKit de Playwright (`node cli.js install webkit` del playwright-core
-de la caché de npx) y grabar con `recordVideo`.
-**Siguiente:** commit, despliegue y el "ok" en el iPhone.
+En producción: `app-v85` (`278f0cb` en `main`, migraciones hasta la 015).
+**Siguiente:** por decidir con el autor.
 **Pendiente fuera del código:** subir DMARC a `p=quarantine` en Cloudflare
 a partir del 2026-12-09 (D-53) y borrar la regla amplia del firewall del PC
 (SEC-01).
@@ -249,6 +245,11 @@ larga que había aquí se resumió al cerrar la fase 21.
   4.10.2 de cdnjs, y para las escrituras `ctx.route('**/api/**')` con
   `route.fetch()` y `origin: 'http://localhost:3000'` (si no, 403). Tras un
   clic, el ratón se queda encima: `mouse.move(0, 0)` antes de mirar colores.
+- Lo que solo falla en Safari (las View Transitions, por ejemplo): WebKit
+  de Playwright, ya instalado en `%LOCALAPPDATA%\ms-playwright` (con
+  `node cli.js install webkit` del playwright-core de la caché de npx),
+  y grabar con `recordVideo` para verlo fotograma a fotograma (el ffmpeg
+  de Playwright saca PNG). Chromium no lo enseña.
 - Navegador de Claude: el SW viejo sirve código viejo (borrar registros y
   cachés); con el panel oculto no avanzan las animaciones ni se cierra el
   `<dialog>`; un `.html` local no carga imágenes de internet (servirlo con

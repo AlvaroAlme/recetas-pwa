@@ -2666,7 +2666,9 @@ cada fase cierra con `sw.js`, desplegar, iPhone y axe en lo nuevo.
 ### Arreglos del iPhone tras la fase 25 (D-77)
 
 El autor los encontró probando `app-v83` en el iPhone (2026-12-06). Los
-escribió Claude a petición del autor (`app-v84`, migración `015`).
+escribió Claude a petición del autor (`app-v84`, `dab7fb0`, migración
+`015`; el fundido del Ayudante, `app-v85`, `278f0cb`). **Aprobados el
+2026-12-06** con el "ok" del autor en el iPhone.
 
 - **El Ayudante abre en el último mensaje.** Al cambiar de pestaña, el
   router espera los datos (`esperarContenido()`) con la vista todavía
