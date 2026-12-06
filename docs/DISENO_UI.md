@@ -1479,6 +1479,8 @@ en el ordenador.
     borde y el texto del primario, la flecha quieta) a la izquierda de
     "Siguiente ⌄", los dos centrados; en el pie, "⌃ Volver arriba" con el
     mismo estilo, encima de "Privacidad".
+- **Cerrada el 2026-12-06** con el "ok" del autor en el iPhone (`app-v77`):
+  P-36 queda así, con el snap también en "Instálala" y el pie.
 
 Lo que había antes de D-74 (D-73):
 
@@ -1591,7 +1593,7 @@ Lo que había antes de D-73:
   - **narrativa con scroll desde 48em:** el iPhone fijo del centro (arriba); al llegar a cada paso (la mitad a la vista), su captura aparece encima de la anterior (`opacity`, 300 ms) y su dibujo, al otro lado; en el móvil, cada paso lleva su iPhone, que aparece (`opacity` + `translateY` de 24 px, 300 ms) al entrar;
   - **paso 2, zoom a la notificación (móvil):** el iPhone va dentro de una caja con `overflow: hidden`; medio segundo después de aparecer, `scale(1.8)` con `transform-origin` arriba en el centro, cae la notificación (una tarjeta con el icono, "STOCKPOT · AHORA", "Las espinacas caducan hoy" y "¿Una crema para cenar?", que baja con `translateY` y `opacity`, 350 ms, `--curva-salida`) y vuelve a `scale(1)`; unos 3,4 s en total, con `--curva-suave`; en el ordenador, la notificación baja en el iPhone fijo al llegar al paso 2, sin zoom;
   - con `animation-timeline: view()` donde lo haya (Safari 26) y, si no, un IntersectionObserver que añade la clase `--visto`; sin paquetes;
-    *paso 3 (pendiente del "ok" del autor): solo el IntersectionObserver, que pone `.visto` una vez; `view()` ataría la animación al scroll y aquí cada una pasa una vez (ARQUITECTURA §10, fase 24);*
+    *paso 3 (aprobado por el autor al cerrar D-74, 2026-12-06): solo el IntersectionObserver, que pone `.visto` una vez; `view()` ataría la animación al scroll y aquí cada una pasa una vez (ARQUITECTURA §10, fase 24);*
   - con "Reducir movimiento", todo sale ya dibujado y en su sitio, sin zoom y con la notificación ya encima.
 - **El ayudante del paso 3:** un blob con ojos (como los avatares de D-52), relleno verde, con gorro de cocinero, mofletes coral y una cuchara; en un bocadillo, "¡Con lo que tienes sale una crema!" (texto del SVG, decorativo: el párrafo del paso dice lo mismo).
 - **Paso 4, la semana:** el dibujo es un calendario grande (L a D, comida y cena, un plato en cada hueco) con la lista como un pósit pequeño en la esquina; la captura es Semana, y la lista solo asoma en una etiqueta pequeña ("Lista de la compra · 4").

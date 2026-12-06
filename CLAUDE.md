@@ -77,101 +77,31 @@ dos fases en el iPhone (`app-v68`, `a71d6fd`; 344 pruebas):
   con las recetas completas en dos consultas; 7 tarjetas con
   `scroll-snap`, Hoy salvo al volver de un día (en `history.state`) y los
   días que no se ven con `inert`.
-**Fase 24 (Landing, D-71): paso 1 hecho** (2026-12-03): en `/` sin sesión
-y sin instalar; para quien la usaría; composición A (un iPhone con su
-captura real por paso), 4 pasos e "Instálala en tu smartphone" (iPhone o
-Android); "Tu cocina, bajo control" y textos con ejemplos de casa; estilo
-doodle + narrativa con scroll (los dibujos se trazan solos, el iPhone fijo
-en el centro con los pasos a un lado y otro; en el móvil, zoom a la
-notificación en el paso 2; ayudante con gorro en el 3; "Planifica la
-semana" en el 4; excepción a D-56 solo en la landing). Dibujos aprobados
-en dos demos animadas.
-**Fase 24, paso 2: hecho** (2026-12-03): los 10 SVG en `web/img/landing/`
-(raíz `class="ilustracion"`: `.dibujo` ya es de D-65) y las 5 capturas
-(Inicio, Nuevo producto, Usar pronto, Ayudante y Semana) en claro y oscuro,
-en WebP de 375 y 750 px, de la cuenta de Lucía. En la del Ayudante se quitó
-"(receta 39)" solo en la imagen (el fallo, arreglado en D-72).
-**Fase 24, paso 3: escrito y probado en local** (2026-12-03, falta el "ok"
-del autor): `pantallaPortada()` en `app.js` (sin sesión ni instalar, la
-landing; `api.get(ruta, { irAEntrar: false })`), `pantallas/landing.js`
-(Vista con `portada: true`), `componentes/ilustraciones.js` (SVG dentro de
-la página con DOMParser), `css/landing.css`, `sw.js` en `app-v69` y
-`herramientas/capturasLanding.js` (`cuenta` y `webp`). Solo
-IntersectionObserver, sin `view()` (cada animación, una vez): pendiente de
-que el autor lo apruebe, porque D-71 decía `view()`.
-En producción `app-v71` (`953ab2c`): el paso 3 con dos arreglos tras verlo
-en el iPhone (el trazo, medido con `getTotalLength()`, y la isla del
-iPhone dibujado, que tapaba la cabecera de las capturas).
-**D-73 (2026-12-04): la portada pasa a ser una nevera con scroll**
-(sustituye a la composición A de D-71 y a "Cómo funciona"): la puerta se
-abre girando sobre la bisagra y la cámara va a 5 productos (huevos y
-ticket, espinacas, calabaza, el menú por dentro de la puerta y, con la
-nevera cerrada, la lista pegada fuera), cada uno con su texto y su
-captura en un iPhone pequeño. Dos maquetas animadas vistas por el autor.
-**D-73, paso 2: hecho** (2026-12-04): `nevera-cuerpo`, `nevera-puerta` y
-`nevera-puerta-dentro` (SVG de 200 × 400 que encajan) y la captura de
-Lista; la olla se queda en el final.
-**D-73, paso 3: escrito y probado en local** (2026-12-04, falta el "ok"
-del autor): `landing.js` (`ESCENAS`; `ponerCamara()` calcula translate y
-zoom y los pasa en `--camara-*`; el menú de dentro de la puerta se
-proyecta a mano con el giro y la perspectiva; la puerta y la cámara se
-esperan con `setTimeout`), `landing.css` (medidas en `cqh` de la escena,
-`isolation` en el iPhone) y `sw.js` en `app-v72`; fuera los `paso-*.svg`.
-En producción `app-v72` (`03169ae`): la nevera.
-**D-74 (2026-12-04): la portada pasa a ser una cocina ilustrada**
-(sustituye a la nevera de D-73): cocina isométrica sin paredes en estilo
-retro plano (paleta v4), con imágenes del autor hechas con IA (Recraft y
-otras, a 2000 px, fondo blanco quitado) en capas (cocina vacía, portada con
-el gorro sentado, mesa recortada, 4 posturas del gorro y la olla). El
-Ayudante es un gorro de cocinero que anda contigo por 5 paradas (encimera,
-nevera, fogones, mesa y vitrina) con un bocadillo; la olla sale de un
-salto en los fogones y al final el círculo se cierra sobre ella. **Paso 1
-hecho** con la maqueta (artefacto privado "Stockpot · Cocina con
-ilustraciones"; los archivos, en el scratchpad de la sesión).
-**D-74, paso 2: preguntas contestadas** (2026-12-05): las imágenes se
-rehacen con Gemini (las de Recraft gratis son de Recraft: solo uso
-personal), con una segunda postura de andar y la portada igual a la cocina
-salvo el gorro; movimiento "Encaja" (snap solo en el recorrido); cada paso
-con su captura; las imágenes en la caché la primera vez que se ven.
-**D-74, paso 2: hecho** (2026-12-05): cocina, portada, 4 posturas del gorro
-y olla generadas en Gemini (fondo magenta); `ilustraciones-originales/`
-(no se sube) con los JPG y `preparar.py`; 8 WebP en `web/img/landing/`
-(`cocina*`, `gorro-*`, `olla-personaje`; unos 490 KB) y sus créditos en
-`docs/creditos-fotos.md`. Maqueta aprobada: paradas medidas otra vez, el
-gorro baja de la mesa de un salto, zoom máximo ×2,6.
-**D-74, paso 3: escrito y probado en local** (2026-12-05, falta el "ok"
-del autor): `landing.js` (`PARADAS` y `PASOS`; `medir()` encuadra cada
-parada en lo que deja libre su tarjeta; un `requestAnimationFrame` lleva
-cámara y gorro; IntersectionObserver en una franja del centro; la clase
-`landing-encaja` en `<html>` pone el snap), `landing.css` (escena sticky,
-tarjetas de la app en claro y oscuro) y `sw.js` en `app-v73`
-(`ILUSTRACIONES` con `guardarFoto()`; fuera los `nevera-*.svg`). Pendiente
-del "ok": "Instálala" y el pie también tienen snap (con `mandatory`, si no,
-no se llega a ellos).
-**D-74, paso 4: desplegado** (2026-12-05, `app-v73`, `c976146`) y probado
-en el iPhone. Cambio que pidió el autor: "Instálala" antes de
-"¿Empezamos?" (en el iPhone, Safari y la app instalada no comparten la
-sesión); la última parada, sin tarjeta, y "¿Empezamos?" en su sección tras
-"Instálala" (`app-v74`, `9bc4584`). Después, una flecha ⌄ en cada tarjeta
-que dice que hay que seguir bajando y, al tocarla, baja una parada (icono
-`abajo` en `iconos.js`; `sw.js` en `app-v75`, `b49514e`). En producción
-`app-v75` (`b49514e`).
-Tras verlo en el iPhone (2026-12-06), escrito y probado en local, sin
-subir (`app-v76`): la flecha es una píldora "Siguiente ⌄" en el color
-primario; al cerrarse el círculo aparece "¡Instálala en tu smartphone!",
-que baja a la guía; y la guía avisa de instalar antes de crear la cuenta
-(la app instalada sin sesión abre "Entrar": el autor lo deja así).
-Después (2026-12-06, `app-v77`, sin subir): el cierre sin bocadillo, con
-el círculo más cerrado y el botón centrado debajo (`medirFinal()`); la
-primera tarjeta con "Cómo funciona ⌄" (principal) y "Crear cuenta" (en
-blanco), sin "Entrar"; "Instálala" y "¿Empezamos?" sobre los rayos y en
-tarjetas retro (`.landing__retro`); y `preparar.py` con `ESCALA = 2`, que
-toma las imágenes escaladas ×4 con Upscayl de `ilustraciones-originales/x4/`
-(hecho: las 8 WebP al doble, unos 1,1 MB). Y "⌃ Anterior" en cada paso y
-"⌃ Volver arriba" en el pie (`crearNavegacion()`, icono `arriba`).
-**Siguiente:** subir `app-v77`, verlo en el iPhone y el "ok" del autor para
-cerrar D-74 (con el snap en "Instálala" y el pie, y solo
-IntersectionObserver en vez de `view()`).
+**Fase 24 (Landing, D-71, D-73 y D-74): cerrada** el 2026-12-06, con el
+"ok" del autor en el iPhone (`app-v77`, `f85c8d1`; 346 pruebas). La
+landing sale en `/` sin sesión y sin instalar (`pantallaPortada()` en
+`app.js`; instalada y sin sesión, "Entrar"). Pasó por tres portadas: la
+composición A con un iPhone por paso (D-71), una nevera con scroll (D-73)
+y la que queda, **una cocina ilustrada (D-74)**: el gorro de cocinero (el
+Ayudante) anda por 5 paradas con su bocadillo, su tarjeta y su captura, la
+olla sale en los fogones y el círculo se cierra sobre ella; luego
+"¡Instálala en tu smartphone!", la guía (instalar antes de crear la
+cuenta: Safari y la app instalada no comparten la sesión), "¿Empezamos?"
+y el pie, en tarjetas retro sobre los rayos. Cada paso con "⌃ Anterior" y
+"Siguiente ⌄"; el pie con "⌃ Volver arriba". Snap `mandatory` (también en
+"Instálala" y el pie) y solo IntersectionObserver, sin `view()`: los dos,
+aprobados al cerrar.
+- Código: `pantallas/landing.js` (`PARADAS`, `PASOS`, `medir()` y
+  `medirFinal()`, un `requestAnimationFrame` para cámara y gorro),
+  `css/landing.css`, `componentes/ilustraciones.js` y, en `sw.js`,
+  `ILUSTRACIONES` con `guardarFoto()` (la caché de la versión).
+- Imágenes: generadas con Gemini por el autor, escaladas ×4 con Upscayl y
+  pasadas a WebP al doble (`ESCALA = 2`) con
+  `ilustraciones-originales/preparar.py` (no se sube; los originales en
+  `x4/`); créditos en `docs/creditos-fotos.md`. Las capturas, de la cuenta
+  de Lucía con `herramientas/capturasLanding.js`.
+En producción: `app-v77` (`f85c8d1` en `main`, migraciones hasta la 014).
+**Siguiente:** nada en marcha; la próxima fase la decide el autor.
 **Pendiente fuera del código:** subir DMARC a `p=quarantine` en Cloudflare
 a partir del 2026-12-09 (D-53) y borrar la regla amplia del firewall del PC
 (SEC-01).
