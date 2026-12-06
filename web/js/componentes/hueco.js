@@ -11,7 +11,7 @@ import { conMarca } from './ui/index.js';
  * @param {{
  *   fecha: string,
  *   tipo: import('/compartido/constantes.js').TipoComida,
- *   hueco: { receta: { nombre: string } | null, texto: string | null, fueraDeCasa: boolean, grupo: string | null, delCalendario?: boolean } | null
+ *   hueco: { receta: { nombre: string } | null, tupper?: object | null, texto: string | null, fueraDeCasa: boolean, grupo: string | null, delCalendario?: boolean } | null
  * }} opciones hueco: null si está vacío.
  * @returns {HTMLLIElement}
  */
@@ -22,7 +22,9 @@ export function crearHueco({ fecha, tipo, hueco }) {
   // ("Comida aniversario"), que nunca lleva grupo. Si vino del calendario
   // (D-67), lo digo: "Comida de empresa · Del calendario".
   const nota = hueco?.fueraDeCasa ? [hueco.texto, hueco.delCalendario && 'Del calendario'].filter(Boolean).join(' · ') : null;
-  const debajo = hueco?.fueraDeCasa ? nota : hueco?.grupo && ETIQUETAS_GRUPO[hueco.grupo];
+  // Un tupper (D-77) lo digo delante del grupo: "Tupper · Legumbres".
+  const grupoOTupper = [hueco?.tupper && 'Tupper', hueco?.grupo && ETIQUETAS_GRUPO[hueco.grupo]].filter(Boolean).join(' · ');
+  const debajo = hueco?.fueraDeCasa ? nota : grupoOTupper;
   const grupo = debajo ? el('span', { class: 'fila__subtitulo hueco__grupo' }, debajo) : null;
 
   return el(

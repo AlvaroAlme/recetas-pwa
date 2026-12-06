@@ -96,7 +96,7 @@ describe('validarHueco', () => {
   it('una receta, con o sin grupo', () => {
     assert.deepEqual(validarHueco({ recetaId: 3 }), {
       ok: true,
-      datos: { recetaId: 3, texto: null, fueraDeCasa: false, grupo: null },
+      datos: { recetaId: 3, tupperId: null, texto: null, fueraDeCasa: false, grupo: null },
     });
     assert.equal(validarHueco({ recetaId: 3, grupo: 'huevos' }).datos.grupo, 'huevos');
   });
@@ -104,14 +104,14 @@ describe('validarHueco', () => {
   it('un texto, sin los espacios de los extremos', () => {
     assert.deepEqual(validarHueco({ texto: '  Lentejas con chorizo ', grupo: 'legumbres' }), {
       ok: true,
-      datos: { recetaId: null, texto: 'Lentejas con chorizo', fueraDeCasa: false, grupo: 'legumbres' },
+      datos: { recetaId: null, tupperId: null, texto: 'Lentejas con chorizo', fueraDeCasa: false, grupo: 'legumbres' },
     });
   });
 
   it('fuera de casa, solo', () => {
     assert.deepEqual(validarHueco({ fueraDeCasa: true }), {
       ok: true,
-      datos: { recetaId: null, texto: null, fueraDeCasa: true, grupo: null },
+      datos: { recetaId: null, tupperId: null, texto: null, fueraDeCasa: true, grupo: null },
     });
   });
 
@@ -149,6 +149,7 @@ describe('validarHueco', () => {
   it('fuera de casa, con una nota opcional (vacía = sin nota)', () => {
     assert.deepEqual(validarHueco({ fueraDeCasa: true, texto: ' Comida aniversario ' }).datos, {
       recetaId: null,
+      tupperId: null,
       texto: 'Comida aniversario',
       fueraDeCasa: true,
       grupo: null,
@@ -159,6 +160,25 @@ describe('validarHueco', () => {
 
   it('fuera de casa no lleva grupo', () => {
     assert.ok(validarHueco({ fueraDeCasa: true, grupo: 'pescado' }).errores.grupo);
+  });
+
+  it('un tupper (D-77), con o sin grupo: su nombre lo pone el servidor', () => {
+    assert.deepEqual(validarHueco({ tupperId: 7, grupo: 'legumbres' }), {
+      ok: true,
+      datos: { recetaId: null, tupperId: 7, texto: null, fueraDeCasa: false, grupo: 'legumbres' },
+    });
+  });
+
+  it('un tupper no va con una receta, un plato ni "fuera de casa"', () => {
+    for (const entrada of [{ tupperId: 7, recetaId: 3 }, { tupperId: 7, texto: 'Lentejas' }, { tupperId: 7, fueraDeCasa: true }]) {
+      assert.ok(validarHueco(entrada).errores.general);
+    }
+  });
+
+  it('un tupper con un id que no es un entero positivo', () => {
+    for (const tupperId of [0, -1, 1.5, '7']) {
+      assert.equal(validarHueco({ tupperId }).errores.tupperId, 'Elige un tupper.');
+    }
   });
 });
 
@@ -217,7 +237,7 @@ describe('validación de /api/plan', () => {
   it('leerHueco: 400 con el mensaje general o con los campos', () => {
     assert.throws(() => leerHueco({}), (error) => error.estado === 400 && /fuera de casa/i.test(error.message));
     assert.throws(() => leerHueco({ texto: '' }), (error) => error.campos.texto === 'Escribe el plato.');
-    assert.deepEqual(leerHueco({ fueraDeCasa: true }), { recetaId: null, texto: null, fueraDeCasa: true, grupo: null });
+    assert.deepEqual(leerHueco({ fueraDeCasa: true }), { recetaId: null, tupperId: null, texto: null, fueraDeCasa: true, grupo: null });
   });
 });
 

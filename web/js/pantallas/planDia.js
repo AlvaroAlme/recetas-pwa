@@ -3,7 +3,7 @@
  * el aviso de la noche anterior. Por cada plato, qué tengo y qué me falta,
  * calculado aquí con TODO el inventario recién pedido (como la receta, P-11).
  */
-import { formatearCantidad } from '/compartido/formato.js';
+import { avisoCaducidad, formatearCantidad } from '/compartido/formato.js';
 import { productosDelPlato } from '/compartido/cocina.js';
 import { TIPOS_COMIDA } from '/compartido/constantes.js';
 import { esFechaIso, hoyIso, sumarDias } from '/compartido/fechas.js';
@@ -107,6 +107,21 @@ export function pantallaPlanDia({ parametros }) {
           el('a', { class: 'boton boton--fantasma boton--ajustado', href: `/receta/${hueco.receta.id}` }, 'Ver receta')
         ),
         crearVistaReceta({ receta: hueco.receta, productos, tuppers, conPasos: false, nivel: 'h3', sufijo: `-${tipo}` }),
+      ];
+    } else if (hueco.tupper) {
+      // Un tupper (D-77): ya está hecho. Cuándo caduca (o que ya se
+      // consumió) y un enlace a su ficha, como "Ver receta".
+      const estado = hueco.tupper.consumido ? null : avisoCaducidad(hueco.tupper.fechaLimite);
+      cuerpo = [
+        el(
+          'div',
+          { class: 'plan-dia__plato' },
+          el('p', { class: 'texto--fuerte' }, hueco.texto),
+          el('a', { class: 'boton boton--fantasma boton--ajustado', href: `/tupper/${hueco.tupper.id}` }, 'Ver tupper')
+        ),
+        estado
+          ? el('p', { class: `tono--${estado.tono}` }, `Tupper · ${estado.texto.toLocaleLowerCase('es')}`)
+          : el('p', { class: 'tono--tenue' }, 'Tupper ya consumido'),
       ];
     } else {
       cuerpo = [el('p', { class: 'texto--fuerte' }, hueco.texto), ...crearLoQueHay(hueco.texto, productos)];

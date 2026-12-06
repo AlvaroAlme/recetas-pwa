@@ -1096,6 +1096,7 @@ Reglas de formularios (skill reglas-diseno-web): etiqueta siempre visible (la fl
 │ [        Guardar          ]   │
 └──────────────────────────────┘
 ```
+- "Un tupper de casa" (D-77, tras "Una receta guardada"): un `<select>` "Tupper" con los tuppers sin consumir de todas las ubicaciones, primero los que caducan antes ("Lentejas · Nevera · caduca en 2 días"). Si caduca antes del día del hueco, debajo y en tono aviso (`role="status"`): "Ojo: este tupper caduca el 08/12/2026, antes de este día." (avisa, no impide). Sin tuppers: "No hay tuppers en casa." + `‹Añadir un tupper›` (→ `/tupper/nuevo`). Si se consumió mientras tanto: "Este tupper ya no está en casa. Elige otro." El grupo de alimentos sigue a la vista.
 - "Escribir un plato": un campo "Nombre del plato" (`Ej. Lentejas con chorizo`, 1 a 80 caracteres) con el autocompletado de nombres de producto.
 - "Fuera de casa": un campo "Nota (opcional)" (`Ej. Comida aniversario`, hasta 80 caracteres): una cita no es un plato. Vacía, se guarda sin nota.
 - Sin recetas guardadas: en vez de la lista, "Aún no tienes recetas guardadas." + `‹Escribir una›` (→ `/receta/nueva`); la opción por defecto pasa a ser "Escribir un plato".
@@ -1124,7 +1125,7 @@ Desde la fase 20 (D-67), un hueco que vino del calendario dice "Del calendario" 
 ```
 - Título: "Hoy (martes 24)", "Mañana (martes 24)" o "Martes 24 de noviembre".
 - Cada plato con `‹Cambiar›` (→ P-14); una receta, además, con `‹Ver receta›` (→ P-11). Un hueco sin nada: "Sin planificar." + `‹Planificar›`. En la Semana, `‹Ver día›` junto a cada día que tenga algo.
-- Una receta: el resumen y los ingredientes de `VistaReceta` (sin los pasos). Un plato escrito a mano: `productosDelPlato()` (los productos que comparten una palabra con el plato, sin contar "asado", "frito"…), o "✗ No hay nada para este plato en el inventario." "Fuera de casa": eso y su nota, si la tiene.
+- Una receta: el resumen y los ingredientes de `VistaReceta` (sin los pasos). Un plato escrito a mano: `productosDelPlato()` (los productos que comparten una palabra con el plato, sin contar "asado", "frito"…), o "✗ No hay nada para este plato en el inventario." "Fuera de casa": eso y su nota, si la tiene. Un tupper (D-77): su nombre, `‹Ver tupper›` (→ `/tupper/:id`) y "Tupper · caduca en 2 días" con el tono de su caducidad, o "Tupper ya consumido". En la Semana (P-13), "Tupper" bajo el plato, junto al grupo; en "Hoy comes" de Inicio, la misma línea que aquí en vez de "qué me falta".
 - Nada planificado: "Nada planificado" / "No hay comida ni cena para el martes 24." + `[Planificar comida]°` (→ `/plan/:fecha/comida`).
 
 #### P-21 · Ayudante — `/ayudante` · E-1 (D-48, D-51)

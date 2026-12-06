@@ -217,8 +217,29 @@ export function pantallaAyudante() {
     // La primera vez, el aviso sale solo al entrar (luego, con "Ver el aviso").
     if (!datos.avisoAceptado && !mensaje) abrirAviso();
     if (mensaje) zonaAviso.replaceChildren(crearAviso({ tipo: 'aviso', mensaje }));
-    bajar();
+    // Si todavía no estoy en la página (el router espera a mis datos para
+    // animar), no bajo: movería la pantalla de antes. Ya me baja él
+    // (abrirAbajo).
+    if (zona.isConnected) bajar();
   }
+
+  // Al abrir, sigo el final mientras llega lo que falta: la cabecera de
+  // contexto y las tarjetas piden el inventario aparte y, al llegar,
+  // empujan los mensajes hacia abajo. ResizeObserver me avisa cada vez que
+  // cambia la altura de la conversación. Lo suelto en cuanto la persona
+  // toca la pantalla, usa la rueda o el teclado: desde ahí manda ella.
+  let pegadoAbajo = true;
+  const seguirAbajo = new ResizeObserver(() => {
+    if (pegadoAbajo && zona.isConnected) bajar();
+  });
+  seguirAbajo.observe(zona);
+  const EVENTOS_SOLTAR = ['pointerdown', 'wheel', 'keydown'];
+  function soltar() {
+    pegadoAbajo = false;
+    seguirAbajo.disconnect();
+    for (const evento of EVENTOS_SOLTAR) window.removeEventListener(evento, soltar);
+  }
+  for (const evento of EVENTOS_SOLTAR) window.addEventListener(evento, soltar, { passive: true });
 
   /** Pinto la conversación de `datos` (o el aviso de privacidad). */
   function pintar() {
@@ -560,10 +581,14 @@ export function pantallaAyudante() {
     contenido: zona,
     accion: botonNueva,
     pie: [ranura],
+    // Se abre en el último mensaje (el router me pone abajo al ponerme).
+    abrirAbajo: true,
     // La altura del área depende de su texto, y solo se puede medir con la
     // pantalla ya puesta: si trae texto, la ajusto aquí.
     alMostrar: () => {
       if (area.value) alEscribir();
     },
+    // Si me voy sin haber tocado nada, dejo de seguir el final.
+    alSalir: soltar,
   };
 }

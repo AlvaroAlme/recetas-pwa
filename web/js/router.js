@@ -40,6 +40,10 @@ import { olvidarUsuario, usuarioActual, usuarioSabido } from './yo.js';
  * @property {boolean} [portada] La landing (D-71): la ruta "/" es privada,
  *  pero sin sesión pinta esta vista, que es pública, sin cabecera ni
  *  pestañas y a todo lo ancho. Lo decide la pantalla al pintarse, no la ruta.
+ * @property {boolean} [abrirAbajo] Al ponerla, la dejo al final en vez de
+ *  arriba (el Ayudante: se abre en el último mensaje). Lo hago yo y no la
+ *  pantalla porque, si hay animación, la pantalla carga sus datos antes de
+ *  estar en la página y su scroll no valdría (y luego yo la subiría a 0).
  */
 
 /**
@@ -353,7 +357,7 @@ function ponerVista(ruta, vista, { esPrimera, volviendo }) {
   }
 
   // Al volver atrás, el navegador ya recoloca el scroll donde estaba.
-  if (!volviendo) window.scrollTo(0, 0);
+  if (!volviendo) window.scrollTo(0, vista.abrirAbajo ? document.documentElement.scrollHeight : 0);
   // Al cambiar de pantalla, el lector de pantallas empieza por el contenido nuevo.
   if (!esPrimera) $('contenido').focus({ preventScroll: true });
 }

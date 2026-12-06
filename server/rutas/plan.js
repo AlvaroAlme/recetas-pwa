@@ -30,7 +30,7 @@ rutasPlan.get('/:fecha', async (req, res) => {
   res.json({ fecha, huecos: await plan.obtenerDia(req.hogarId, fecha) });
 });
 
-// PUT /api/plan/2026-11-24/cena: { recetaId, grupo? } | { texto, grupo? } | { fueraDeCasa: true }
+// PUT /api/plan/2026-11-24/cena: { recetaId, grupo? } | { tupperId, grupo? } | { texto, grupo? } | { fueraDeCasa: true }
 rutasPlan.put('/:fecha/:tipo', async (req, res) => {
   // Primero lo que no necesita la base de datos: si está mal, no la despierto.
   const tipo = leerTipo(req.params.tipo);

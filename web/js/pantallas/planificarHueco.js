@@ -1,11 +1,13 @@
 /**
  * @file Pantalla Planificar hueco (P-14, D-50): /plan/2026-11-24/cena. Qué se
- * come en ese hueco: una receta guardada, un plato escrito a mano o "fuera
- * de casa", y el grupo de alimentos si se quiere. Al guardar vuelvo a la
- * semana del hueco. PUT o DELETE /api/plan/:fecha/:tipo.
+ * come en ese hueco: una receta guardada, un tupper de casa (D-77), un plato
+ * escrito a mano o "fuera de casa", y el grupo de alimentos si se quiere.
+ * Al guardar vuelvo a la semana del hueco. PUT o DELETE /api/plan/:fecha/:tipo.
  */
-import { GRUPOS_ALIMENTOS, TIPOS_COMIDA } from '/compartido/constantes.js';
-import { esFechaIso, hoyIso } from '/compartido/fechas.js';
+import { GRUPOS_ALIMENTOS, TIPOS_COMIDA, UBICACIONES } from '/compartido/constantes.js';
+import { esFechaIso, hoyIso, isoATexto } from '/compartido/fechas.js';
+import { avisoCaducidad } from '/compartido/formato.js';
+import { ETIQUETAS_UBICACION } from '/compartido/ubicaciones.js';
 import { ETIQUETAS_GRUPO, ETIQUETAS_TIPO, dentroDelMargen, lunesDe, textoDia } from '/compartido/plan.js';
 import { validarHueco } from '/compartido/validacion.js';
 import { api, mensajeDeError } from '../api.js';
@@ -27,9 +29,10 @@ import {
 import { el } from '../dom.js';
 import { navegar } from '../router.js';
 
-/** Las tres cosas que puede llevar un hueco, como opciones del selector. */
+/** Las cuatro cosas que puede llevar un hueco, como opciones del selector. */
 const OPCIONES = [
   { valor: 'receta', etiqueta: 'Una receta guardada' },
+  { valor: 'tupper', etiqueta: 'Un tupper de casa' },
   { valor: 'texto', etiqueta: 'Escribir un plato' },
   { valor: 'fuera', etiqueta: 'Fuera de casa' },
 ];
@@ -68,13 +71,23 @@ export function pantallaPlanificarHueco({ parametros }) {
     ranuraBoton.replaceChildren();
     let huecos;
     let recetas;
+    let tuppers;
     try {
-      [{ huecos }, { recetas }] = await Promise.all([api.get(`/plan/${fecha}`), api.get('/recetas')]);
+      // Los tuppers sin consumir de las tres ubicaciones (D-77), como en el inventario.
+      let porUbicacion;
+      [{ huecos }, { recetas }, ...porUbicacion] = await Promise.all([
+        api.get(`/plan/${fecha}`),
+        api.get('/recetas'),
+        ...UBICACIONES.map((ubicacion) => api.get(`/tuppers?ubicacion=${ubicacion}`)),
+      ]);
+      // Primero el que antes caduca: es el que más prisa corre comerse.
+      // Las fechas AAAA-MM-DD se ordenan bien como texto.
+      tuppers = porUbicacion.flatMap((respuesta) => respuesta.tuppers).sort((a, b) => a.fechaLimite.localeCompare(b.fechaLimite));
     } catch (error) {
       zona.replaceChildren(crearError(error));
       return;
     }
-    const { formulario, boton } = crearFormulario(huecos.find((hueco) => hueco.tipo === tipo) ?? null, recetas);
+    const { formulario, boton } = crearFormulario(huecos.find((hueco) => hueco.tipo === tipo) ?? null, recetas, tuppers);
     zona.replaceChildren(formulario);
     ranuraBoton.replaceChildren(boton);
   }
@@ -83,8 +96,9 @@ export function pantallaPlanificarHueco({ parametros }) {
    * El formulario, con lo que ya tenía el hueco marcado.
    * @param {any | null} actual El hueco como está ahora (null si vacío).
    * @param {{ id: number, nombre: string }[]} recetas
+   * @param {{ id: number, nombre: string, ubicacion: string, fechaLimite: string }[]} tuppers Los de casa, sin consumir.
    */
-  function crearFormulario(actual, recetas) {
+  function crearFormulario(actual, recetas, tuppers) {
     const idFormulario = 'formulario-hueco';
     const avisoGeneral = el('div');
     let guardando = false;
@@ -94,6 +108,8 @@ export function pantallaPlanificarHueco({ parametros }) {
     let inicial = recetas.length > 0 ? 'receta' : 'texto';
     if (actual?.fueraDeCasa) inicial = 'fuera';
     else if (actual?.receta) inicial = 'receta';
+    // Antes que el texto: el tupper también lleva su nombre en texto.
+    else if (actual?.tupper) inicial = 'tupper';
     else if (actual?.texto) inicial = 'texto';
 
     const que = crearSelector({ leyenda: '¿Qué vas a comer?', nombre: 'que', opciones: OPCIONES, seleccionado: inicial, alCambiar: mostrar });
@@ -115,6 +131,41 @@ export function pantallaPlanificarHueco({ parametros }) {
             el('p', { class: 'tono--tenue' }, 'Aún no tienes recetas guardadas.'),
             el('a', { class: 'boton boton--secundario boton--ajustado', href: '/receta/nueva' }, 'Escribir una')
           );
+
+    // Tupper (D-77): otro <select>, con dónde está y cuándo caduca. Si el
+    // que tenía ya se ha consumido, no está en la lista y sale el primero.
+    const campoTupper =
+      tuppers.length > 0
+        ? crearCampo({
+            etiqueta: 'Tupper',
+            nombre: 'tupper',
+            elemento: 'select',
+            valor: actual?.tupper ? String(actual.tupper.id) : undefined,
+            opciones: tuppers.map((tupper) => ({
+              valor: String(tupper.id),
+              etiqueta: `${tupper.nombre} · ${ETIQUETAS_UBICACION[tupper.ubicacion]} · ${avisoCaducidad(tupper.fechaLimite).texto.toLocaleLowerCase('es')}`,
+            })),
+          })
+        : el(
+            'div',
+            { class: 'seccion hueco__sin-recetas' },
+            el('p', { class: 'tono--tenue' }, 'No hay tuppers en casa.'),
+            el('a', { class: 'boton boton--secundario boton--ajustado', href: '/tupper/nuevo' }, 'Añadir un tupper')
+          );
+    // Si el tupper elegido caduca antes de este día, lo digo (sin impedirlo:
+    // a lo mejor lo congelo). role="status": el lector lo lee al cambiar.
+    const avisoTupper = el('p', { class: 'tono--aviso', role: 'status' });
+    const selectTupper = tuppers.length > 0 ? campoTupper.querySelector('select') : null;
+    selectTupper?.addEventListener('change', revisarTupper);
+
+    /** Pongo (o quito) el aviso de "caduca antes de este día". */
+    function revisarTupper() {
+      const elegido = tuppers.find((tupper) => String(tupper.id) === selectTupper?.value);
+      // AAAA-MM-DD se comparan bien como texto.
+      const antes = elegido && elegido.fechaLimite < fecha;
+      avisoTupper.textContent = antes ? `Ojo: este tupper caduca el ${isoATexto(elegido.fechaLimite)}, antes de este día.` : '';
+      avisoTupper.hidden = !antes;
+    }
 
     const campoTexto = crearCampo({
       etiqueta: 'Nombre del plato',
@@ -155,6 +206,9 @@ export function pantallaPlanificarHueco({ parametros }) {
     function mostrar() {
       const opcion = leerSelector(que);
       campoReceta.hidden = opcion !== 'receta';
+      campoTupper.hidden = opcion !== 'tupper';
+      if (opcion === 'tupper') revisarTupper();
+      else avisoTupper.hidden = true;
       campoTexto.hidden = opcion !== 'texto';
       campoNota.hidden = opcion !== 'fuera';
       // "Fuera de casa" no lleva grupo (D-50).
@@ -167,6 +221,8 @@ export function pantallaPlanificarHueco({ parametros }) {
       const grupo = leerCampo(campoGrupo) || null;
       if (opcion === 'fuera') return { fueraDeCasa: true, texto: leerCampo(campoNota) };
       if (opcion === 'texto') return { texto: leerCampo(campoTexto), grupo };
+      // Sin tuppers no hay <select>: mando null y lo digo al enviar.
+      if (opcion === 'tupper') return { tupperId: tuppers.length > 0 ? Number(leerCampo(campoTupper)) : null, grupo };
       // Sin recetas no hay <select>: mando null y validarHueco() pide elegir una.
       const id = recetas.length > 0 ? Number(leerCampo(campoReceta)) : null;
       return { recetaId: id, grupo };
@@ -174,14 +230,16 @@ export function pantallaPlanificarHueco({ parametros }) {
 
     /** @param {Record<string, string>} errores */
     function mostrarErrores(errores) {
-      // El error de la receta, en su <select>; si no hay recetas, como aviso.
+      // El error de la receta (o del tupper), en su <select>; si no hay, como aviso.
       if (recetas.length > 0) ponerErrorCampo(campoReceta, errores.recetaId);
+      if (tuppers.length > 0) ponerErrorCampo(campoTupper, errores.tupperId);
       // El error del texto va al campo que se ve: el plato o la nota.
       const fuera = leerSelector(que) === 'fuera';
       ponerErrorCampo(campoTexto, fuera ? undefined : errores.texto);
       ponerErrorCampo(campoNota, fuera ? errores.texto : undefined);
       ponerErrorCampo(campoGrupo, errores.grupo);
-      const general = errores.general ?? (recetas.length === 0 ? errores.recetaId : undefined);
+      const general =
+        errores.general ?? (recetas.length === 0 ? errores.recetaId : undefined) ?? (tuppers.length === 0 ? errores.tupperId : undefined);
       avisoGeneral.replaceChildren(...(general ? [crearAviso({ mensaje: general })] : []));
     }
 
@@ -190,8 +248,12 @@ export function pantallaPlanificarHueco({ parametros }) {
       evento.preventDefault();
       if (guardando) return;
       const datos = leerDatos();
-      // { recetaId: null } sin recetas: validarHueco() lo tomaría por "no viene nada".
-      const resultado = datos.recetaId === null ? { ok: false, errores: { recetaId: 'Elige una receta.' } } : validarHueco(datos);
+      // { recetaId: null } sin recetas (o tupperId sin tuppers): validarHueco()
+      // lo tomaría por "no viene nada".
+      let resultado;
+      if (datos.recetaId === null) resultado = { ok: false, errores: { recetaId: 'Elige una receta.' } };
+      else if (datos.tupperId === null) resultado = { ok: false, errores: { tupperId: 'Elige un tupper.' } };
+      else resultado = validarHueco(datos);
       mostrarErrores(resultado.ok ? {} : resultado.errores);
       if (!resultado.ok) return;
 
@@ -207,7 +269,9 @@ export function pantallaPlanificarHueco({ parametros }) {
       } catch (error) {
         guardando = false;
         ponerCargando(boton, false);
-        if (error.codigo === 'NO_EXISTE') {
+        if (error.codigo === 'NO_EXISTE' && 'tupperId' in datos) {
+          mostrarErrores({ tupperId: 'Este tupper ya no está en casa. Elige otro.' });
+        } else if (error.codigo === 'NO_EXISTE') {
           mostrarErrores({ recetaId: 'Esta receta ya no existe. Elige otra.' });
         } else if (error.campos) {
           mostrarErrores(error.campos);
@@ -237,6 +301,8 @@ export function pantallaPlanificarHueco({ parametros }) {
       avisoGeneral,
       que,
       campoReceta,
+      campoTupper,
+      avisoTupper,
       campoTexto,
       campoNota,
       campoGrupo,

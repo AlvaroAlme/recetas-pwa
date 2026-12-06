@@ -343,13 +343,21 @@ export function pantallaInicio() {
 
   /**
    * Lo que va bajo el plato: "Tienes todo", "Te falta: tomate y cebolla", lo
-   * que hay en casa para un plato escrito a mano, o la nota de "Fuera de casa".
+   * que hay en casa para un plato escrito a mano, cuándo caduca el tupper
+   * (D-77) o la nota de "Fuera de casa".
    * @param {any} hueco
    * @param {{ productos: any[], tuppers: any[] } | null} inventario
    * @returns {{ subtitulo?: string, tono?: string | null }}
    */
   function queFalta(hueco, inventario) {
     if (hueco.fueraDeCasa) return hueco.texto ? { subtitulo: hueco.texto, tono: null } : {};
+    // Un tupper (D-77): ya está hecho, no hace falta nada más. Digo cuándo
+    // caduca, con el tono de siempre (o que ya se consumió).
+    if (hueco.tupper) {
+      if (hueco.tupper.consumido) return { subtitulo: 'Tupper ya consumido', tono: null };
+      const { texto, tono } = avisoCaducidad(hueco.tupper.fechaLimite);
+      return { subtitulo: `Tupper · ${texto.toLocaleLowerCase('es')}`, tono };
+    }
     if (!inventario) return {};
     const { productos, tuppers } = inventario;
     if (hueco.receta) {

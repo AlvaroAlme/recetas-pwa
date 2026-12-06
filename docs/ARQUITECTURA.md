@@ -2628,9 +2628,9 @@ cada fase cierra con `sw.js`, desplegar, iPhone y axe en lo nuevo.
 - **Paso 6, desplegado el 2026-12-06** (`app-v82`, `24d2d9f` en `main`,
   sin migraciones) y probado por el autor en el iPhone. **Fase 25
   aprobada el 2026-12-06.**
-- **Los avatares al estilo nuevo (D-76), escrito y probado en local el
-  2026-12-06** (lo escribió Claude a petición del autor; falta su "ok" en
-  el iPhone; `app-v83`). Se miró cambiarlos por 12 dibujos de Gemini
+- **Los avatares al estilo nuevo (D-76), aprobado el 2026-12-06** (lo
+  escribió Claude a petición del autor; desplegado en `app-v83`, `7676da1`
+  en `main`, y probado por el autor en el iPhone). Se miró cambiarlos por 12 dibujos de Gemini
   (comida con cara; se probaron el tomate, el huevo frito y la zanahoria),
   pero una imagen no parpadea ni pone caras: el autor se quedó con
   blobatar, vestido con CSS:
@@ -2662,6 +2662,62 @@ cada fase cierra con `sw.js`, desplegar, iPhone y axe en lo nuevo.
   4,5:1, bordes de control 3:1) y axe da 0 en todas las pantallas, en
   claro y en oscuro;
 - nada se sale de la pantalla a 320 px por el grosor nuevo.
+
+### Arreglos del iPhone tras la fase 25 (D-77)
+
+El autor los encontró probando `app-v83` en el iPhone (2026-12-06). Los
+escribió Claude a petición del autor (`app-v84`, migración `015`).
+
+- **El Ayudante abre en el último mensaje.** Al cambiar de pestaña, el
+  router espera los datos (`esperarContenido()`) con la vista todavía
+  fuera del documento, así que el `bajar()` del Ayudante no movía nada;
+  luego `ponerVista()` subía a 0 y la cabecera del contexto y las
+  tarjetas crecían después. Ahora:
+  - la Vista puede pedir `abrirAbajo` y el router baja hasta
+    `scrollHeight` en vez de a 0 (al volver atrás sigue sin tocar el
+    scroll: el navegador lo recupera);
+  - un `ResizeObserver` sobre la conversación la mantiene abajo mientras
+    crece lo que carga tarde, hasta que la persona toca, usa la rueda o
+    el teclado (`pointerdown`, `wheel`, `keydown`) o se va de la pantalla
+    (`alSalir`);
+  - probado: por enlace directo, desde la pestaña y con "Reducir
+    movimiento", la conversación abre en su último mensaje; tras un toque
+    deja de seguir.
+- **Un tupper de casa en el cuadrante (D-77).** En Planificar hueco, una
+  cuarta opción, "Un tupper de casa" (tras "Una receta guardada"):
+  - migración `015_cuadrante_tupper.sql`: `tupper_id` en `cuadrante`
+    con una clave ajena doble `(tupper_id, hogar_id)` → `tuppers (id,
+    hogar_id)` (un hueco no puede apuntar al tupper de otra casa; por eso
+    `tuppers` gana `UNIQUE (id, hogar_id)`) y `ON DELETE SET NULL
+    (tupper_id)` (si se borra el tupper, el hueco se queda como plato
+    escrito); un `CHECK` impide mezclarlo con receta o "fuera de casa";
+  - el servidor copia el nombre del tupper en `texto_libre`: el aviso de
+    la noche antes, el chat, el equilibrio y `nombrePlato()` funcionan sin
+    cambios, y el nombre se queda aunque el tupper se consuma o se borre;
+    solo se puede elegir uno sin consumir de la casa (si no, 404 "Este
+    tupper ya no está en casa.");
+  - `validarHueco()` acepta `tupperId` como cuarto tipo (uno y solo uno de
+    los cuatro); el grupo de alimentos sigue siendo opcional;
+  - el `<select>` lista los tuppers de todas las ubicaciones, primero los
+    que caducan antes ("Lentejas · Nevera · caduca en 2 días"); sin
+    tuppers, "No hay tuppers en casa." y el enlace para añadir uno;
+  - si caduca antes del día del hueco, un aviso (`role="status"`): "Ojo:
+    este tupper caduca el 08/12/2026, antes de este día." Avisa, no
+    impide;
+  - en Semana, "Tupper" bajo el plato (con el grupo); en el Plan del día,
+    "Ver tupper" y su caducidad ("Tupper · caduca en 2 días") o "Tupper
+    ya consumido"; en Inicio, "Hoy comes" dice lo mismo en vez de "qué me
+    falta";
+  - las herramientas del Ayudante no cambian: ve el tupper como un plato
+    escrito (`texto_libre`);
+  - probado: 356 pruebas (3 nuevas), de punta a punta con Ana (el aviso
+    el miércoles con un tupper que caduca el martes, guardar, Semana,
+    Plan del día, Inicio y volver a abrir el hueco), axe 0 en claro y en
+    oscuro, y nada se sale a 320 px.
+
+**Hecho cuando:** el Ayudante abre siempre en el último mensaje, y un
+tupper de casa se puede poner en cualquier hueco y se ve como tupper en
+Semana, en el Plan del día y en Inicio.
 
 ---
 
@@ -2745,6 +2801,7 @@ cada fase cierra con `sw.js`, desplegar, iPhone y axe en lo nuevo.
 | D-74 | 2026-12-04 | La portada de la landing es una cocina ilustrada con el Ayudante andando (fase 24; sustituye a la nevera de D-73) | **Una cocina isométrica sin paredes, estilo ilustración retro:** colores planos, líneas gruesas y finas y sombras de puntos, con la paleta del rediseño v4 (azul noche, arena, cielo, rojo, coral, mostaza). **Imágenes del autor hechas con IA** (Recraft y otras), ampliadas a 2000 px y con el fondo blanco quitado, en capas: la cocina vacía, la portada (la misma cocina con el gorro sentado en la mesa), la mesa recortada (tapa al gorro cuando pasa por detrás), el gorro en 4 posturas (`saluda`, `anda1`, `anda2`, `espinacas`) y la olla. **Personajes:** el Ayudante es **un gorro de cocinero** que te acompaña andando; la olla es Stockpot. **Recorrido con scroll:** la portada se funde con la cocina vacía y la cámara (`translate` y `scale` sobre la imagen, en píxeles de la imagen) va por 5 paradas con el gorro andando hasta cada una y un bocadillo: 1 la encimera, "Apunta lo que compras" ("¡Apuntado!"); 2 la nevera, "Te avisa de lo que caduca" (con las espinacas, "¡Caducan hoy!"); 3 los fogones, "Cocina con lo que tienes" (la olla sale de un salto en el fuego); 4 la mesa, "Planifica la semana"; 5 la vitrina, "Lo que falta, a la lista". Al final, el círculo de las películas antiguas se cierra sobre la olla: "¿Empezamos?". Cada parada, una pantalla de scroll con su tarjeta encima de la escena (abajo en el móvil, a la derecha en el ordenador). El bocadillo va fuera de la cámara (se lee igual con cualquier zoom) y no se sale de la pantalla. Con "Reducir movimiento", la cámara va a cada parada sin recorrido y el gorro no anda. Sigue la excepción a D-56 solo en la landing. **Paso 2 (2026-12-05):** las imágenes se rehacen con Gemini (las de Recraft gratis son de Recraft), con una segunda postura de andar y la portada igual a la cocina salvo el gorro; movimiento "Encaja" (`scroll-snap` solo en el recorrido); cada paso con su captura; las imágenes, en la caché la primera vez que se ven (fuera de `ARCHIVOS`). | El autor quería un estilo propio y reconocible ("colores planos, mezcla de líneas gruesas y finas, sombras a base de puntos"). Tres maquetas en SVG hechas a mano y una con sus imágenes (2026-12-04): la buena es la suya. El vídeo con IA (Higgsfield) no salió en el plan gratuito, y el scroll va al ritmo de quien lee, pesa menos y se puede parar. Un personaje que anda contigo enseña la app como una visita por la cocina, y la nevera de D-73 cabe dentro como una parada. El rediseño de toda la app con el estilo v4 es otra decisión. **Cerrada el 2026-12-06** (`app-v77`), con la fase 24. |
 | D-75 | 2026-12-06 | Rediseño v4 de la app: el estilo retro de la landing (Versión 4, fase 25) | **Componentes comunes** (tokens y `componentes.css`; las pantallas cambian solas). **Intensidad "Como la landing":** borde de 2,5 px y sombra dura de 4 px (3 px en botones y chips elegidos), sin desenfoque. **Oscuro de verdad:** superficies azul noche con el borde y la sombra en azul cielo `#8fb3c9`. **Botón principal:** sombra cielo en claro; en oscuro, borde azul noche y sombra arena. **Al pulsar** se hunde en su sombra (`translate()` y la sombra se quita), excepción pequeña a D-56. **Personajes:** el gorro en los estados vacíos y como cara de cada respuesta del Ayudante; la olla en Bienvenida, recortados de las ilustraciones de la landing. Se abre la Versión 4 con esta fase. **Cambio (el mismo día, maqueta "Intermedio"):** borde de 3 px y sombra de 5 px (4 en botones), radios de 16 px, la mostaza de la landing en la pestaña activa y bajo los títulos de sección, los dibujos de categoría en círculos mostaza clara y cielo, y el gorro de los vacíos en un círculo de rayos; la landing se queda con 2,5 y 4 px. Fraunces se queda (D-59). Después, el saludo de Inicio en dos líneas ("Hola," pequeño y el nombre a 36 px) y la trama de puntos de la landing, muy suave, en el fondo de la página. En el paso 4: el gorro en todos los vacíos (también los de error) y los personajes en la caché al instalar, no al verse. | Elección del autor viendo una maqueta con la app de verdad en tres intensidades y en los dos modos. La app y la landing se ven como lo mismo, y el estilo es reconocible. Cambiar solo los componentes comunes lo deja en una fase. El oscuro sigue siendo oscuro: las tarjetas crema deslumbrarían de noche. La sombra del botón principal no puede ser de su color, porque no se vería. El gesto de hundirse es el del estilo retro y no anima nada caro. |
 | D-76 | 2026-12-06 | Los avatares al estilo nuevo (fase 25; cambia el aspecto de D-52 sin tocar D-56) | **Blobatar se queda**, sin su círculo: el círculo lo pinta el CSS de `.avatar` con la línea, la sombra dura y un fondo **mostaza clara o cielo** según el tono del blob (`compartido/fondoAvatar.js`, OKLab sin la L); en oscuro, el azul, y arena para los blobs muy oscuros. A 24 y 32 px, línea de 1,5 px y sin sombra. La semilla, "Otro avatar", la ruleta, las caras y el parpadeo no cambian. | Se probó a cambiarlos por 12 dibujos de Gemini (comida con cara), pero una imagen fija pierde el parpadeo, la mirada y las caras (D-56) y cada dibujo pedía repetirse varias veces. Con CSS no se pierde nada, encaja con la fase 25 y los blobs ya no se pierden sobre su fondo (el oliva de Lucía sobre la mostaza). |
+| D-77 | 2026-12-06 | Un tupper de casa en el cuadrante (arreglo tras la fase 25; amplía D-50) | **Cuarto tipo de hueco**, "Un tupper de casa": columna `tupper_id` en `cuadrante` (migración `015`) con clave ajena doble `(tupper_id, hogar_id)` y `ON DELETE SET NULL (tupper_id)`; un `CHECK` la deja solo sin receta ni "fuera de casa". **El nombre se copia en `texto_libre`**, así que aviso, chat, equilibrio y `nombrePlato()` no cambian y el nombre se queda si el tupper se consume o se borra. Solo tuppers sin consumir de la casa; **avisa** (no impide) si caduca antes del día. Semana, Plan del día e Inicio lo marcan como tupper con su caducidad o "ya consumido". Las herramientas del Ayudante no cambian | Elección del autor (2026-12-06), entre escribir el nombre a mano (sin enlace) y enlazarlo. Enlazado, el plan sabe cuándo caduca y lo dice; copiar el nombre evita tocar todo lo que ya lee `texto_libre`. La clave doble impide apuntar al tupper de otra casa sin una comprobación más en el servicio. Un aviso y no un error: comerse el tupper un día después de la fecha es decisión de la persona |
 
 ### 11.2 Propuestas (aceptadas el 2026-10-19 como D-16 a D-26; P-12 pasa a la fase B)
 

@@ -572,17 +572,19 @@ export function validarReceta(entrada) {
 /**
  * @typedef {Object} DatosHueco
  * @property {number | null} recetaId
+ * @property {number | null} tupperId Un tupper de casa (D-77).
  * @property {string | null} texto
  * @property {boolean} fueraDeCasa
  * @property {import('./constantes.js').GrupoAlimentos | null} grupo
  */
 
 /**
- * Lo que se guarda en un hueco del cuadrante (D-50). Me llega UNA de tres
- * cosas: { recetaId, grupo? }, { texto, grupo? } (un plato escrito a mano)
- * o { fueraDeCasa: true, texto? }, donde el texto es una nota opcional
- * ("Comida aniversario"). La fecha y comida/cena van en la URL: las valida
- * quien la lee.
+ * Lo que se guarda en un hueco del cuadrante (D-50). Me llega UNA de cuatro
+ * cosas: { recetaId, grupo? }, { tupperId, grupo? } (un tupper de casa,
+ * D-77), { texto, grupo? } (un plato escrito a mano) o { fueraDeCasa: true,
+ * texto? }, donde el texto es una nota opcional ("Comida aniversario"). El
+ * nombre del tupper no me llega: lo pone el servidor desde el tupper. La
+ * fecha y comida/cena van en la URL: las valida quien la lee.
  * @param {unknown} entrada
  * @returns {{ ok: true, datos: DatosHueco } | { ok: false, errores: Record<string, string> }}
  */
@@ -591,15 +593,15 @@ export function validarHueco(entrada) {
     return { ok: false, errores: { general: 'Los datos del hueco no son válidos.' } };
   }
 
-  const { recetaId = null, texto = null, fueraDeCasa = false, grupo = null } = entrada;
+  const { recetaId = null, tupperId = null, texto = null, fueraDeCasa = false, grupo = null } = entrada;
   if (typeof fueraDeCasa !== 'boolean') {
     return { ok: false, errores: { general: 'Los datos del hueco no son válidos.' } };
   }
-  // Una y solo una de las tres. fueraDeCasa: false cuenta como "no viene", y
-  // con "fuera de casa" el texto es su nota, así que no cuenta como plato.
-  const cuantas = [recetaId !== null, texto !== null && !fueraDeCasa, fueraDeCasa].filter(Boolean).length;
+  // Una y solo una de las cuatro. fueraDeCasa: false cuenta como "no viene",
+  // y con "fuera de casa" el texto es su nota, así que no cuenta como plato.
+  const cuantas = [recetaId !== null, tupperId !== null, texto !== null && !fueraDeCasa, fueraDeCasa].filter(Boolean).length;
   if (cuantas !== 1) {
-    return { ok: false, errores: { general: 'Elige una receta, escribe un plato o marca «Fuera de casa».' } };
+    return { ok: false, errores: { general: 'Elige una receta o un tupper, escribe un plato o marca «Fuera de casa».' } };
   }
 
   /** @type {Record<string, string>} */
@@ -607,6 +609,9 @@ export function validarHueco(entrada) {
 
   if (recetaId !== null && !(Number.isSafeInteger(recetaId) && recetaId > 0)) {
     errores.recetaId = 'Elige una receta.';
+  }
+  if (tupperId !== null && !(Number.isSafeInteger(tupperId) && tupperId > 0)) {
+    errores.tupperId = 'Elige un tupper.';
   }
 
   const textoLimpio = typeof texto === 'string' ? texto.trim() : '';
@@ -634,7 +639,7 @@ export function validarHueco(entrada) {
   }
   return {
     ok: true,
-    datos: { recetaId, texto: texto === null || notaVacia ? null : textoLimpio, fueraDeCasa, grupo },
+    datos: { recetaId, tupperId, texto: texto === null || notaVacia ? null : textoLimpio, fueraDeCasa, grupo },
   };
 }
 

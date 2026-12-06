@@ -141,14 +141,25 @@ landing rehechas (reloj del navegador en el 2026-12-03 con
 `main`, sin migraciones) y **fase 25 aprobada** con el "ok" del autor en
 el iPhone.
 En producción: `app-v82` (`24d2d9f` en `main`, migraciones hasta la 014).
-**Avatares al estilo nuevo (D-76): escrito y probado en local**
-(2026-12-06, falta el "ok" del autor en el iPhone; `app-v83`). Se miró
+**Avatares al estilo nuevo (D-76): aprobado** el 2026-12-06 en el iPhone
+(`app-v83`, `7676da1` en `main`). Se miró
 cambiarlos por dibujos de Gemini, pero blobatar se queda, sin su círculo:
 `.avatar` pinta la línea, la sombra dura y el fondo mostaza clara o cielo
 según el tono del blob (`compartido/fondoAvatar.js`); en oscuro, el azul
 y arena para los muy oscuros; a 24 y 32 px, línea fina y sin sombra.
 353 pruebas.
-**Siguiente:** desplegar `app-v83` y probar los avatares en el iPhone.
+En producción: `app-v83` (`7676da1` en `main`, migraciones hasta la 014).
+**Arreglos del iPhone (D-77): escritos y probados en local** (2026-12-06,
+falta el "ok" del autor; `app-v84`, **migración 015**; 356 pruebas):
+- el Ayudante abre en el último mensaje: `abrirAbajo` en la Vista (el
+  router baja en vez de subir a 0) y un `ResizeObserver` que lo mantiene
+  abajo hasta que la persona toca o se va;
+- un tupper de casa en el cuadrante: cuarta opción en Planificar hueco,
+  `tupper_id` con clave ajena doble `(tupper_id, hogar_id)` y el nombre
+  copiado en `texto_libre` (aviso, chat y equilibrio no cambian); avisa si
+  caduca antes del día; "Tupper" en Semana, Plan del día e Inicio.
+**Siguiente:** commit, despliegue (comprobar "Migraciones aplicadas: 015"
+en los Logs de Render) y el "ok" en el iPhone.
 **Pendiente fuera del código:** subir DMARC a `p=quarantine` en Cloudflare
 a partir del 2026-12-09 (D-53) y borrar la regla amplia del firewall del PC
 (SEC-01).
