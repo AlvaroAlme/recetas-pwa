@@ -2596,6 +2596,35 @@ cada fase cierra con `sw.js`, desplegar, iPhone y axe en lo nuevo.
     de Inventario, Lista y Recetas, "No existe" y la landing): axe 0, a
     320 px nada se sale y ninguna imagen rota. En oscuro, los rayos azules
     dejan ver las líneas y las piernas del gorro.
+- **Paso 5, escrito y probado en local el 2026-12-06** (lo escribió Claude
+  a petición del autor; falta su "ok"):
+  - las reglas de pantallas sueltas que seguían con el borde fino, a la
+    línea y la sombra dura: `.invitar__tarjeta`, `.inicio__cifra` (y al
+    pulsar se hunde), `.cocinando__paso`, `.raciones`, `.pregunta` y
+    `.tick-guardado__tarjeta`; los separadores de `.linea-lista`,
+    `.producto__ticket` y el menú del filtro, la línea al 25 %, como las
+    filas; el pie, con la línea arriba (como la cabecera abajo); la casilla
+    de la lista, con el color de la línea;
+  - lo que antes se distinguía por un borde más grueso, ahora con otra
+    cosa (todo lleva ya 3 px): el día de hoy en Semana, con la sombra
+    mostaza; lo que hay que revisar al cocinar, con la línea y la sombra
+    rojas; el chip recomendado, con la sombra dura; el campo con error,
+    con 1,5 px más de rojo por dentro (`box-shadow: inset`);
+  - la cabecera: `.cabecera__titulo` con `padding-block` de 4 px, porque
+    a 24 px un título largo ("Ensalada de tomate y queso") ocupa dos
+    líneas y se pegaba a los bordes;
+  - las capturas de la landing rehechas con el estilo nuevo (las 5, en
+    claro y oscuro), con la cuenta de Lucía y el reloj del navegador en el
+    2026-12-03 (`page.clock.setFixedTime`), el día de las de antes: así los
+    datos dicen lo mismo ("Usar pronto · 3", la semana del 30 de
+    noviembre) sin tocar la base de datos ni gastar IA (el Ayudante enseña
+    la conversación guardada). `node herramientas/capturasLanding.js webp`
+    las pasa a WebP;
+  - `sw.js` en `app-v82`;
+  - probado: 346 pruebas; axe 0 en **todas** las pantallas (33 con sesión
+    y 7 sin ella, en claro y en oscuro: 80 pasadas), sin errores y sin
+    salirse nada a 320 px. Las escrituras, cortadas con `ctx.route` (y la
+    invitación, con un código inventado), para no tocar los datos.
 
 **Hecho cuando:**
 - listas, tarjetas, botones, chips, campos, cabecera, barra y diálogos

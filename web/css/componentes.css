@@ -55,6 +55,10 @@
   margin-inline: auto;
 }
 .cabecera__titulo {
+  /* A 24 px (D-75) un título largo ("Ensalada de tomate y queso") ocupa
+     dos líneas, más que los 56 px de la cabecera: sin este aire se pegaba
+     a los bordes. */
+  padding-block: var(--espacio-xs);
   font-size: var(--texto-titulo);
   line-height: var(--linea-titulo);
   font-weight: var(--peso-titulo);
@@ -69,14 +73,12 @@
   display: block;
 }
 .saludo__hola {
-  padding-top: var(--espacio-xs);
   color: var(--color-texto-secundario);
   font-family: var(--fuente-texto);
   font-size: var(--texto-subtitulo);
   font-weight: var(--peso-fuerte);
 }
 .saludo__nombre {
-  padding-bottom: var(--espacio-xs);
   overflow: hidden;
   font-size: var(--texto-saludo);
   line-height: 1.1;
@@ -189,7 +191,8 @@
   padding-block: var(--espacio-m);
   padding-inline: max(var(--espacio-l), env(safe-area-inset-left)) max(var(--espacio-l), env(safe-area-inset-right));
   background: var(--fondo-trama);
-  border-top: 1px solid var(--color-borde);
+  /* La línea de la landing (D-75), arriba: como la cabecera, abajo. */
+  border-top: var(--grosor-linea) solid var(--color-linea);
 }
 .pie__interior {
   display: flex;
@@ -684,7 +687,7 @@ input:focus-visible + .chip {
 .menu-filtro__grupo:not([hidden]) ~ .menu-filtro__grupo:not([hidden]) {
   margin-top: var(--espacio-s);
   padding-top: var(--espacio-s);
-  border-top: 1px solid var(--color-borde);
+  border-top: 1px solid color-mix(in oklab, var(--color-linea) 25%, transparent);
 }
 .menu-filtro__opciones {
   clear: both;
@@ -1041,9 +1044,12 @@ input:focus-visible + .chip {
 .campo__entrada:not(:focus)::placeholder {
   color: transparent;
 }
-/* Con error: borde rojo MÁS GRUESO y, debajo, el texto con "✗". */
+/* Con error: borde rojo MÁS GRUESO (la línea y, por dentro, 1,5 px más con
+   una sombra inset, que no cambia el tamaño del campo) y, debajo, el texto
+   con "✗". */
 .campo__entrada[aria-invalid='true'] {
-  border: 2px solid var(--color-peligro);
+  border-color: var(--color-peligro);
+  box-shadow: inset 0 0 0 1.5px var(--color-peligro);
 }
 .campo__ayuda {
   display: flex;
@@ -1075,14 +1081,17 @@ input:focus-visible + .chip {
 .selector .campo__error {
   margin-top: var(--espacio-s);
 }
+/* El recomendado, con la sombra dura del elegido (D-75): todos los chips
+   llevan ya la línea gruesa, así que el grosor ya no lo distingue. */
 .chip--recomendado {
-  border: 2px solid var(--color-primario);
+  box-shadow: var(--sombra-dura-s);
 }
 .pregunta {
   margin-bottom: var(--espacio-m);
   padding: var(--espacio-m);
-  border: 1.5px solid var(--color-primario);
+  border: var(--grosor-linea) solid var(--color-linea);
   border-radius: var(--radio-m);
+  box-shadow: var(--sombra-dura-s);
 }
 /* Cuando no hay pregunta, el recuadro sigue en la página (para el lector) pero no se ve. */
 .pregunta:empty {
@@ -1392,10 +1401,10 @@ input:focus-visible + .chip {
   flex-direction: column;
   gap: var(--espacio-m);
   padding: var(--espacio-xl) var(--espacio-l);
-  border: 1px solid var(--color-borde);
+  border: var(--grosor-linea) solid var(--color-linea);
   border-radius: var(--radio-m);
   background: var(--color-superficie);
-  box-shadow: var(--sombra-1);
+  box-shadow: var(--sombra-dura);
   text-align: center;
 }
 /* El código, grande y con letras separadas, para dictarlo y copiarlo sin
@@ -1486,12 +1495,17 @@ input:focus-visible + .chip {
   min-height: 76px;
   padding: var(--espacio-s);
   background: var(--color-superficie);
-  border: 1px solid var(--color-borde);
+  border: var(--grosor-linea) solid var(--color-linea);
   border-radius: var(--radio-m);
-  box-shadow: var(--sombra-1);
+  box-shadow: var(--sombra-dura);
   color: var(--color-texto);
   text-decoration: none;
   transition: background-color var(--duracion-rapida) ease-out;
+}
+/* Es un enlace: al pulsar se hunde en su sombra, como la tarjeta con foto. */
+.inicio__cifra:active {
+  transform: translate(var(--desplaza-sombra), var(--desplaza-sombra));
+  box-shadow: none;
 }
 .inicio__numero {
   font-family: var(--fuente-titulos);
@@ -1868,7 +1882,8 @@ textarea.campo__entrada {
 .linea-lista {
   display: flex;
   align-items: center;
-  border-bottom: 1px solid var(--color-borde);
+  /* Como las filas (D-75): la línea al 25 %. */
+  border-bottom: 1px solid color-mix(in oklab, var(--color-linea) 25%, transparent);
 }
 .linea-lista__marcar {
   display: flex;
@@ -1900,7 +1915,7 @@ textarea.campo__entrada {
   place-items: center;
   width: 24px;
   height: 24px;
-  border: 2px solid var(--color-borde-control);
+  border: 2px solid var(--color-linea);
   border-radius: 50%;
   color: var(--color-sobre-primario);
 }
@@ -2077,9 +2092,10 @@ textarea.campo__entrada {
 /* El paso, en letra grande: se lee con el móvil apoyado en la encimera. */
 .cocinando__paso {
   padding: var(--espacio-l);
-  border: 1px solid var(--color-borde);
+  border: var(--grosor-linea) solid var(--color-linea);
   border-radius: var(--radio-m);
   background: var(--color-superficie);
+  box-shadow: var(--sombra-dura);
 }
 .cocinando__paso:focus-visible {
   outline: var(--foco);
@@ -2105,8 +2121,10 @@ textarea.campo__entrada {
   align-items: center;
   gap: var(--espacio-xs);
   margin-bottom: var(--espacio-l);
-  border: 1px solid var(--color-borde-control);
+  border: var(--grosor-linea) solid var(--color-linea);
   border-radius: var(--radio-pildora);
+  background: var(--color-superficie);
+  box-shadow: var(--sombra-dura-s);
 }
 .raciones .boton-icono {
   border-radius: var(--radio-pildora);
@@ -2162,9 +2180,11 @@ textarea.campo__entrada {
   font-size: var(--texto-subtitulo);
   line-height: var(--linea-subtitulo);
 }
-/* Lo que hay que revisar: borde rojo más grueso (no solo el color: también el grosor y el texto). */
+/* Lo que hay que revisar: la línea en rojo, con su sombra roja (D-75; no
+   solo el color: también la sombra y el texto). */
 .fila-cocinar--revisar {
-  border: 2px solid var(--color-peligro);
+  border-color: var(--color-peligro);
+  box-shadow: var(--desplaza-sombra) var(--desplaza-sombra) 0 var(--color-peligro);
 }
 /* "No descontar": la fila se queda, pero tenue. */
 .fila-cocinar--descartada > :not(.fila-cocinar__acciones, .fila-cocinar__titulo, .fila-cocinar__quedaran) {
@@ -2234,9 +2254,10 @@ textarea.campo__entrada {
   text-transform: uppercase;
   color: var(--color-texto-secundario);
 }
-/* Hoy: borde primario más grueso (y "· Hoy" en el título, no solo el color). */
+/* Hoy: la sombra en mostaza, como la pestaña activa (D-75; y "· Hoy" en el
+   título, no solo el color). */
 .dia--hoy .lista {
-  border: 2px solid var(--color-primario);
+  box-shadow: var(--desplaza-sombra) var(--desplaza-sombra) 0 var(--color-mostaza);
 }
 .dia__cabecera {
   display: flex;
@@ -2584,7 +2605,7 @@ label.tarjeta-chat__hueco .casilla__entrada {
   gap: var(--espacio-s);
   padding-block-end: var(--espacio-l);
   margin-block-end: var(--espacio-l);
-  border-bottom: 1px solid var(--color-borde);
+  border-bottom: 1px solid color-mix(in oklab, var(--color-linea) 25%, transparent);
 }
 
 /* ============ Movimiento (D-56) ============ */
@@ -2769,9 +2790,10 @@ html[data-sentido='pestana']::view-transition-new(root) {
   gap: var(--espacio-s);
   min-width: 140px;
   padding: var(--espacio-l);
+  border: var(--grosor-linea) solid var(--color-linea);
   border-radius: var(--radio-l);
   background: var(--color-superficie);
-  box-shadow: var(--sombra-flotante);
+  box-shadow: var(--sombra-dura);
   animation: tick-pop var(--duracion-media) var(--curva-salida);
 }
 .tick-guardado__dibujo {

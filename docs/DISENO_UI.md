@@ -230,6 +230,12 @@ y `--color-dibujo`); los personajes, en el paso 4. La landing se queda con
 - **Saludo de Inicio** en dos líneas: "Hola," con la letra del texto a
   18 px y en el color secundario, y el nombre de pila en Fraunces a 36 px
   (si no cabe, acaba en "…").
+- **Lo que antes era "un borde más grueso"** (ya todo lleva 3 px): el día
+  de hoy en Semana, con la sombra mostaza; lo que hay que revisar al
+  cocinar, con la línea y la sombra rojas; el chip recomendado, con la
+  sombra dura; el campo con error, con 1,5 px más de rojo por dentro.
+- **Cabecera:** el título con 4 px de aire arriba y abajo (uno largo ocupa
+  dos líneas a 24 px); el pie, con la línea arriba.
 - **Trama:** puntos de la línea al 16 % (1,5 px cada 7 px) sobre la arena,
   en el fondo de toda la página y de lo que lo pinta encima (cabecera, pie
   y barra). Las tarjetas y las listas siguen lisas.
