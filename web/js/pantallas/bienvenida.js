@@ -145,7 +145,13 @@ function pasoTu() {
       });
     }
     return [
-      el('p', { class: 'bienvenida__saludo' }, `Hola, ${usuario.nombre}. Vamos a dejarlo todo listo en un minuto.`),
+      // La olla de Stockpot (D-75) al lado del saludo: decoración, alt vacío.
+      el(
+        'div',
+        { class: 'bienvenida__cabeza' },
+        el('img', { class: 'bienvenida__olla', src: '/img/personajes/olla.webp', alt: '', width: 360, height: 557, decoding: 'async' }),
+        el('p', { class: 'bienvenida__saludo' }, `Hola, ${usuario.nombre}. Vamos a dejarlo todo listo en un minuto.`)
+      ),
       crearEncabezado(1, 'Este eres tú'),
       el(
         'section',

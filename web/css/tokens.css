@@ -93,6 +93,12 @@
   --color-dibujo: #f5d38f;
   --color-dibujo-2: #8fb3c9;
   --color-sobre-dibujo: #0f2f45;
+  /* RAYOS: los del sol del gorro en los vacíos (D-75), mostaza clara y
+     mostaza, como el fondo de la landing. */
+  --color-rayo: #f5d38f;
+  --color-rayo-2: #eab54a;
+  /* El círculo de la cara del Ayudante: cielo en los dos modos. */
+  --color-cara: #8fb3c9;
 
   /* TRAMA (D-75): los puntos del sombreado de la landing, muy suaves, en el
      fondo de la página. Un radial-gradient pinta un punto de 1,5 px en cada
@@ -149,6 +155,10 @@
     --color-dibujo: #24465e;
     --color-dibujo-2: #5c4410;
     --color-sobre-dibujo: #f6ead2;
+    /* En oscuro, los rayos en dos azules noche: la mostaza deslumbraría, y
+       así el gorro (con sus líneas azul noche) se sigue viendo entero. */
+    --color-rayo: #1c2f3e;
+    --color-rayo-2: #24465e;
   }
 }
 

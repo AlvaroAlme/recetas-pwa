@@ -238,11 +238,13 @@ y `--color-dibujo`); los personajes, en el paso 4. La landing se queda con
   la sombra: excepción pequeña a D-56, solo en esto.
 - **Oscuro:** las superficies siguen azul noche (no las tarjetas crema de
   la landing).
-- **Personajes:** el gorro (de la landing) saluda en los estados vacíos,
+- **Personajes:** el gorro (de la landing) saluda en todos los estados
+  vacíos (`crearVacio()`, también "Sin conexión" y "ya no existe"),
   encima del título, dentro de un círculo de 180 px con rayos mostaza
   (`repeating-conic-gradient`; en oscuro, azul noche) y la línea; es la cara de cada respuesta del Ayudante (unos
-  32 px, a la izquierda del mensaje); la olla, en Bienvenida. Decorativos
-  (`alt=""`).
+  40 px, a la izquierda del mensaje, en un círculo cielo); la olla, a
+  84 px, a la izquierda del saludo de Bienvenida. Decorativos (`alt=""`)
+  y en la caché desde que se instala la app.
 - Burbuja de tus mensajes en el chat: tinte azul polvo con borde y sombra
   de 4 px. La cara del gorro, en un círculo cielo con la línea.
 

@@ -243,7 +243,10 @@ export function crearCarga(mensaje) {
 }
 
 /**
- * Estado vacío: dice POR QUÉ está vacío y QUÉ hacer.
+ * Estado vacío: dice POR QUÉ está vacío y QUÉ hacer. Encima, el gorro de la
+ * landing saluda dentro de su sol (D-75). Es decoración: alt vacío, así el
+ * lector se lo salta. Lleva su ancho y su alto para que la página no salte
+ * mientras llega la imagen.
  * @param {{ titulo: string, descripcion: string, accion?: Node }} opciones
  * @returns {HTMLElement}
  */
@@ -251,6 +254,11 @@ export function crearVacio({ titulo, descripcion, accion }) {
   return el(
     'section',
     { class: 'vacio' },
+    el(
+      'div',
+      { class: 'vacio__sol' },
+      el('img', { class: 'vacio__gorro', src: '/img/personajes/gorro-saluda.webp', alt: '', width: 330, height: 536, decoding: 'async' })
+    ),
     el('h2', { class: 'vacio__titulo' }, titulo),
     el('p', { class: 'tono--tenue' }, descripcion),
     accion

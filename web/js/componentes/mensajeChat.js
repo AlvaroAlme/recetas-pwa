@@ -32,14 +32,25 @@ export function crearMensajeChat({ rol, texto = '', tarjetas = [], esperando = f
   // con una línea en blanco, como en la conversación guardada (vistaChat.js).
   let bloqueNuevo = false;
 
+  const cuerpo = [parrafo, estado, zonaTarjetas];
   const elemento = el(
     'article',
     { class: `mensaje mensaje--${rol}`, 'aria-busy': esperando ? 'true' : null },
     // Para el lector: así puede saltar de mensaje en mensaje por los títulos.
     el('h2', { class: 'solo-lector' }, rol === 'tu' ? 'Tú' : 'Ayudante'),
-    parrafo,
-    estado,
-    zonaTarjetas
+    // El del ayudante lleva su cara (D-75): el gorro en un círculo, a la
+    // izquierda, y el texto y las tarjetas en otra columna. La cara es
+    // decoración (alt vacío): el título "Ayudante" ya dice quién habla.
+    rol === 'ayudante'
+      ? [
+          el(
+            'div',
+            { class: 'mensaje__cara' },
+            el('img', { src: '/img/personajes/gorro-cara.webp', alt: '', width: 144, height: 144, decoding: 'async' })
+          ),
+          el('div', { class: 'mensaje__cuerpo' }, cuerpo),
+        ]
+      : cuerpo
   );
   parrafo.hidden = texto === '';
 

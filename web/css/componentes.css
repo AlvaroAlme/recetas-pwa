@@ -886,6 +886,27 @@ input:focus-visible + .chip {
   line-height: var(--linea-subtitulo);
   font-weight: var(--peso-titulo);
 }
+/* El sol del gorro (D-75), como en la landing: un círculo con la línea y
+   rayos. repeating-conic-gradient gira alrededor del centro y repite cada
+   20°: 10° de un color y 10° del otro (18 rayos de cada). El gorro va
+   pegado abajo (place-items: end) y bajado 24 px, así que el círculo le
+   corta las piernas: parece que se asoma. */
+.vacio__sol {
+  display: grid;
+  place-items: end center;
+  width: 180px;
+  height: 180px;
+  overflow: hidden;
+  border: var(--grosor-linea) solid var(--color-linea);
+  border-radius: 50%;
+  background: repeating-conic-gradient(var(--color-rayo) 0deg 10deg, var(--color-rayo-2) 10deg 20deg);
+  box-shadow: var(--sombra-dura);
+}
+.vacio__gorro {
+  width: 106px;
+  height: auto;
+  margin-bottom: -24px;
+}
 .aviso {
   display: flex;
   flex-direction: column;
@@ -1660,6 +1681,18 @@ input:focus-visible + .chip {
   font-size: calc(48rem / 17);
   font-weight: var(--peso-titulo);
 }
+/* La olla (D-75) a la izquierda y el saludo a su lado, centrado en alto.
+   flex: none impide que la olla encoja si el nombre es largo. */
+.bienvenida__cabeza {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-l);
+}
+.bienvenida__olla {
+  flex: none;
+  width: 84px;
+  height: auto;
+}
 .bienvenida__saludo {
   font-size: var(--texto-subtitulo);
   line-height: var(--linea-subtitulo);
@@ -2303,6 +2336,38 @@ textarea.campo__entrada {
   background: var(--color-tinte);
   color: var(--color-sobre-tinte);
   box-shadow: var(--sombra-dura-s);
+}
+/* El del ayudante, en dos columnas (D-75): su cara (40 px) y lo que dice.
+   minmax(0, 1fr) deja que la columna del texto encoja: con 1fr solo, una
+   palabra larga o una tarjeta ancha la estirarían más que la pantalla. */
+.mensaje--ayudante {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: var(--espacio-s);
+  align-items: start;
+}
+.mensaje__cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-s);
+}
+/* La cara: el gorro sin piernas en un círculo cielo con la línea, pegado
+   abajo para que asome por el borde, como en el sol de los vacíos. */
+.mensaje__cara {
+  display: grid;
+  place-items: end center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border: 2.5px solid var(--color-linea);
+  border-radius: 50%;
+  background: var(--color-cara);
+  box-shadow: 2px 2px 0 var(--color-linea);
+}
+.mensaje__cara img {
+  width: 36px;
+  height: 36px;
+  margin-bottom: -2px;
 }
 /* La IA escribe con saltos de línea (y sin Markdown): los respeto. */
 .mensaje__texto {

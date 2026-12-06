@@ -127,8 +127,12 @@ círculos mostaza clara y cielo, y Fraunces se queda. La landing, con sus
 Luego (`app-v80`): el saludo de Inicio en dos líneas ("Hola," pequeño y
 el nombre a 36 px) y la trama de puntos de la landing en el fondo
 (`--fondo-trama`).
-**Siguiente:** paso 4, los personajes en los vacíos (el gorro en un
-círculo de rayos mostaza), el Ayudante y Bienvenida.
+**Fase 25, paso 4: escrito y probado en local** (2026-12-06, falta el
+"ok" del autor; `app-v81`): el gorro en su sol de rayos en todos los
+`crearVacio()`, su cara en cada respuesta del Ayudante y la olla en
+Bienvenida; los tres personajes en `ARCHIVOS` del `sw.js`.
+**Siguiente:** paso 5, las reglas de pantallas sueltas con el borde fino,
+rehacer las capturas de la landing y axe en todas.
 **Pendiente fuera del código:** subir DMARC a `p=quarantine` en Cloudflare
 a partir del 2026-12-09 (D-53) y borrar la regla amplia del firewall del PC
 (SEC-01).
