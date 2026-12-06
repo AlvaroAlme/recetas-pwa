@@ -107,8 +107,6 @@ html.landing-encaja {
 .landing {
   display: flex;
   flex-direction: column;
-  gap: var(--espacio-xxxl);
-  padding-bottom: var(--espacio-xl);
 }
 
 .landing__recorrido {
@@ -398,30 +396,65 @@ html.landing-encaja {
   transform: none;
 }
 
-/* La flecha de abajo de cada tarjeta: hay que seguir bajando (y, al tocarla,
-   baja a la parada siguiente). Bota despacio para que se vea. En los pasos
-   ocupa una fila entera, debajo del texto y del iPhone. */
+/* "Siguiente ⌄" abajo de cada tarjeta: una píldora en el color primario que
+   dice que hay que seguir bajando (y, al tocarla, baja a la parada
+   siguiente). La flecha bota despacio para que se vea. En los pasos ocupa
+   una fila entera, debajo del texto y del iPhone. */
 .landing__siguiente {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin: var(--espacio-s) auto calc(var(--espacio-s) * -1);
-  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-xs);
+  min-height: 44px;
+  margin: var(--espacio-m) auto 0;
+  padding: 0 var(--espacio-m) 0 var(--espacio-l);
   border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--color-texto-secundario);
+  border-radius: var(--radio-pildora);
+  background: var(--color-primario);
+  color: var(--color-sobre-primario);
+  font: inherit;
+  font-weight: var(--peso-fuerte);
   cursor: pointer;
 }
 
-.landing__paso .landing__siguiente {
+/* "⌃ Anterior" y "Siguiente ⌄", juntos y centrados, en una fila entera del
+   paso (debajo del texto y del iPhone). */
+.landing__navegacion {
   grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  gap: var(--espacio-s);
+  margin-top: var(--espacio-m);
 }
 
-.landing__siguiente .icono {
-  width: 24px;
-  height: 24px;
+.landing__navegacion .landing__siguiente {
+  margin: 0;
+}
+
+/* "Anterior" y "Volver arriba": en blanco, con el borde del primario (como
+   el botón secundario), para que "Siguiente" siga siendo lo primero. */
+.landing__siguiente--atras {
+  padding: 0 var(--espacio-l) 0 var(--espacio-m);
+  border: 1.5px solid var(--color-primario);
+  background: transparent;
+  color: var(--color-primario-texto);
+}
+
+/* La flecha de volver no bota: lo que hay que hacer es seguir bajando (con
+   dos clases gano a la regla de la animación, que va más abajo). */
+.landing__siguiente.landing__siguiente--atras .icono {
+  animation: none;
+}
+
+/* En el pie, "Volver arriba" encima de "Privacidad". */
+.landing__pie .landing__siguiente {
+  margin: 0 auto var(--espacio-m);
+}
+
+.landing__siguiente .icono,
+.landing__presentacion .boton .icono {
+  width: 20px;
+  height: 20px;
   animation: sigue-bajando 1600ms ease-in-out infinite;
 }
 
@@ -436,21 +469,72 @@ html.landing-encaja {
   }
 }
 
+/* "¡Instálala en tu smartphone!": es parte de la escena (crema, borde azul
+   noche y sombra dura, como el bocadillo), porque va sobre el azul noche del
+   círculo en claro y en oscuro. Centrado justo debajo del círculo: el `top`
+   se lo pone medirFinal() en landing.js. Escondido hasta que el círculo se
+   cierra: con visibility, además, no se llega a él con el tabulador. */
+.landing__a-instalar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  width: fit-content;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-s);
+  min-height: 48px;
+  padding: 0 var(--espacio-l);
+  border: 2.5px solid #0f2f45;
+  border-radius: var(--radio-pildora);
+  background: #fffbf3;
+  color: #0f2f45;
+  box-shadow: 3px 3px 0 #8fb3c9;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 300ms var(--curva-salida),
+    transform 300ms var(--curva-salida),
+    visibility 0s 300ms;
+}
+
+.landing__a-instalar.visible {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+
+.landing__a-instalar .icono {
+  width: 20px;
+  height: 20px;
+  animation: sigue-bajando 1600ms ease-in-out infinite;
+}
+
 /* El final: "¿Empezamos?", después de "Instálala" (en el iPhone, Safari y la
    app instalada no comparten la sesión: mejor instalar antes de crear la
-   cuenta). Sin snap propio: se ve al clavarse el pie. */
+   cuenta). Sin snap propio: se ve al clavarse el pie. Va en una tarjeta
+   retro, como los pasos de instalar. */
 .landing__final {
+  padding-block: var(--espacio-xxl) var(--espacio-l);
+}
+
+.landing__final-tarjeta {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--espacio-m);
-  padding-block: var(--espacio-xxl) var(--espacio-l);
+  max-width: 440px;
+  margin-inline: auto;
+  padding: var(--espacio-xl) var(--espacio-l);
 }
 
-/* El botón, del ancho de los de las tarjetas (fuera de ellas se estiraría). */
 .landing__final .boton {
   width: 100%;
-  max-width: 360px;
 }
 
 .landing__final .landing__subtitulo {
@@ -583,8 +667,62 @@ html.landing-encaja {
   scroll-snap-align: start;
 }
 
+/* Después de la cocina: los mismos rayos de sol, ahora con la página
+   bajando por encima (no fijos). */
+.landing__fondo {
+  padding-bottom: var(--espacio-xl);
+  background: repeating-conic-gradient(from 0deg at 50% 30%, #f6ead2 0 7.5deg, #eedfbd 7.5deg 15deg);
+}
+
+@media (prefers-color-scheme: dark) {
+  .landing__fondo {
+    background: repeating-conic-gradient(from 0deg at 50% 30%, #1c2f3e 0 7.5deg, #22384a 7.5deg 15deg);
+  }
+}
+
+/* Las tarjetas retro, como el bocadillo: crema, borde azul noche y sombra
+   dura. Son iguales en claro y en oscuro (como la escena), así que dentro
+   cambio los colores de la app por los de la escena: el texto, los botones,
+   los enlaces y el trazo de los dibujos (currentColor) salen azul noche. */
+.landing__retro {
+  --color-texto: #0f2f45;
+  --color-texto-secundario: #0f2f45;
+  --color-primario: #0f2f45;
+  --color-primario-texto: #0f2f45;
+  --color-sobre-primario: #fffbf3;
+  --color-tinte: #a3121b;
+  border: 2.5px solid #0f2f45;
+  border-radius: 16px;
+  background: #fffbf3;
+  color: var(--color-texto);
+  box-shadow: 4px 4px 0 #0f2f45;
+}
+
+/* En oscuro, la sombra azul noche no se vería sobre los rayos oscuros. */
+@media (prefers-color-scheme: dark) {
+  .landing__retro {
+    box-shadow: 4px 4px 0 #8fb3c9;
+  }
+}
+
+/* Los dibujos de dentro, siempre con los colores del claro (con tres clases
+   gano a los del oscuro de arriba). */
+.landing__retro .ilustracion .papel { fill: #fffbf3; }
+.landing__retro .ilustracion .mostaza { fill: #f5d38f; }
+.landing__retro .ilustracion .verde { fill: #a8cfa0; }
+
 .landing__instalar {
   padding-top: var(--espacio-xxl);
+}
+
+/* "Instálala antes de crear tu cuenta": una nota mostaza, porque si no se
+   lee, en el iPhone toca entrar dos veces (en Safari y en la app). */
+.landing__consejo {
+  max-width: 34em;
+  margin: 0 auto var(--espacio-xl);
+  padding: var(--espacio-m) var(--espacio-l);
+  background: #f5d38f;
+  font-weight: var(--peso-fuerte);
 }
 
 .landing__pie {
@@ -607,13 +745,23 @@ html.landing-encaja {
   text-align: center;
 }
 
+/* iPhone o Android: dos botones en una píldora retro; el elegido, relleno
+   de azul noche. */
 .landing__sistemas {
   display: inline-flex;
   gap: var(--espacio-xs);
   padding: var(--espacio-xs);
   margin-bottom: var(--espacio-xl);
+  border: 2.5px solid #0f2f45;
   border-radius: var(--radio-pildora);
-  background: var(--color-superficie-2);
+  background: #fffbf3;
+  box-shadow: 3px 3px 0 #0f2f45;
+}
+
+@media (prefers-color-scheme: dark) {
+  .landing__sistemas {
+    box-shadow: 3px 3px 0 #8fb3c9;
+  }
 }
 
 .landing__sistema {
@@ -622,29 +770,39 @@ html.landing-encaja {
   border: 0;
   border-radius: var(--radio-pildora);
   background: transparent;
-  color: var(--color-texto);
+  color: #0f2f45;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
 
 .landing__sistema[aria-pressed='true'] {
-  background: var(--color-superficie);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
+  background: #0f2f45;
+  color: #fffbf3;
 }
 
+/* Los pasos: una tarjeta por paso (una debajo de otra en el móvil, tres en
+   fila en el ordenador), con el número, el dibujo y el texto en fila. */
 .landing__instalar-pasos {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: var(--espacio-xl);
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--espacio-l);
   margin: 0;
   padding: 0;
   list-style: none;
+  text-align: left;
+}
+
+.landing__instalar-paso {
+  display: grid;
+  grid-template-columns: auto 64px 1fr;
+  align-items: center;
+  gap: var(--espacio-m);
+  padding: var(--espacio-m) var(--espacio-l);
 }
 
 .landing__icono-instalar {
-  width: 110px;
-  margin: 0 auto var(--espacio-s);
+  width: 64px;
 }
 
 .landing__instalar-pasos p {
@@ -689,8 +847,15 @@ html.landing-encaja {
   /* La cámara salta y el gorro no anda (landing.js); aquí, lo que se mueve solo. */
   .landing__olla-personaje img,
   .landing__gorro.andando .landing__postura,
-  .landing__siguiente .icono {
+  .landing__siguiente .icono,
+  .landing__presentacion .boton .icono,
+  .landing__a-instalar .icono {
     animation: none;
+  }
+
+  .landing__a-instalar {
+    transform: none;
+    transition: none;
   }
 
   .landing__ventana {

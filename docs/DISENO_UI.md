@@ -1440,11 +1440,45 @@ en el ordenador.
   parada no lleva tarjeta; "¿Empezamos?" es una sección sobre el fondo de la
   página, centrada, con el botón de 360 px como mucho y sin snap propio
   (se ve al clavarse el pie).
-- **Flecha de "sigue bajando" (paso 4):** abajo en cada tarjeta (la
-  portada y los 5 pasos), centrada, un ⌄ de 24 px en
-  `--color-texto-secundario` dentro de un botón de 44 × 44 que lleva a la
-  parada siguiente. Bota 6 px cada 1,6 s; con "Reducir movimiento", quieta.
-  En los pasos va en una fila propia, debajo del texto y del iPhone.
+- **"Siguiente ⌄" (paso 4, píldora desde el 2026-12-06):** abajo en cada
+  tarjeta (la portada, con "Cómo funciona ⌄", y los 5 pasos), centrada,
+  una píldora de 44 px de alto en `--color-primario` con
+  `--color-sobre-primario`, texto en peso fuerte y el ⌄ de 20 px, que lleva
+  a la parada siguiente. La flecha bota 6 px cada 1,6 s; con "Reducir
+  movimiento", quieta. En los pasos va en una fila propia, debajo del texto
+  y del iPhone.
+- **"¡Instálala en tu smartphone! ⌄" (2026-12-06):** en la última parada,
+  abajo y centrado (también en el ordenador), aparece cuando el círculo ya
+  se ha cerrado sobre la olla (sube 12 px y se enciende en 300 ms) y baja
+  a la guía. Estilo de la escena: crema `#fffbf3`, borde de 2,5 px y texto
+  azul noche, sombra dura cielo `#8fb3c9`, 48 px de alto.
+- **La guía, para no entrar dos veces (2026-12-06):** bajo la entradilla,
+  "Instálala antes de crear tu cuenta: así solo tienes que entrar una vez"
+  en un recuadro `--color-superficie-2` en peso fuerte; el paso 3, "Ábrela
+  desde su icono y, en «¿No tienes cuenta?», toca «Créala»"; y en
+  "¿Empezamos?", "En el móvil, crea la cuenta desde la app ya instalada".
+  La app instalada sin sesión abre "Entrar" (no la landing).
+- **Cambios del 2026-12-06 (tras verlo en el iPhone):**
+  - el cierre, sin bocadillo; el círculo, de radio 0,3 del lado más corto
+    de la pantalla, con la olla entera dentro; y el botón de "Instálala",
+    24 px debajo del círculo, con los dos centrados en la pantalla;
+  - la primera tarjeta: "Cómo funciona ⌄" (primario, el primero) y "Crear
+    cuenta" (secundario); sin "Entrar";
+  - "Instálala", "¿Empezamos?" y el pie, sobre los rayos de sol de la
+    cocina (más claros en claro, azul noche en oscuro). Tarjetas retro,
+    iguales en claro y en oscuro: crema `#fffbf3`, borde de 2,5 px azul
+    noche, radio 16 px y sombra dura de 4 px (azul noche en claro, cielo
+    `#8fb3c9` en oscuro), con el texto, los botones y los enlaces en azul
+    noche. Cada paso de instalar: número en Fraunces rojo `#a3121b`, dibujo
+    de 64 px y texto en fila (una debajo de otra en el móvil, tres en fila
+    en el ordenador). El aviso, una nota mostaza `#f5d38f`. iPhone o
+    Android: píldora crema con borde y sombra; la elegida, azul noche con
+    texto crema;
+  - las ilustraciones, a 2048 px (escaladas ×4 con Upscayl y bajadas a ×2);
+  - volver atrás: en cada paso, "⌃ Anterior" (píldora en blanco con el
+    borde y el texto del primario, la flecha quieta) a la izquierda de
+    "Siguiente ⌄", los dos centrados; en el pie, "⌃ Volver arriba" con el
+    mismo estilo, encima de "Privacidad".
 
 Lo que había antes de D-74 (D-73):
 

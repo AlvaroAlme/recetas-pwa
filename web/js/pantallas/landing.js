@@ -50,6 +50,9 @@ const MESA = { x0: 370, x1: 660, fondo: 760 };
 /** El zoom máximo: las imágenes son de 1024 px y, más cerca, se verían borrosas. */
 const ZOOM_MAXIMO = 2.6;
 
+/** El radio del círculo del final, en partes del lado más corto de la pantalla. */
+const RADIO_FINAL = 0.3;
+
 /** Lo que tarda la cámara de una parada a la siguiente (si salta varias, algo más). */
 const DURACION = 1100;
 
@@ -71,7 +74,8 @@ const PARADAS = [
   { caja: [300, 270, 530, 580], gorro: [470, 566], via: [[340, 610]], postura: 'saluda', dice: '¡Sale una crema!' },
   { caja: [330, 520, 700, 860], gorro: [590, 822], via: [[690, 700]], postura: 'saluda', dice: 'Lunes: lentejas' },
   { caja: [740, 240, 980, 700], gorro: [800, 675], postura: 'saluda', dice: 'Falta café' },
-  { caja: [345, 262, 470, 400], gorro: [470, 566], postura: 'saluda', dice: '¡A cocinar!' },
+  // En el final, sin bocadillo: solo la olla en el círculo y el botón de "Instálala".
+  { caja: [345, 262, 470, 400], gorro: [470, 566], postura: 'saluda', dice: '' },
 ];
 
 /** Las cuatro posturas del gorro, con el ancho de su imagen (todas miden 563 de alto, así no saltan al cambiar). */
@@ -119,7 +123,7 @@ const SISTEMAS = {
     pasos: [
       ['instalar-compartir', 'En Safari, toca Compartir.'],
       ['instalar-anadir', 'Elige «Añadir a pantalla de inicio».'],
-      ['instalar-abrir', 'Ábrela desde su icono, como cualquier app.'],
+      ['instalar-abrir', 'Ábrela desde su icono y, en «¿No tienes cuenta?», toca «Créala».'],
     ],
   },
   android: {
@@ -127,7 +131,7 @@ const SISTEMAS = {
     pasos: [
       ['instalar-menu', 'En Chrome, toca el menú ⋮.'],
       ['instalar-descargar', 'Elige «Instalar aplicación».'],
-      ['instalar-abrir', 'Ábrela desde su icono, como cualquier app.'],
+      ['instalar-abrir', 'Ábrela desde su icono y, en «¿No tienes cuenta?», toca «Créala».'],
     ],
   },
 };
@@ -237,16 +241,6 @@ function crearNotificacion() {
   );
 }
 
-/** "Crear cuenta" y "Entrar", los dos caminos de la landing. */
-function crearBotones() {
-  return el(
-    'div',
-    { class: 'landing__botones' },
-    el('a', { class: 'boton boton--primario', href: '/registro' }, 'Crear cuenta'),
-    el('a', { class: 'boton boton--secundario', href: '/entrar' }, 'Entrar')
-  );
-}
-
 /**
  * "Instálala en tu smartphone": dos botones (iPhone o Android) que enseñan
  * los pasos de cada uno. Sale marcado el sistema del móvil con el que
@@ -272,7 +266,17 @@ function crearInstalar() {
     paneles[clave] = el(
       'ol',
       { class: 'landing__instalar-pasos', id: `instalar-${clave}`, hidden: clave !== inicial },
-      sistema.pasos.map(([dibujo, texto]) => el('li', {}, crearIlustracion(dibujo, 'landing__icono-instalar'), el('p', {}, texto)))
+      // Cada paso, una tarjeta retro (como el bocadillo) con su número, el
+      // dibujo y el texto. El número es decorativo: el <ol> ya los cuenta.
+      sistema.pasos.map(([dibujo, texto], n) =>
+        el(
+          'li',
+          { class: 'landing__retro landing__instalar-paso' },
+          el('span', { class: 'landing__numero', 'aria-hidden': 'true' }, String(n + 1)),
+          crearIlustracion(dibujo, 'landing__icono-instalar'),
+          el('p', {}, texto)
+        )
+      )
     );
     botones[clave] = el(
       'button',
@@ -292,6 +296,9 @@ function crearInstalar() {
     { class: 'landing__seccion landing__instalar', 'aria-labelledby': 'landing-instalar' },
     el('h2', { id: 'landing-instalar', class: 'landing__subtitulo' }, 'Instálala en tu smartphone'),
     el('p', { class: 'landing__entradilla' }, 'Funciona desde el navegador, sin pasar por ninguna tienda de apps.'),
+    // En el iPhone, Safari y la app instalada no comparten la sesión: quien
+    // crea la cuenta en Safari tiene que volver a entrar en la app.
+    el('p', { class: 'landing__retro landing__consejo' }, 'Instálala antes de crear tu cuenta: así solo tienes que entrar una vez.'),
     el('div', { class: 'landing__sistemas', role: 'group', 'aria-label': 'Tu móvil' }, botones.ios, botones.android),
     paneles.ios,
     paneles.android
@@ -327,24 +334,38 @@ export function pantallaLanding() {
 
   // ---------- Las paradas: una tarjeta por pantalla ----------
   /**
-   * La flecha de abajo de cada tarjeta: dice que hay que seguir bajando y,
-   * si la tocas, te lleva a la parada siguiente. Uso `paradas` y `reducir`,
-   * que se crean más abajo: no pasa nada, porque solo los leo al tocarla y
-   * para entonces ya existen.
-   * @param {number} i El número de la parada en la que está.
-   * @param {string} nombre Lo que lee VoiceOver.
-   * @returns {HTMLButtonElement}
+   * Voy hasta un nodo (una parada o "Instálala"), hacia abajo o hacia
+   * arriba: suave, o de golpe con "Reducir movimiento". El snap lo deja bien
+   * clavado. Uso `reducir`, que se crea más abajo: no pasa nada, porque solo
+   * lo leo al tocar un botón y para entonces ya existe.
+   * @param {Element} nodo
    */
-  const crearSiguiente = (i, nombre) =>
+  const llevarA = (nodo) => nodo.scrollIntoView({ behavior: reducir.matches ? 'auto' : 'smooth' });
+
+  /**
+   * Abajo de cada paso, dos botones: "⌃ Anterior" (en blanco), que vuelve a
+   * la parada de antes, y "Siguiente ⌄" (relleno), que dice que hay que
+   * seguir bajando y lleva a la siguiente. `paradas` también se crea más
+   * abajo, igual que `reducir`.
+   * @param {number} i El número de la parada en la que está.
+   * @returns {HTMLDivElement}
+   */
+  const crearNavegacion = (i) =>
     el(
-      'button',
-      {
-        type: 'button',
-        class: 'landing__siguiente',
-        'aria-label': nombre,
-        onclick: () => paradas[i + 1].scrollIntoView({ behavior: reducir.matches ? 'auto' : 'smooth' }),
-      },
-      crearIcono('abajo')
+      'div',
+      { class: 'landing__navegacion' },
+      el(
+        'button',
+        { type: 'button', class: 'landing__siguiente landing__siguiente--atras', onclick: () => llevarA(paradas[i - 1]) },
+        crearIcono('arriba'),
+        'Anterior'
+      ),
+      el(
+        'button',
+        { type: 'button', class: 'landing__siguiente', onclick: () => llevarA(paradas[i + 1]) },
+        'Siguiente',
+        crearIcono('abajo')
+      )
     );
 
   const presentacion = el(
@@ -360,8 +381,20 @@ export function pantallaLanding() {
         { class: 'landing__lema' },
         '¿Quedan huevos? ¿Caduca el yogur? Stockpot lo sabe antes que tú, y te dice qué cocinar con lo que hay en casa.'
       ),
-      crearBotones(),
-      crearSiguiente(0, 'Ver cómo funciona')
+      // Lo primero, "Cómo funciona" (el botón principal); "Crear cuenta", en
+      // blanco. "Entrar" ya no está aquí: quien tiene cuenta lo encuentra en
+      // "¿Empezamos?", al final.
+      el(
+        'div',
+        { class: 'landing__botones' },
+        el(
+          'button',
+          { type: 'button', class: 'boton boton--primario', onclick: () => llevarA(paradas[1]) },
+          'Cómo funciona',
+          crearIcono('abajo')
+        ),
+        el('a', { class: 'boton boton--secundario', href: '/registro' }, 'Crear cuenta')
+      )
     )
   );
 
@@ -380,14 +413,25 @@ export function pantallaLanding() {
           { class: 'landing__ventana' },
           crearTelefono([crearCaptura(paso.captura, paso.alt), ...(paso.aviso ? [crearNotificacion()] : [])])
         ),
-        crearSiguiente(i + 1, 'Siguiente paso')
+        crearNavegacion(i + 1)
       )
     )
   );
 
-  // La última parada no tiene tarjeta: solo el círculo cerrándose sobre la
-  // olla, que se ve en toda la pantalla.
-  const final = el('div', { class: 'landing__parada landing__parada--final' });
+  // "Instálala" la creo aquí (y no al montar la página) porque el botón del
+  // final tiene que saber adónde bajar.
+  const instalar = crearInstalar();
+
+  // La última parada no tiene tarjeta: el círculo se cierra sobre la olla y,
+  // cuando ya está cerrado, aparece debajo este botón, que baja a la guía
+  // (pintar() le pone .visible).
+  const aInstalar = el(
+    'button',
+    { type: 'button', class: 'landing__a-instalar', onclick: () => llevarA(instalar) },
+    '¡Instálala en tu smartphone!',
+    crearIcono('abajo')
+  );
+  const final = el('div', { class: 'landing__parada landing__parada--final' }, aInstalar);
 
   // Las paradas en el mismo orden que PARADAS: la tarjeta de cada una me dice
   // lo que tapa (la del final es null: no tapa nada).
@@ -404,9 +448,18 @@ export function pantallaLanding() {
     final
   );
 
+  // Al final, "Volver arriba ⌃": a la portada, arriba del todo. La portada
+  // empieza en el 0 (sube una pantalla con su margin-top), así que me basta
+  // con llevarla a la pantalla.
   const pie = el(
     'footer',
     { class: 'landing__seccion landing__pie' },
+    el(
+      'button',
+      { type: 'button', class: 'landing__siguiente landing__siguiente--atras', onclick: () => llevarA(presentacion) },
+      crearIcono('arriba'),
+      'Volver arriba'
+    ),
     el('p', {}, el('a', { href: '/privacidad' }, 'Privacidad'))
   );
 
@@ -416,12 +469,20 @@ export function pantallaLanding() {
   const empezar = el(
     'section',
     { class: 'landing__seccion landing__final', 'aria-labelledby': 'landing-final' },
-    el('h2', { id: 'landing-final', class: 'landing__subtitulo' }, '¿Empezamos?'),
-    el('a', { class: 'boton boton--primario', href: '/registro' }, 'Crear cuenta'),
-    el('p', {}, '¿Ya tienes cuenta? ', el('a', { href: '/entrar' }, 'Entra'))
+    el(
+      'div',
+      { class: 'landing__retro landing__final-tarjeta' },
+      el('h2', { id: 'landing-final', class: 'landing__subtitulo' }, '¿Empezamos?'),
+      el('p', { class: 'landing__entradilla' }, 'En el móvil, crea la cuenta desde la app ya instalada.'),
+      el('a', { class: 'boton boton--primario', href: '/registro' }, 'Crear cuenta'),
+      el('p', {}, '¿Ya tienes cuenta? ', el('a', { href: '/entrar' }, 'Entra'))
+    )
   );
 
-  const contenido = el('div', { class: 'landing' }, recorrido, crearInstalar(), empezar, pie);
+  // Después del recorrido, "Instálala", "¿Empezamos?" y el pie, sobre los
+  // mismos rayos que la cocina.
+  const fondo = el('div', { class: 'landing__fondo' }, instalar, empezar, pie);
+  const contenido = el('div', { class: 'landing' }, recorrido, fondo);
 
   // ---------- El movimiento ----------
   const reducir = matchMedia('(prefers-reduced-motion: reduce)');
@@ -431,7 +492,7 @@ export function pantallaLanding() {
   /**
    * El encuadre de cada parada: s, el zoom; c, el centro de su caja (en px
    * de la imagen); a, dónde quiero ese centro en la pantalla, y r, el radio
-   * del círculo del final. Lo recalculo si cambia el tamaño.
+   * del círculo del final (0 en las demás). Lo recalculo si cambia el tamaño.
    * @type {{ s: number, c: number[], a: number[], r: number }[]}
    */
   let encuadres = [];
@@ -461,20 +522,42 @@ export function pantallaLanding() {
     const alto = escena.clientHeight;
     encuadres = PARADAS.map((parada, i) => {
       const tarjeta = tarjetas[i];
-      // Sin tarjeta (el final), toda la pantalla está libre.
-      const libre = !tarjeta
-        ? { ancho, alto: alto - 40 }
-        : ancha.matches
-          ? { ancho: Math.max(ancho - tarjeta.offsetWidth - ancho * 0.1, 260), alto: alto - 40 }
-          : { ancho, alto: Math.max(alto - tarjeta.offsetHeight - 40, 200) };
       const [x0, y0, x1, y1] = parada.caja;
+      // Sin tarjeta (el final), el círculo y el botón van aparte.
+      if (!tarjeta) return medirFinal(ancho, alto, Math.max(x1 - x0, y1 - y0), [(x0 + x1) / 2, (y0 + y1) / 2]);
+      const libre = ancha.matches
+        ? { ancho: Math.max(ancho - tarjeta.offsetWidth - ancho * 0.1, 260), alto: alto - 40 }
+        : { ancho, alto: Math.max(alto - tarjeta.offsetHeight - 40, 200) };
       return {
         s: Math.min((libre.ancho / (x1 - x0)) * 0.94, (libre.alto / (y1 - y0)) * 0.94, ZOOM_MAXIMO),
         c: [(x0 + x1) / 2, (y0 + y1) / 2],
         a: [libre.ancho / 2, (ancha.matches ? 20 : 0) + libre.alto / 2],
-        r: Math.min(libre.ancho, libre.alto) * 0.42,
+        r: 0,
       };
     });
+  }
+
+  /**
+   * El encuadre del final: el círculo (de radio r) y, debajo, el botón de
+   * "Instálala", los dos juntos centrados en la pantalla. La olla tiene que
+   * caber en el círculo, así que el zoom sale de su tamaño.
+   * @param {number} ancho El de la escena.
+   * @param {number} alto
+   * @param {number} lado El lado más largo de la caja de la olla (en px de la imagen).
+   * @param {number[]} c El centro de esa caja.
+   */
+  function medirFinal(ancho, alto, lado, c) {
+    const r = Math.min(ancho, alto) * RADIO_FINAL;
+    const separacion = 24;
+    // Lo de arriba del grupo (círculo + separación + botón), para centrarlo.
+    const arriba = (alto - (2 * r + separacion + aInstalar.offsetHeight)) / 2;
+    aInstalar.style.top = `${(arriba + 2 * r + separacion).toFixed(1)}px`;
+    return {
+      s: Math.min((2 * r * 0.9) / lado, ZOOM_MAXIMO),
+      c,
+      a: [ancho / 2, arriba + r],
+      r,
+    };
   }
 
   /**
@@ -557,7 +640,7 @@ export function pantallaLanding() {
     const bx = limitar(tx + s * (gx + 30), 8, escena.clientWidth - bocadillo.offsetWidth - 8);
     const by = ty + s * (gy - alto - ALTO_GORRO * tam * 0.92);
     bocadillo.style.transform = `translate(${bx.toFixed(1)}px, ${by.toFixed(1)}px) translateY(-100%)`;
-    bocadillo.classList.toggle('visible', !enMarcha && fundido === 1);
+    bocadillo.classList.toggle('visible', !enMarcha && fundido === 1 && cerca.dice !== '');
 
     // La olla no está hasta los fogones (la parada 3): sale de un salto al llegar.
     const llegada = limitar((i + e - 2.35) / 0.55);
@@ -576,6 +659,10 @@ export function pantallaLanding() {
       const lejos = Math.max(...[[0, 0], [w, 0], [0, h], [w, h]].map(([x, y]) => Math.hypot(x - ix, y - iy))) + 4;
       radio = mezclar(lejos, B.r, g);
     }
+    // Con el círculo ya cerrado (parado en la última parada), aparece el
+    // botón de "Instálala". Con "Reducir movimiento" no hay círculo, pero el
+    // botón sale igual.
+    aInstalar.classList.toggle('visible', !enMarcha && i + e > N - 1.01);
     iris.style.setProperty('--iris-radio', radio === null ? '300vmax' : `${radio.toFixed(1)}px`);
     iris.style.setProperty('--iris-x', `${ix.toFixed(1)}px`);
     iris.style.setProperty('--iris-y', `${iy.toFixed(1)}px`);

@@ -2331,6 +2331,74 @@ final.
   movimiento") y es el icono nuevo `abajo` de `iconos.js`. `sw.js` en
   `app-v75`. Probado en local: 346 pruebas, axe 0 a 375 y 1280 px en claro
   y oscuro, y las 6 flechas bajan una parada cada una.
+- **Paso 4, tercer cambio que pidió el autor (2026-12-06), tras ver
+  `app-v75` en el iPhone:**
+  - la flecha no se veía lo bastante: ahora es una **píldora "Siguiente ⌄"**
+    ("Cómo funciona ⌄" en la portada) en el color primario, con el texto
+    visible (sin `aria-label`);
+  - **"¡Instálala en tu smartphone!" al cerrarse el círculo:** un botón en
+    la última parada, abajo, que baja a la guía. Va con el estilo de la
+    escena (crema, borde azul noche y sombra dura) porque está sobre el azul
+    noche del círculo en claro y en oscuro. `pintar()` le pone `.visible`
+    solo con la cámara parada en la última parada (con "Reducir
+    movimiento", aunque no haya círculo); escondido con `visibility`, así
+    no se llega a él con el tabulador. `medir()` le deja su sitio abajo;
+  - **instalar antes de crear la cuenta:** en la guía, un aviso destacado
+    ("Instálala antes de crear tu cuenta: así solo tienes que entrar una
+    vez"), el tercer paso dice "Ábrela desde su icono y, en «¿No tienes
+    cuenta?», toca «Créala»" y "¿Empezamos?" añade "En el móvil, crea la
+    cuenta desde la app ya instalada". No son dos cuentas: en el iPhone,
+    Safari y la app instalada no comparten la sesión y habría que entrar
+    otra vez;
+  - **qué sale al abrir la app instalada sin sesión:** "Entrar", no la
+    landing (`pantallaPortada()` no la enseña si `estaInstalada()`, y el 401
+    de Inicio lleva a `/entrar`). El autor eligió dejarlo así; la guía dice
+    dónde tocar para crear la cuenta;
+  - `sw.js` en `app-v76`. Probado en local: 346 pruebas, axe 0 a 375 y
+    1280 px en claro y oscuro (también con el botón del final a la vista),
+    las 6 píldoras bajan una parada, el botón del final baja a "Instálala",
+    y con "Reducir movimiento" el botón sale sin círculo.
+- **Paso 4, cuarto cambio que pidió el autor (2026-12-06):**
+  - **el cierre:** sin bocadillo (la última parada tiene `dice: ''`); el
+    círculo, más cerrado (`RADIO_FINAL = 0.3` del lado más corto de la
+    pantalla, y el zoom de la olla sale de que quepa dentro); y el círculo y
+    el botón de "Instálala", juntos y centrados en la pantalla
+    (`medirFinal()` calcula el centro del círculo y el `top` del botón);
+  - **la primera tarjeta:** "Cómo funciona ⌄" es el botón principal y va
+    primero; "Crear cuenta", en blanco (secundario); "Entrar" se quita (está
+    en "¿Empezamos?"). El foco no se mueve al cargar (el autor lo prefirió:
+    VoiceOver empieza por el título);
+  - **"Instálala" y "¿Empezamos?" con el estilo de la landing:** sobre los
+    mismos rayos de sol que la cocina (`.landing__fondo`) y en tarjetas
+    retro (`.landing__retro`: crema, borde azul noche y sombra dura, iguales
+    en claro y en oscuro, que cambian dentro las variables de color de la
+    app por las de la escena); cada paso de instalar, una tarjeta con su
+    número en rojo, el dibujo y el texto; el aviso, una nota mostaza; iPhone
+    o Android, una píldora retro;
+  - **las imágenes a ×2:** se pixelaban (son de 1024 px y la cámara las
+    amplía hasta ×2,6). El autor eligió **Upscayl** (gratis, de código
+    abierto, escala con IA en su PC, sin subir nada) a ×4; `preparar.py`
+    toma las de `ilustraciones-originales/x4/` y las deja al doble de la
+    original (la cocina, 2048 px; el gorro, 1126 px de alto; unos 1,1 MB
+    en total), con todas las medidas multiplicadas por `ESCALA`. landing.js
+    no cambia: sigue midiendo en px de la imagen de 1024;
+  - `sw.js` en `app-v77`. Probado en local: 346 pruebas, axe 0 a 375 y
+    1280 px en claro y oscuro (con el botón del final a la vista y en
+    "Instálala").
+  - **hecho el escalado** (2026-12-06): el autor pasó las 4 originales por
+    Upscayl ("Digital Art", ×4) y `preparar.py` las dejó en
+    `web/img/landing/` al doble (unos 1,1 MB en total; antes, 490 KB). El
+    Service Worker las guarda en la caché de la versión, así que con
+    `app-v77` todo el mundo recibe las nuevas. A 1920 px, con el zoom de la
+    nevera, se ven nítidas.
+- **Paso 4, quinto cambio que pidió el autor (2026-12-06): volver atrás.**
+  Cada paso lleva, junto a "Siguiente ⌄", un "⌃ Anterior" en blanco (borde
+  del primario) que vuelve a la parada de antes (`crearNavegacion(i)`; el
+  paso 1 vuelve a la portada), y el pie, "⌃ Volver arriba", que lleva a la
+  portada. Las flechas de volver no botan. Icono nuevo `arriba` en
+  `iconos.js`; `bajarA()` pasa a llamarse `llevarA()`. Probado: 346
+  pruebas, axe 0 a 375 y 1280 px en claro y oscuro, y los botones llevan a
+  la parada de antes y arriba del todo.
 
 **Hecho cuando (además de lo de arriba que siga valiendo):**
 - en `/` sin sesión sale la cocina con el gorro sentado en la mesa, el

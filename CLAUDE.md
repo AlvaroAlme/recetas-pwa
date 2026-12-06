@@ -154,9 +154,22 @@ en el iPhone. Cambio que pidió el autor: "Instálala" antes de
 sesión); la última parada, sin tarjeta, y "¿Empezamos?" en su sección tras
 "Instálala" (`app-v74`, `9bc4584`). Después, una flecha ⌄ en cada tarjeta
 que dice que hay que seguir bajando y, al tocarla, baja una parada (icono
-`abajo` en `iconos.js`; `sw.js` en `app-v75`): escrito y probado en local,
-sin subir.
-**Siguiente:** subir `app-v75`, verlo en el iPhone y el "ok" del autor para
+`abajo` en `iconos.js`; `sw.js` en `app-v75`, `b49514e`). En producción
+`app-v75` (`b49514e`).
+Tras verlo en el iPhone (2026-12-06), escrito y probado en local, sin
+subir (`app-v76`): la flecha es una píldora "Siguiente ⌄" en el color
+primario; al cerrarse el círculo aparece "¡Instálala en tu smartphone!",
+que baja a la guía; y la guía avisa de instalar antes de crear la cuenta
+(la app instalada sin sesión abre "Entrar": el autor lo deja así).
+Después (2026-12-06, `app-v77`, sin subir): el cierre sin bocadillo, con
+el círculo más cerrado y el botón centrado debajo (`medirFinal()`); la
+primera tarjeta con "Cómo funciona ⌄" (principal) y "Crear cuenta" (en
+blanco), sin "Entrar"; "Instálala" y "¿Empezamos?" sobre los rayos y en
+tarjetas retro (`.landing__retro`); y `preparar.py` con `ESCALA = 2`, que
+toma las imágenes escaladas ×4 con Upscayl de `ilustraciones-originales/x4/`
+(hecho: las 8 WebP al doble, unos 1,1 MB). Y "⌃ Anterior" en cada paso y
+"⌃ Volver arriba" en el pie (`crearNavegacion()`, icono `arriba`).
+**Siguiente:** subir `app-v77`, verlo en el iPhone y el "ok" del autor para
 cerrar D-74 (con el snap en "Instálala" y el pie, y solo
 IntersectionObserver en vez de `view()`).
 **Pendiente fuera del código:** subir DMARC a `p=quarantine` en Cloudflare

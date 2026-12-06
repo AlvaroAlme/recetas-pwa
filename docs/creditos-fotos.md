@@ -61,6 +61,11 @@ no tener derechos de autor).
   `ilustraciones-originales/` (no se sube), con `preparar.py`, que quita el
   magenta, recorta la mesa, separa las cuatro posturas del gorro, borra la
   nube de vapor de la olla y las pasa a WebP en `web/img/landing/`.
+- El 2026-12-06 se escalaron ×4 con **Upscayl** (gratis y de código
+  abierto, licencia AGPL; el modelo "Digital Art", con IA en el PC del
+  autor), en `ilustraciones-originales/x4/`; `preparar.py` las deja al
+  doble de la original (la cocina, 2048 px), porque a 1024 px se pixelaban
+  con el zoom. Escalar no cambia de quién son.
 - Si una ilustración se cambia, se cambia también su fila.
 
 | Archivo | Qué es | Original | Herramienta |
