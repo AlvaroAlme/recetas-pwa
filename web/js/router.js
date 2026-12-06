@@ -44,6 +44,7 @@ import { olvidarUsuario, usuarioActual, usuarioSabido } from './yo.js';
  *  arriba (el Ayudante: se abre en el último mensaje). Lo hago yo y no la
  *  pantalla porque, si hay animación, la pantalla carga sus datos antes de
  *  estar en la página y su scroll no valdría (y luego yo la subiría a 0).
+ *  Entra sin View Transition, con un fundido (pintar() dice por qué).
  */
 
 /**
@@ -315,9 +316,29 @@ async function pintar({ esPrimera = false, volviendo = false, sentido = null } =
   caminoPintado = location.pathname;
   urlPintada = location.pathname + location.search;
   estadoPintado = history.state;
-  conTransicion(sentidoFinal, () => ponerVista(ruta, vista, { esPrimera, volviendo })).then(() => {
+  // Una pantalla que abre abajo (el Ayudante) entra sin View Transition:
+  // Safari descoloca sus fotos si el scroll cambia dentro de ella y se ven
+  // las dos pantallas superpuestas. En su lugar, la funde al aparecer.
+  const fundir = Boolean(sentidoFinal && vista.abrirAbajo && !sinMovimiento());
+  conTransicion(fundir ? null : sentidoFinal, () => {
+    ponerVista(ruta, vista, { esPrimera, volviendo });
+    if (fundir) fundirDentro($('pantalla'));
+  }).then(() => {
     if (miTurno === turno) vista.alMostrar?.();
   });
+}
+
+/** Lo que tarda en aparecer una pantalla que entra sin View Transition (--duracion-rapida). */
+const FUNDIDO_MS = 150;
+
+/**
+ * Hago aparecer un elemento de transparente a visible, como el fundido de
+ * las pestañas (solo opacity, D-56). Con la Web Animations API, porque la
+ * CSP no deja escribir style="…".
+ * @param {HTMLElement} elemento
+ */
+function fundirDentro(elemento) {
+  elemento.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FUNDIDO_MS, easing: 'ease-out' });
 }
 
 /**

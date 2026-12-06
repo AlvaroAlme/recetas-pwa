@@ -158,8 +158,14 @@ falta el "ok" del autor; `app-v84`, **migración 015**; 356 pruebas):
   `tupper_id` con clave ajena doble `(tupper_id, hogar_id)` y el nombre
   copiado en `texto_libre` (aviso, chat y equilibrio no cambian); avisa si
   caduca antes del día; "Tupper" en Semana, Plan del día e Inicio.
-**Siguiente:** commit, despliegue (comprobar "Migraciones aplicadas: 015"
-en los Logs de Render) y el "ok" en el iPhone.
+Desplegado en `app-v84` (`dab7fb0`). En el iPhone, el Ayudante parpadeaba
+al entrar (Safari descoloca la View Transition si el scroll cambia dentro):
+**escrito y probado en local** (`app-v85`, falta el "ok"): la pantalla con
+`abrirAbajo` entra sin View Transition, con un fundido de 150 ms
+(`fundirDentro()` en `router.js`). Para reproducir cosas de Safari:
+WebKit de Playwright (`node cli.js install webkit` del playwright-core
+de la caché de npx) y grabar con `recordVideo`.
+**Siguiente:** commit, despliegue y el "ok" en el iPhone.
 **Pendiente fuera del código:** subir DMARC a `p=quarantine` en Cloudflare
 a partir del 2026-12-09 (D-53) y borrar la regla amplia del firewall del PC
 (SEC-01).

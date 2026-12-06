@@ -2683,6 +2683,18 @@ escribió Claude a petición del autor (`app-v84`, migración `015`).
   - probado: por enlace directo, desde la pestaña y con "Reducir
     movimiento", la conversación abre en su último mensaje; tras un toque
     deja de seguir.
+  - **Arreglo del arreglo (`app-v85`):** en el iPhone, al entrar se veían
+    Inicio y el Ayudante superpuestos un instante. Reproducido en WebKit
+    (el motor de Safari, con Playwright y grabado fotograma a fotograma; en
+    Chromium no pasa): si el scroll cambia dentro de la View Transition,
+    WebKit descoloca sus fotos (se ve la conversación subida y el pie dos
+    veces) y luego encaja de golpe. Se probaron cuatro arreglos sin tocar
+    el repo; el autor eligió "corte y fundido": la pantalla con
+    `abrirAbajo` entra **sin View Transition** y su contenido aparece con
+    un fundido de 150 ms (`fundirDentro()`, Web Animations API, solo
+    `opacity`, D-56; nada con "Reducir movimiento"). Al salir del Ayudante
+    sigue la View Transition. Probado en WebKit (entrar y salir) y en
+    Chromium (con y sin "Reducir movimiento"), sin errores.
 - **Un tupper de casa en el cuadrante (D-77).** En Planificar hueco, una
   cuarta opción, "Un tupper de casa" (tras "Una receta guardada"):
   - migración `015_cuadrante_tupper.sql`: `tupper_id` en `cuadrante`
