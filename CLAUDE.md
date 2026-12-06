@@ -119,8 +119,16 @@ WebP de la landing; en oscuro el gorro necesitará un contorno claro.
 `tokens.css` (las sombras en el bloque de colores: el `var()` se resuelve
 en `:root`) y aplicados en `componentes.css` a los componentes comunes; al
 pulsar, se hunden en su sombra. axe 0 en 10 pantallas, claro y oscuro.
-**Siguiente:** paso 4, los personajes en los vacíos, el Ayudante y
-Bienvenida.
+Ajustado el mismo día a la maqueta **"Intermedio"** (`app-v79`, cambio de
+D-75): borde de 3 px y sombra de 5 px (4 en botones), radios de 16 px, la
+mostaza en la pestaña activa y bajo los títulos de sección, los dibujos en
+círculos mostaza clara y cielo, y Fraunces se queda. La landing, con sus
+2,5 y 4 px (`.landing` los vuelve a poner). axe 0 en 11 pantallas.
+Luego (`app-v80`): el saludo de Inicio en dos líneas ("Hola," pequeño y
+el nombre a 36 px) y la trama de puntos de la landing en el fondo
+(`--fondo-trama`).
+**Siguiente:** paso 4, los personajes en los vacíos (el gorro en un
+círculo de rayos mostaza), el Ayudante y Bienvenida.
 **Pendiente fuera del código:** subir DMARC a `p=quarantine` en Cloudflare
 a partir del 2026-12-09 (D-53) y borrar la regla amplia del firewall del PC
 (SEC-01).

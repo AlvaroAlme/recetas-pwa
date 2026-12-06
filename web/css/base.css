@@ -38,7 +38,8 @@ html {
 
 body {
   margin: 0;
-  background: var(--color-fondo);
+  /* La arena con la trama de puntos (D-75). */
+  background: var(--fondo-trama);
   color: var(--color-texto);
   font-size: var(--texto-cuerpo);
   line-height: var(--linea-cuerpo);

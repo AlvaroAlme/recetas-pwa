@@ -41,7 +41,7 @@
   z-index: 2;
   padding-top: env(safe-area-inset-top, 0px);
   padding-inline: max(var(--espacio-l), env(safe-area-inset-left)) max(var(--espacio-l), env(safe-area-inset-right));
-  background: var(--color-fondo);
+  background: var(--fondo-trama);
   /* La línea de la landing (D-75), abajo. */
   border-bottom: var(--grosor-linea) solid var(--color-linea);
 }
@@ -60,6 +60,28 @@
   font-weight: var(--peso-titulo);
   flex: 1;
   min-width: 0;
+}
+/* El saludo de Inicio en dos líneas (D-75): "Hola," pequeño, con la letra
+   del texto, y el nombre grande debajo. Un nombre que no quepa acaba en
+   "…" en vez de salirse (el lector lee el título entero, "Inicio"). */
+.saludo__hola,
+.saludo__nombre {
+  display: block;
+}
+.saludo__hola {
+  padding-top: var(--espacio-xs);
+  color: var(--color-texto-secundario);
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-subtitulo);
+  font-weight: var(--peso-fuerte);
+}
+.saludo__nombre {
+  padding-bottom: var(--espacio-xs);
+  overflow: hidden;
+  font-size: var(--texto-saludo);
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 /* Un lado puede llevar dos cosas: la acción (Ticket) y el botón de Perfil. */
 .cabecera__lado {
@@ -166,7 +188,7 @@
   z-index: 2;
   padding-block: var(--espacio-m);
   padding-inline: max(var(--espacio-l), env(safe-area-inset-left)) max(var(--espacio-l), env(safe-area-inset-right));
-  background: var(--color-fondo);
+  background: var(--fondo-trama);
   border-top: 1px solid var(--color-borde);
 }
 .pie__interior {
@@ -208,7 +230,7 @@
   padding-top: var(--espacio-s);
   padding-bottom: max(var(--espacio-m), env(safe-area-inset-bottom, 0px));
   padding-inline: max(var(--espacio-m), env(safe-area-inset-left, 0px)) max(var(--espacio-m), env(safe-area-inset-right, 0px));
-  background: var(--color-fondo);
+  background: var(--fondo-trama);
 }
 .navegacion ul {
   flex: 1;
@@ -260,12 +282,15 @@
     opacity var(--duracion-rapida),
     transform var(--duracion-media) var(--curva-salida);
 }
-/* Pestaña activa: pastilla marino con el nombre. Nunca solo el color. */
+/* Pestaña activa: pastilla mostaza con un aro azul noche por dentro (D-75)
+   y el nombre. Nunca solo el color. El aro va con box-shadow inset: un
+   borde de verdad cambiaría su tamaño y movería las demás pestañas. */
 .navegacion ul a[aria-current='page'] {
   grid-template-columns: auto 1fr;
   column-gap: 6px;
-  background: var(--color-primario);
-  color: var(--color-sobre-primario);
+  background: var(--color-mostaza);
+  color: var(--color-sobre-mostaza);
+  box-shadow: inset 0 0 0 var(--grosor-linea) var(--color-sobre-mostaza);
 }
 .navegacion ul a[aria-current='page'] span {
   opacity: 1;
@@ -354,7 +379,7 @@
     gap: var(--espacio-l);
     height: 100dvh;
     padding: var(--espacio-l) var(--espacio-s);
-    background: var(--color-fondo);
+    background: var(--fondo-trama);
     border-right: var(--grosor-linea) solid var(--color-linea);
     pointer-events: auto;
   }
@@ -401,7 +426,7 @@
   padding: var(--espacio-s) var(--espacio-l);
   border: var(--grosor-linea) solid transparent;
   border-radius: var(--radio-l);
-  font-weight: var(--peso-fuerte);
+  font-weight: var(--peso-titulo);
   text-align: center;
   text-decoration: none;
   cursor: pointer;
@@ -694,8 +719,15 @@ input:focus-visible + .chip {
   width: var(--tactil);
   height: var(--tactil);
   border-radius: 50%;
-  background: var(--color-superficie-2);
-  color: var(--color-primario-texto);
+  /* D-75: mostaza clara y cielo, como los rayos y el cielo de la landing,
+     con el borde de la línea (un poco más fino: el círculo es pequeño). */
+  border: 2px solid var(--color-linea);
+  background: var(--color-dibujo);
+  color: var(--color-sobre-dibujo);
+}
+/* En una lista, uno sí y otro no: así dos filas seguidas no se funden. */
+.lista > li:nth-child(even) .dibujo {
+  background: var(--color-dibujo-2);
 }
 .dibujo svg {
   width: 26px;
@@ -755,7 +787,7 @@ input:focus-visible + .chip {
   min-width: 0;
 }
 .fila__titulo {
-  font-weight: var(--peso-fuerte);
+  font-weight: var(--peso-titulo);
 }
 .fila__subtitulo {
   font-size: var(--texto-secundario);
@@ -797,21 +829,21 @@ input:focus-visible + .chip {
   /* Punto lleno: todo bien. */
   --icono-estado: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='4' fill='black'/%3E%3C/svg%3E");
   background: var(--color-fondo-ok);
-  border: 1px solid var(--color-borde-ok);
+  border: 2px solid var(--color-borde-ok);
   color: var(--color-ok);
 }
 .fila__subtitulo.tono--aviso {
   /* Reloj: queda poco. */
   --icono-estado: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='6' cy='6' r='4.6'/%3E%3Cpath d='M6 3.4V6l1.7 1.1'/%3E%3C/svg%3E");
   background: var(--color-fondo-pronto);
-  border: 1.5px solid var(--color-pronto);
+  border: 2px solid var(--color-pronto);
   color: var(--color-pronto);
 }
 .fila__subtitulo.tono--peligro {
   /* Aspa: caducado. */
   --icono-estado: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M3 3l6 6M9 3l-6 6'/%3E%3C/svg%3E");
   background: var(--color-fondo-caducado);
-  border: 1.5px solid var(--color-caducado);
+  border: 2px solid var(--color-caducado);
   color: var(--color-caducado);
 }
 
@@ -850,9 +882,9 @@ input:focus-visible + .chip {
   }
 }
 .vacio__titulo {
-  font-size: var(--texto-subtitulo);
+  font-size: var(--texto-titulo-seccion);
   line-height: var(--linea-subtitulo);
-  font-weight: var(--peso-fuerte);
+  font-weight: var(--peso-titulo);
 }
 .aviso {
   display: flex;
@@ -1142,9 +1174,20 @@ input:focus-visible + .chip {
 /* Un título pequeño con la letra de la marca (sin mayúsculas: se leen peor). */
 .titulo-seccion {
   color: var(--color-texto);
-  font-size: var(--texto-subtitulo);
+  font-size: var(--texto-titulo-seccion);
   line-height: var(--linea-subtitulo);
   font-weight: var(--peso-titulo);
+}
+/* Debajo, una barra mostaza corta (D-75), como el subrayado de las notas
+   de la landing. Es decoración: con ::after el lector no la lee. */
+.titulo-seccion::after {
+  content: '';
+  display: block;
+  width: 44px;
+  height: 5px;
+  margin-top: var(--espacio-xs);
+  border-radius: 3px;
+  background: var(--color-mostaza);
 }
 .seccion {
   display: flex;
@@ -2731,6 +2774,10 @@ html[data-sentido='pestana']::view-transition-new(root) {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+/* Dentro de una tarjeta, la línea la separa del texto de debajo (D-75). */
+.tarjeta-foto .foto-temporada {
+  border-bottom: var(--grosor-linea) solid var(--color-linea);
 }
 /* Fuera de una tarjeta (la foto de la receta típica), con sus esquinas. */
 .temporada > .foto-temporada {

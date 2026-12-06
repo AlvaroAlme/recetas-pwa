@@ -107,6 +107,18 @@ html.landing-encaja {
 .landing {
   display: flex;
   flex-direction: column;
+  /* La landing se queda como se aprobó (D-74): la app lleva la línea un
+     poco más gruesa (D-75, intermedio), aquí vuelven los 2,5 y 4 px. Las
+     sombras se calculan en :root, así que las vuelvo a escribir aquí. */
+  --grosor-linea: 2.5px;
+  --desplaza-sombra: 4px;
+  --desplaza-sombra-s: 3px;
+  --radio-s: 10px;
+  --radio-m: 14px;
+  --radio-l: 14px;
+  --sombra-dura: var(--desplaza-sombra) var(--desplaza-sombra) 0 var(--color-linea);
+  --sombra-dura-s: var(--desplaza-sombra-s) var(--desplaza-sombra-s) 0 var(--color-linea);
+  --sombra-principal: var(--desplaza-sombra-s) var(--desplaza-sombra-s) 0 var(--color-sombra-principal);
 }
 
 .landing__recorrido {

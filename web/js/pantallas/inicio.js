@@ -72,12 +72,15 @@ const MAX_NOMBRES_PREGUNTA = 5;
 const listaEnEspanol = new Intl.ListFormat('es', { style: 'long', type: 'conjunction' });
 
 /**
- * "Hola, Ana": con el nombre de pila (el primero), que la cabecera es corta.
+ * "Hola, Ana" en dos líneas (D-75): "Hola," pequeño arriba y el nombre de
+ * pila (el primero) grande debajo. Sin nombre, "Hola" solo.
  * @param {{ nombre: string } | null} usuario
+ * @returns {string | HTMLElement[]}
  */
 function saludo(usuario) {
   const nombre = usuario?.nombre.trim().split(/\s+/)[0];
-  return nombre ? `Hola, ${nombre}` : 'Hola';
+  if (!nombre) return 'Hola';
+  return [el('span', { class: 'saludo__hola' }, 'Hola,'), el('span', { class: 'saludo__nombre' }, nombre)];
 }
 
 /**

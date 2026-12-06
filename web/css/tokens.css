@@ -82,6 +82,24 @@
   --sombra-dura: var(--desplaza-sombra) var(--desplaza-sombra) 0 var(--color-linea);
   --sombra-dura-s: var(--desplaza-sombra-s) var(--desplaza-sombra-s) 0 var(--color-linea);
   --sombra-principal: var(--desplaza-sombra-s) var(--desplaza-sombra-s) 0 var(--color-sombra-principal);
+
+  /* MOSTAZA (D-75, intermedio): el amarillo de los rayos de la landing. Solo
+     como relleno (la pestaña activa y la barra bajo los títulos), siempre con
+     el azul noche encima (7,6:1); como texto sobre la arena no se lee. */
+  --color-mostaza: #eab54a;
+  --color-sobre-mostaza: #0f2f45;
+  /* Los círculos de los dibujos de categoría: mostaza clara y cielo,
+     alternos. Son decorativos (aria-hidden), con el dibujo en azul noche. */
+  --color-dibujo: #f5d38f;
+  --color-dibujo-2: #8fb3c9;
+  --color-sobre-dibujo: #0f2f45;
+
+  /* TRAMA (D-75): los puntos del sombreado de la landing, muy suaves, en el
+     fondo de la página. Un radial-gradient pinta un punto de 1,5 px en cada
+     cuadro de 7 × 7 px, y debajo va el color del fondo. Va en este bloque
+     porque usa la línea y el fondo, que cambian con el modo. */
+  --color-trama: color-mix(in oklab, var(--color-linea) 16%, transparent);
+  --fondo-trama: radial-gradient(circle, var(--color-trama) 1.1px, transparent 1.5px) 0 0 / 7px 7px, var(--color-fondo);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -125,6 +143,12 @@
     --color-linea: #8fb3c9;
     --color-borde-principal: #0f2f45;
     --color-sombra-principal: #f6ead2;
+
+    /* La mostaza no cambia (sobre el azul noche se ve igual); los círculos
+       de los dibujos, en azul hondo y mostaza tostada, con el dibujo arena. */
+    --color-dibujo: #24465e;
+    --color-dibujo-2: #5c4410;
+    --color-sobre-dibujo: #f6ead2;
   }
 }
 
@@ -139,19 +163,20 @@
   --espacio-xxl: 32px;
   --espacio-xxxl: 48px;
 
-  /* RADIO: con el borde grueso (D-75), un poco más redondos, como las
-     tarjetas de la landing. */
-  --radio-s: 10px;         /* campos de texto */
-  --radio-m: 14px;         /* tarjetas, filas y <dialog> */
-  --radio-l: 14px;         /* botones */
+  /* RADIO: con el borde grueso (D-75), más redondos, como las tarjetas de
+     la landing. */
+  --radio-s: 12px;         /* campos de texto */
+  --radio-m: 16px;         /* tarjetas, filas y <dialog> */
+  --radio-l: 16px;         /* botones */
   --radio-pildora: 999px;  /* chips y etiquetas de caducidad */
 
-  /* LÍNEA Y SOMBRA DURA (D-75, "Como la landing"): el grosor del borde y lo
-     que se desplaza la sombra (4 px en bloques; 3 px en botones y chips).
-     Al pulsar, lo pulsado se mueve eso mismo y la sombra se quita. */
-  --grosor-linea: 2.5px;
-  --desplaza-sombra: 4px;
-  --desplaza-sombra-s: 3px;
+  /* LÍNEA Y SOMBRA DURA (D-75, "intermedio"): el grosor del borde y lo que
+     se desplaza la sombra (5 px en bloques; 4 px en botones y chips). Un
+     poco más que la landing (2,5 y 4), que se queda como se aprobó. Al
+     pulsar, lo pulsado se mueve eso mismo y la sombra se quita. */
+  --grosor-linea: 3px;
+  --desplaza-sombra: 5px;
+  --desplaza-sombra-s: 4px;
 
   --tactil: 44px;          /* mínimo de cualquier zona pulsable */
   --ancho-maximo: 640px;   /* el contenido no se estira */
@@ -176,10 +201,15 @@
   --fuente-titulos: "Fraunces", Georgia, "Times New Roman", serif;
   --fuente-texto: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
-  /* 20 y 18 px (antes 26 y 19, D-55): con 26 px, "Ayudante" y su botón no
-     cabían en la cabecera de un móvil de 375 px. */
-  --texto-titulo: calc(20rem / 17);      --linea-titulo: 1.2;
+  /* 24 y 18 px (antes 26 y 19, D-55; 20 hasta D-75): con 26 px, "Ayudante"
+     y su botón no cabían en la cabecera de un móvil de 375 px. */
+  --texto-titulo: calc(24rem / 17);      --linea-titulo: 1.2;
   --texto-subtitulo: calc(18rem / 17);   --linea-subtitulo: 1.3;
+  /* Los títulos de sección y de los vacíos, más grandes (D-75, intermedio):
+     con la barra mostaza debajo, son lo que ordena la pantalla. */
+  --texto-titulo-seccion: calc(22rem / 17);
+  /* El nombre del saludo de Inicio, en su segunda línea (D-75). */
+  --texto-saludo: calc(36rem / 17);
   /* El código de invitación sigue grande: es para dictarlo. */
   --texto-codigo: calc(26rem / 17);
   --texto-cuerpo: calc(16rem / 17);      --linea-cuerpo: 1.4;

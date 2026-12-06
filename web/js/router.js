@@ -20,8 +20,9 @@ import { olvidarUsuario, usuarioActual, usuarioSabido } from './yo.js';
 /**
  * @typedef {Object} Vista
  * @property {string} titulo Va en la cabecera y en la pestaña del navegador.
- * @property {string} [tituloVisible] Lo que se VE en la cabecera en vez del
- *  título ("Hola, Ana" en Inicio, P-32). El lector sigue leyendo el título.
+ * @property {string | Node[]} [tituloVisible] Lo que se VE en la cabecera en
+ *  vez del título ("Hola, Ana" en Inicio, P-32; en dos líneas desde D-75).
+ *  El lector sigue leyendo el título.
  * @property {Node} contenido Lo que va dentro de <main>.
  * @property {Node[]} [pie] Botones del pie. Si no hay, el pie se oculta.
  * @property {Node} [accion] Botón de la cabecera, a la derecha del título.
@@ -429,7 +430,7 @@ export function repintar() {
  * Cambio el título de la cabecera y de la pestaña cuando la pantalla ya lo
  * sabe (una receta: hasta que llega no sé cómo se llama).
  * @param {string} titulo
- * @param {string} [visible] Si lo que se ve es otra cosa ("Hola, Ana"): el
+ * @param {string | Node[]} [visible] Si lo que se ve es otra cosa ("Hola, Ana"): el
  *  título queda solo para el lector y lo visible se lo salta (aria-hidden).
  */
 export function ponerTitulo(titulo, visible) {

@@ -203,31 +203,48 @@ Reglas:
 
 ### 2.5 Estilo retro de la landing en toda la app (D-75, fase 25)
 Decidido el 2026-12-06 viendo la maqueta "Stockpot · Rediseño v4 de la app"
-(artefacto privado). Escrito en el paso 3 (tokens: `--color-linea`,
-`--grosor-linea`, `--sombra-dura`, `--sombra-dura-s`, `--sombra-principal`);
-los personajes, en el paso 4.
-- **Línea:** borde de **2,5 px** en listas, tarjetas, diálogos, botones,
+(artefacto privado) y cambiado el mismo día a la versión "Intermedio".
+Escrito en el paso 3 (tokens: `--color-linea`, `--grosor-linea`,
+`--sombra-dura`, `--sombra-dura-s`, `--sombra-principal`, `--color-mostaza`
+y `--color-dibujo`); los personajes, en el paso 4. La landing se queda con
+2,5 y 4 px (D-74).
+- **Línea:** borde de **3 px** en listas, tarjetas, diálogos, botones,
   chips, campos, el botón de Perfil y la barra de pestañas; la cabecera,
   con una línea abajo del mismo grosor. Color: azul noche `#0f2f45` en
   claro y azul cielo `#8fb3c9` en oscuro (un token nuevo, la "línea"). Los
   separadores entre filas, la línea al 25 %.
-- **Sombra dura** (sin desenfoque, del color de la línea): **4 px** en
-  listas, tarjetas, diálogos y la barra; **3 px** en botones y en el chip
+- **Sombra dura** (sin desenfoque, del color de la línea): **5 px** en
+  listas, tarjetas, diálogos y la barra; **4 px** en botones y en el chip
   elegido. El **botón principal**, con sombra cielo en claro; en oscuro
   (botón cielo), borde azul noche y sombra arena. Los avisos, con la
   sombra del color de su estado.
-- **Radios:** 14 px en tarjetas, listas y botones; 10 px en los campos.
+- **Radios:** 16 px en tarjetas, listas y botones; 12 px en los campos.
+- **Mostaza** `#eab54a` (los rayos de la landing), siempre con azul noche
+  encima: la pestaña activa (con un aro azul noche por dentro) y una barra
+  de 44 × 5 px bajo cada título de sección.
+- **Dibujos de categoría:** círculos con borde de 2 px, mostaza clara
+  `#f5d38f` y cielo `#8fb3c9` alternos en las listas (en oscuro, azul hondo
+  `#24465e` y mostaza tostada `#5c4410`, con el dibujo arena).
+- **Letra:** Fraunces (D-59); cabecera a 24 px, títulos de sección y de los
+  vacíos a 22 px. Nombres de fila y botones en 700.
+- **Saludo de Inicio** en dos líneas: "Hola," con la letra del texto a
+  18 px y en el color secundario, y el nombre de pila en Fraunces a 36 px
+  (si no cabe, acaba en "…").
+- **Trama:** puntos de la línea al 16 % (1,5 px cada 7 px) sobre la arena,
+  en el fondo de toda la página y de lo que lo pinta encima (cabecera, pie
+  y barra). Las tarjetas y las listas siguen lisas.
 - **Pulsar:** botones y tarjetas pulsables se hunden en su sombra
   (`translate()` de lo que mide la sombra y la sombra fuera), sin animar
   la sombra: excepción pequeña a D-56, solo en esto.
 - **Oscuro:** las superficies siguen azul noche (no las tarjetas crema de
   la landing).
 - **Personajes:** el gorro (de la landing) saluda en los estados vacíos,
-  encima del título; es la cara de cada respuesta del Ayudante (unos
+  encima del título, dentro de un círculo de 180 px con rayos mostaza
+  (`repeating-conic-gradient`; en oscuro, azul noche) y la línea; es la cara de cada respuesta del Ayudante (unos
   32 px, a la izquierda del mensaje); la olla, en Bienvenida. Decorativos
   (`alt=""`).
 - Burbuja de tus mensajes en el chat: tinte azul polvo con borde y sombra
-  de 3 px.
+  de 4 px. La cara del gorro, en un círculo cielo con la línea.
 
 ## 3. Componentes
 
