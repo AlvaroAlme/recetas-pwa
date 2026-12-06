@@ -7,7 +7,7 @@
  * el navegador ve que este archivo es distinto, instala el nuevo y borra la
  * caché vieja.
  */
-const VERSION = 'app-v82';
+const VERSION = 'app-v83';
 
 /** La copia de las respuestas de la API. Mismo nombre que en api.js. */
 const CACHE_API = 'api-v1';
@@ -104,6 +104,7 @@ const ARCHIVOS = [
   '/compartido/cocina.js',
   '/compartido/constantes.js',
   '/compartido/fechas.js',
+  '/compartido/fondoAvatar.js',
   '/compartido/formato.js',
   '/compartido/horas.js',
   '/compartido/plan.js',

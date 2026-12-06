@@ -13,6 +13,10 @@
  *   respira y parpadea con motion.css; en Perfil, además, mira hacia donde
  *   tocas (mirarAlToque).
  *
+ * El círculo de detrás ya no lo pone blobatar (D-76): lo pinta el CSS de
+ * .avatar con el estilo de la app (fondo mostaza clara, la línea y la
+ * sombra dura), como los dibujos de las listas.
+ *
  * La CSP (style-src 'self') bloquea los atributos style="…" escritos en el
  * HTML. Por eso nunca meto el SVG con innerHTML: lo leo con DOMParser, creo
  * yo cada nodo y paso los estilos por el CSSOM (style.setProperty), que la
@@ -21,6 +25,7 @@
 import { happy, idle } from '/vendor/blobatar/expression.js';
 import { blobatar } from '/vendor/blobatar/index.js';
 import { _parts } from '/vendor/blobatar/internal.js';
+import { esBlobOscuro, fondoAvatar } from '/compartido/fondoAvatar.js';
 import { el } from '../dom.js';
 import { sinMovimiento } from '../movimiento.js';
 import { elSvg } from './ui/index.js';
@@ -39,9 +44,9 @@ const DURACION_MIRADA_MS = 1400;
  * @returns {HTMLImageElement}
  */
 export function crearAvatar({ semilla, tamano }) {
-  const svg = blobatar(semilla, { background: 'circle' });
+  const svg = blobatar(semilla);
   return el('img', {
-    class: 'avatar',
+    class: claseAvatar(tamano, svg),
     src: `data:image/svg+xml,${encodeURIComponent(svg)}`,
     alt: '',
     width: tamano,
@@ -62,7 +67,7 @@ export function crearAvatarVivo({ semilla, tamano }) {
   // con las clases de la animación y sus variables (tiempos, colores…).
   const partes = _parts(semilla, OPCIONES_VIVO);
   const svg = elSvg('svg', {
-    class: 'avatar avatar--vivo',
+    class: `${claseAvatar(tamano, partes.inner)} avatar--vivo`,
     viewBox: '0 0 100 100',
     width: String(tamano),
     height: String(tamano),
@@ -70,7 +75,6 @@ export function crearAvatarVivo({ semilla, tamano }) {
     focusable: 'false',
   });
   for (const [variable, valor] of Object.entries(partes.vars ?? {})) svg.style.setProperty(variable, valor);
-  if (partes.bg) svg.append(elSvg('path', { d: partes.bg.d, fill: partes.bg.fill }));
   const grupo = elSvg('g', { class: partes.cls ?? '' });
   grupo.append(...leerSvg(partes.inner));
   svg.append(grupo);
@@ -78,8 +82,32 @@ export function crearAvatarVivo({ semilla, tamano }) {
   return svg;
 }
 
-/** Las opciones del avatar vivo: con su círculo y siempre animado. */
-const OPCIONES_VIVO = { background: 'circle', animate: 'always' };
+/** Las opciones del avatar vivo: siempre animado y sin el círculo de blobatar (D-76). */
+const OPCIONES_VIVO = { animate: 'always' };
+
+/** Hasta este tamaño, el avatar es "pequeño": la línea más fina y sin sombra. */
+const TAMANO_PEQUENO = 32;
+
+/**
+ * Las clases del avatar:
+ * - a 24 y 32 px (Hogar y la cabecera), la línea de 3 px y la sombra se
+ *   comerían el dibujo, así que van más finas (avatar--pequeno);
+ * - si el blob se ve mejor sobre cielo que sobre mostaza, avatar--cielo
+ *   (D-76), y si es muy oscuro, avatar--oscuro (en modo oscuro va sobre
+ *   arena). El color del cuerpo es el primer fill="#…" del dibujo: el de
+ *   los ojos va después.
+ * @param {number} tamano En px.
+ * @param {string} dibujo El SVG de blobatar, o lo de dentro (partes.inner).
+ * @returns {string}
+ */
+function claseAvatar(tamano, dibujo) {
+  const clases = ['avatar'];
+  if (tamano <= TAMANO_PEQUENO) clases.push('avatar--pequeno');
+  const cuerpo = dibujo.match(/fill="(#[0-9a-f]{6})"/i)?.[1];
+  if (cuerpo && fondoAvatar(cuerpo) === 'cielo') clases.push('avatar--cielo');
+  if (cuerpo && esBlobOscuro(cuerpo)) clases.push('avatar--oscuro');
+  return clases.join(' ');
+}
 
 /**
  * Lo que necesito de cada avatar vivo para cambiarle la cara: su semilla,

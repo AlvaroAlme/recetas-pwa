@@ -11,10 +11,14 @@ import { readFileSync } from 'node:fs';
 import { blobatar } from 'blobatar';
 import { _parts } from 'blobatar/internal';
 import { happy, idle, sad, thinking } from 'blobatar/expression';
+import { FONDOS_AVATAR, esBlobOscuro, fondoAvatar } from '../../compartido/fondoAvatar.js';
 
-/** Las mismas opciones que crearAvatar() y crearAvatarVivo(). */
-const QUIETO = { background: 'circle' };
-const VIVO = { background: 'circle', animate: 'always' };
+/**
+ * Las mismas opciones que crearAvatar() y crearAvatarVivo(). Sin el círculo
+ * de blobatar desde D-76: el fondo lo pone el CSS de .avatar.
+ */
+const QUIETO = {};
+const VIVO = { animate: 'always' };
 
 const SEMILLAS = Array.from({ length: 500 }, () => randomBytes(16).toString('hex'));
 
@@ -26,9 +30,20 @@ describe('blobatar con nuestras semillas', () => {
 
   it('esta semilla da siempre este dibujo: si cambia, cambian los avatares de todo el mundo', () => {
     // Pasaría al subir de versión mayor de blobatar (o al cambiar las
-    // opciones). Solo se toca a propósito, avisando en D-52.
+    // opciones). Solo se toca a propósito, avisando en D-52. Tocado en D-76
+    // al quitar el círculo: el blob y los ojos son los mismos.
     const svg = blobatar('00000000000000000000000000000000', QUIETO);
-    assert.equal(createHash('sha256').update(svg).digest('hex'), 'b58ae3cc565835ccfe7a0434ca2960ea88026ae19f013a765e8ecc60b0f690df');
+    assert.equal(createHash('sha256').update(svg).digest('hex'), 'd32c6d34e1052f6fa40114b8bde2162905ab86b6004286c36392db5bd5f16b3a');
+  });
+
+  it('sin el círculo, el dibujo de cada semilla es el mismo que con él (D-76)', () => {
+    for (const semilla of SEMILLAS.slice(0, 100)) {
+      const conCirculo = _parts(semilla, { ...VIVO, background: 'circle' });
+      const sinCirculo = _parts(semilla, VIVO);
+      assert.equal(sinCirculo.bg, undefined);
+      assert.equal(sinCirculo.inner, conCirculo.inner);
+      assert.deepEqual(sinCirculo.vars, conCirculo.vars);
+    }
   });
 
   it('la misma semilla da el mismo dibujo, y semillas distintas casi siempre dibujos distintos', () => {
@@ -58,6 +73,53 @@ describe('blobatar con nuestras semillas', () => {
         }
       }
     }
+  });
+});
+
+describe('el fondo del avatar: mostaza o cielo (D-76)', () => {
+  it('el color del cuerpo es el primer fill="#rrggbb", en el vivo y en el quieto', () => {
+    for (const semilla of SEMILLAS) {
+      const vivo = _parts(semilla, VIVO).inner.match(/fill="(#[0-9a-f]{6})"/i)?.[1];
+      const quieto = blobatar(semilla, QUIETO).match(/fill="(#[0-9a-f]{6})"/i)?.[1];
+      assert.ok(vivo, `sin color en ${semilla}`);
+      assert.equal(quieto, vivo);
+    }
+  });
+
+  it('un blob como la mostaza va sobre cielo, y uno como el cielo, sobre mostaza', () => {
+    assert.equal(fondoAvatar('#f5d38f'), 'cielo');
+    assert.equal(fondoAvatar('#808000'), 'cielo'); // oliva, como el de Lucía
+    assert.equal(fondoAvatar('#8fb3c9'), 'mostaza');
+    assert.equal(fondoAvatar('#ff9fd6'), 'mostaza'); // rosa
+  });
+
+  it('si el color no se entiende, mostaza', () => {
+    assert.equal(fondoAvatar(''), 'mostaza');
+    assert.equal(fondoAvatar('red'), 'mostaza');
+    assert.equal(fondoAvatar('#abc'), 'mostaza');
+  });
+
+  it('sale de todo: con nuestras semillas, unos van sobre cielo y otros sobre mostaza', () => {
+    const cuantos = { mostaza: 0, cielo: 0 };
+    for (const semilla of SEMILLAS) cuantos[fondoAvatar(_parts(semilla, VIVO).inner.match(/fill="(#[0-9a-f]{6})"/i)[1])]++;
+    assert.ok(cuantos.cielo > SEMILLAS.length * 0.2 && cuantos.mostaza > SEMILLAS.length * 0.4, JSON.stringify(cuantos));
+  });
+
+  it('los blobs muy oscuros (en modo oscuro, sobre arena) son pocos, y los claros no lo son', () => {
+    assert.equal(esBlobOscuro('#1f3a2e'), true); // verde botella
+    assert.equal(esBlobOscuro('#3b2a20'), true); // marrón oscuro
+    assert.equal(esBlobOscuro('#00bec7'), false);
+    assert.equal(esBlobOscuro('#f5d38f'), false);
+    assert.equal(esBlobOscuro('no'), false);
+    const oscuros = SEMILLAS.filter((semilla) => esBlobOscuro(_parts(semilla, VIVO).inner.match(/fill="(#[0-9a-f]{6})"/i)[1]));
+    assert.ok(oscuros.length > 0 && oscuros.length < SEMILLAS.length * 0.15, `${oscuros.length} oscuros`);
+  });
+
+  it('los dos fondos son los de tokens.css (--color-dibujo y --color-avatar-2, en claro)', () => {
+    const tokens = readFileSync(new URL('../../web/css/tokens.css', import.meta.url), 'utf8');
+    const primero = (nombre) => tokens.match(new RegExp(`${nombre}:\\s*(#[0-9a-f]{6})`, 'i'))[1].toLowerCase();
+    assert.equal(primero('--color-dibujo'), FONDOS_AVATAR.mostaza);
+    assert.equal(primero('--color-avatar-2'), FONDOS_AVATAR.cielo);
   });
 });
 

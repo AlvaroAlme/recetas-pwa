@@ -124,10 +124,12 @@
 }
 /* Mientras llega mi avatar, un círculo del mismo tamaño (la cabecera no salta). */
 .cabecera__hueco-avatar {
+  box-sizing: border-box;
   width: 32px;
   height: 32px;
+  border: 1.5px solid var(--color-linea);
   border-radius: 50%;
-  background: var(--color-superficie-2);
+  background: var(--color-dibujo);
 }
 /* Botón con un icono solo (D-55): 44 x 44 para el dedo, icono de 24. El
    nombre lo lleva en aria-label. */
@@ -1687,10 +1689,10 @@ input:focus-visible + .chip {
   justify-content: center;
   width: 108px;
   height: 108px;
-  border: 2px dashed var(--color-borde);
+  border: var(--grosor-linea) dashed var(--color-linea);
   border-radius: 50%;
-  background: var(--color-superficie-2);
-  color: var(--color-texto-tenue);
+  background: var(--color-dibujo);
+  color: var(--color-sobre-dibujo);
   font-family: var(--fuente-titulos);
   font-size: calc(48rem / 17);
   font-weight: var(--peso-titulo);
@@ -2532,9 +2534,35 @@ label.tarjeta-chat__hueco .casilla__entrada {
 /* ============ Avatar (D-52) ============ */
 
 /* El dibujo es de blobatar; aquí solo el tamaño y que no se aplaste. */
+/* El avatar (D-76) con el estilo de la app: el círculo de fondo mostaza
+   clara (en oscuro, azul), como los dibujos de las listas, la línea y la
+   sombra dura. border-box: la línea va por dentro de los px del avatar y el
+   dibujo encoge un poco, así nada de alrededor se mueve. */
 .avatar {
   display: block;
   flex-shrink: 0;
+  box-sizing: border-box;
+  border: var(--grosor-linea) solid var(--color-linea);
+  border-radius: 50%;
+  --fondo-avatar: var(--color-dibujo);
+  background: var(--fondo-avatar);
+  box-shadow: var(--sombra-dura-s);
+}
+/* El blob se ve mejor sobre cielo (avatar.js con fondoAvatar). Cambio la
+   variable y no el background: así .avatar--oscuro la usa de respaldo. */
+.avatar--cielo {
+  --fondo-avatar: var(--color-avatar-2);
+}
+/* Blob muy oscuro (esBlobOscuro): en modo oscuro, sobre arena. En claro
+   --color-avatar-oscuro no existe y se queda con su fondo. */
+.avatar--oscuro {
+  background: var(--color-avatar-oscuro, var(--fondo-avatar));
+}
+/* A 24 y 32 px (Hogar y la cabecera), la línea fina y sin sombra: si no,
+   se comen el dibujo. En la cabecera, además, ya la lleva la píldora. */
+.avatar--pequeno {
+  border-width: 1.5px;
+  box-shadow: none;
 }
 
 /* El avatar vivo mira hacia donde tocas (mirarAlToque en avatar.js): muevo

@@ -137,8 +137,18 @@ la sombra dura, el aire del título de la cabecera, las capturas de la
 landing rehechas (reloj del navegador en el 2026-12-03 con
 `page.clock.setFixedTime`, sin tocar datos ni gastar IA) y axe 0 en las
 40 pantallas, claro y oscuro.
-**Siguiente:** paso 6, desplegar (`5a0a07b`, `be5011d`, `fd47055` y este)
-y probar en el iPhone.
+**Fase 25, paso 6: desplegado** el 2026-12-06 (`app-v82`, `24d2d9f` en
+`main`, sin migraciones) y **fase 25 aprobada** con el "ok" del autor en
+el iPhone.
+En producción: `app-v82` (`24d2d9f` en `main`, migraciones hasta la 014).
+**Avatares al estilo nuevo (D-76): escrito y probado en local**
+(2026-12-06, falta el "ok" del autor en el iPhone; `app-v83`). Se miró
+cambiarlos por dibujos de Gemini, pero blobatar se queda, sin su círculo:
+`.avatar` pinta la línea, la sombra dura y el fondo mostaza clara o cielo
+según el tono del blob (`compartido/fondoAvatar.js`); en oscuro, el azul
+y arena para los muy oscuros; a 24 y 32 px, línea fina y sin sombra.
+353 pruebas.
+**Siguiente:** desplegar `app-v83` y probar los avatares en el iPhone.
 **Pendiente fuera del código:** subir DMARC a `p=quarantine` en Cloudflare
 a partir del 2026-12-09 (D-53) y borrar la regla amplia del firewall del PC
 (SEC-01).

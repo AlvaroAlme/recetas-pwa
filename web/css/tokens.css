@@ -93,6 +93,10 @@
   --color-dibujo: #f5d38f;
   --color-dibujo-2: #8fb3c9;
   --color-sobre-dibujo: #0f2f45;
+  /* El círculo de los avatares (D-76): mostaza clara (--color-dibujo) o,
+     si el blob se pierde sobre ella, cielo. fondoAvatar.js elige con los
+     dos de claro: si cambian, allí también. */
+  --color-avatar-2: #8fb3c9;
   /* RAYOS: los del sol del gorro en los vacíos (D-75), mostaza clara y
      mostaza, como el fondo de la landing. */
   --color-rayo: #f5d38f;
@@ -155,6 +159,14 @@
     --color-dibujo: #24465e;
     --color-dibujo-2: #5c4410;
     --color-sobre-dibujo: #f6ead2;
+    /* En oscuro, los avatares sobre el azul (los dos fondos iguales), y los
+       blobs muy oscuros, que en el azul se perderían, sobre arena (el
+       cielo no: es el color de la línea y de la sombra en oscuro, y el
+       círculo se fundía con ellas). Esta variable solo existe en oscuro:
+       en claro, .avatar--oscuro se queda con su fondo de siempre (el var()
+       de respaldo). */
+    --color-avatar-2: #24465e;
+    --color-avatar-oscuro: #f6ead2;
     /* En oscuro, los rayos en dos azules noche: la mostaza deslumbraría, y
        así el gorro (con sus líneas azul noche) se sigue viendo entero. */
     --color-rayo: #1c2f3e;
