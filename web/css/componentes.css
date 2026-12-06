@@ -42,7 +42,8 @@
   padding-top: env(safe-area-inset-top, 0px);
   padding-inline: max(var(--espacio-l), env(safe-area-inset-left)) max(var(--espacio-l), env(safe-area-inset-right));
   background: var(--color-fondo);
-  border-bottom: 1px solid var(--color-borde);
+  /* La línea de la landing (D-75), abajo. */
+  border-bottom: var(--grosor-linea) solid var(--color-linea);
 }
 .cabecera__interior {
   display: flex;
@@ -79,7 +80,7 @@
   gap: 2px;
   min-height: var(--tactil);
   padding: 5px var(--espacio-xs) 5px 5px;
-  border: 1px solid var(--color-borde);
+  border: var(--grosor-linea) solid var(--color-linea);
   border-radius: var(--radio-pildora);
   /* superficie-2 y no superficie: en oscuro, superficie casi no se distingue del fondo. */
   background: var(--color-superficie-2);
@@ -219,9 +220,9 @@
   padding: 0 var(--espacio-s);
   list-style: none;
   background: var(--color-superficie);
-  border: 1px solid var(--color-borde);
+  border: var(--grosor-linea) solid var(--color-linea);
   border-radius: var(--radio-pildora);
-  box-shadow: var(--sombra-flotante);
+  box-shadow: var(--sombra-dura);
 }
 /* Cada pestaña es una rejilla de dos columnas: el icono y el nombre. La del
    nombre mide 0fr (nada) y, en la activa, 1fr (lo que mide el nombre): así
@@ -354,7 +355,7 @@
     height: 100dvh;
     padding: var(--espacio-l) var(--espacio-s);
     background: var(--color-fondo);
-    border-right: 1px solid var(--color-borde);
+    border-right: var(--grosor-linea) solid var(--color-linea);
     pointer-events: auto;
   }
   .navegacion ul {
@@ -398,7 +399,7 @@
   width: 100%;
   min-height: calc(var(--tactil) + 4px);
   padding: var(--espacio-s) var(--espacio-l);
-  border: 1.5px solid transparent;
+  border: var(--grosor-linea) solid transparent;
   border-radius: var(--radio-l);
   font-weight: var(--peso-fuerte);
   text-align: center;
@@ -410,14 +411,28 @@
 .boton:active {
   transform: scale(0.97);
 }
+/* Con borde y sombra dura (D-75). El principal, con su propia sombra: la de
+   la línea sería de su mismo color y no se vería. */
 .boton--primario {
   background: var(--color-primario);
+  border-color: var(--color-borde-principal);
   color: var(--color-sobre-primario);
+  box-shadow: var(--sombra-principal);
 }
 .boton--secundario {
-  background: transparent;
-  border-color: var(--color-primario);
+  background: var(--color-superficie);
+  border-color: var(--color-linea);
   color: var(--color-primario-texto);
+  box-shadow: var(--sombra-dura-s);
+}
+/* Al pulsar, se hunde en su sombra (D-75): se mueve lo que mide la sombra y
+   la sombra se quita. Sin transición: es un golpe, como una tecla. La
+   sombra cambia sin animarse (excepción pequeña a D-56, solo aquí). */
+.boton--primario:not([disabled], [aria-disabled='true']):active,
+.boton--secundario:not([disabled], [aria-disabled='true']):active {
+  transform: translate(var(--desplaza-sombra-s), var(--desplaza-sombra-s));
+  box-shadow: none;
+  transition: none;
 }
 .boton--fantasma {
   min-height: var(--tactil);
@@ -485,7 +500,7 @@
   align-items: center;
   min-height: var(--tactil);
   padding: 0 var(--espacio-l);
-  border: 1px solid var(--color-borde-control);
+  border: var(--grosor-linea) solid var(--color-linea);
   border-radius: var(--radio-pildora);
   cursor: pointer;
   user-select: none;
@@ -495,9 +510,10 @@
    distingue del botón principal, que es marino lleno. */
 input:checked + .chip {
   background: var(--color-tinte);
-  border-color: var(--color-primario);
+  border-color: var(--color-linea);
   color: var(--color-sobre-tinte);
   font-weight: var(--peso-fuerte);
+  box-shadow: var(--sombra-dura-s);
 }
 input:focus-visible + .chip {
   outline: var(--foco);
@@ -537,12 +553,12 @@ input:focus-visible + .chip {
    dice "Caducado", "Hoy"…). */
 .chip--peligro {
   background: var(--color-fondo-caducado);
-  border-color: var(--color-borde-caducado);
+  border-color: var(--color-caducado);
   color: var(--color-caducado);
 }
 .chip--aviso {
   background: var(--color-fondo-pronto);
-  border-color: var(--color-borde-pronto);
+  border-color: var(--color-pronto);
   color: var(--color-pronto);
 }
 /* Una fila de chips que se desliza de lado (D-64; como la de Recetas, D-63):
@@ -621,10 +637,10 @@ input:focus-visible + .chip {
   min-width: 13rem;
   margin: 0;
   padding: var(--espacio-s) var(--espacio-l);
-  border: 1px solid var(--color-borde);
+  border: var(--grosor-linea) solid var(--color-linea);
   border-radius: var(--radio-m);
   background: var(--color-superficie);
-  box-shadow: var(--sombra-flotante);
+  box-shadow: var(--sombra-dura);
 }
 .menu-filtro__menu[hidden] {
   display: none;
@@ -695,9 +711,9 @@ input:focus-visible + .chip {
   list-style: none;
   overflow: hidden;
   background: var(--color-superficie);
-  border: 1px solid var(--color-borde);
+  border: var(--grosor-linea) solid var(--color-linea);
   border-radius: var(--radio-m);
-  box-shadow: var(--sombra-1);
+  box-shadow: var(--sombra-dura);
 }
 .fila {
   display: flex;
@@ -705,7 +721,8 @@ input:focus-visible + .chip {
   gap: var(--espacio-m);
   min-height: 60px;
   padding: var(--espacio-s) var(--espacio-l);
-  border-bottom: 1px solid var(--color-borde);
+  /* Entre filas, la línea al 25 %: separa sin pesar tanto como el borde. */
+  border-bottom: 1px solid color-mix(in oklab, var(--color-linea) 25%, transparent);
   color: var(--color-texto);
   text-decoration: none;
   transition: background-color var(--duracion-rapida) ease-out;
@@ -787,14 +804,14 @@ input:focus-visible + .chip {
   /* Reloj: queda poco. */
   --icono-estado: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='6' cy='6' r='4.6'/%3E%3Cpath d='M6 3.4V6l1.7 1.1'/%3E%3C/svg%3E");
   background: var(--color-fondo-pronto);
-  border: 1px solid var(--color-borde-pronto);
+  border: 1.5px solid var(--color-pronto);
   color: var(--color-pronto);
 }
 .fila__subtitulo.tono--peligro {
   /* Aspa: caducado. */
   --icono-estado: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M3 3l6 6M9 3l-6 6'/%3E%3C/svg%3E");
   background: var(--color-fondo-caducado);
-  border: 1px solid var(--color-borde-caducado);
+  border: 1.5px solid var(--color-caducado);
   color: var(--color-caducado);
 }
 
@@ -849,18 +866,21 @@ input:focus-visible + .chip {
    solo apenas se distingue. */
 .aviso--error {
   background: var(--color-fondo-peligro);
-  border: 1px solid var(--color-borde-peligro);
+  border: var(--grosor-linea) solid var(--color-peligro);
   color: var(--color-peligro);
+  box-shadow: var(--desplaza-sombra-s) var(--desplaza-sombra-s) 0 var(--color-peligro);
 }
 .aviso--aviso {
   background: var(--color-fondo-aviso);
-  border: 1px solid var(--color-borde-aviso);
+  border: var(--grosor-linea) solid var(--color-aviso);
   color: var(--color-aviso);
+  box-shadow: var(--desplaza-sombra-s) var(--desplaza-sombra-s) 0 var(--color-aviso);
 }
 .aviso--exito {
   background: var(--color-fondo-exito);
-  border: 1px solid var(--color-borde-exito);
+  border: var(--grosor-linea) solid var(--color-exito);
   color: var(--color-exito);
+  box-shadow: var(--desplaza-sombra-s) var(--desplaza-sombra-s) 0 var(--color-exito);
 }
 /* El "✓" de un aviso de éxito hace un "pop" al aparecer (D-56). Es un
    <span> aparte (crearAviso) y va en inline-block para poder escalarlo. */
@@ -894,7 +914,7 @@ input:focus-visible + .chip {
   width: 100%;
   /* Arriba dejo sitio para la etiqueta cuando sube. */
   padding: calc(var(--texto-pequeno) * var(--linea-pequeno) + var(--espacio-s)) var(--espacio-m) var(--espacio-s);
-  border: 1px solid var(--color-borde-control);
+  border: var(--grosor-linea) solid var(--color-linea);
   border-radius: var(--radio-s);
   /* Blanco sobre el papel: el campo se ve como un hueco donde escribir. */
   background: var(--color-superficie);
@@ -1068,9 +1088,9 @@ input:focus-visible + .chip {
   overflow-y: auto;
   list-style: none;
   background: var(--color-superficie);
-  border: 1px solid var(--color-borde-control);
+  border: var(--grosor-linea) solid var(--color-linea);
   border-radius: var(--radio-m);
-  box-shadow: var(--sombra-flotante);
+  box-shadow: var(--sombra-dura);
 }
 .sugerencias__opcion {
   display: flex;
@@ -1154,11 +1174,11 @@ input:focus-visible + .chip {
   width: min(440px, calc(100% - 2 * var(--espacio-l)));
   max-width: none;
   padding: var(--espacio-xl);
-  border: 0;
+  border: var(--grosor-linea) solid var(--color-linea);
   border-radius: var(--radio-m);
   background: var(--color-superficie);
   color: var(--color-texto);
-  box-shadow: var(--sombra-flotante);
+  box-shadow: var(--sombra-dura);
 }
 .dialogo::backdrop {
   background: var(--color-velo);
@@ -1361,9 +1381,10 @@ input:focus-visible + .chip {
   flex-direction: column;
   gap: var(--espacio-xs);
   padding: 14px;
-  border: 1px solid var(--color-borde);
+  border: var(--grosor-linea) solid var(--color-linea);
   border-radius: var(--radio-m);
   background: var(--color-superficie);
+  box-shadow: var(--sombra-dura);
 }
 
 /* ============ Inicio (P-32, D-62) ============ */
@@ -1510,7 +1531,6 @@ input:focus-visible + .chip {
 .boton--cocinar {
   width: 100%;
   min-height: 56px;
-  box-shadow: var(--sombra-flotante);
 }
 
 /* ============ Ficha del tupper (P-07) ============ */
@@ -2235,8 +2255,11 @@ textarea.campo__entrada {
   align-self: flex-end;
   max-width: 85%;
   padding: var(--espacio-s) var(--espacio-m);
+  border: var(--grosor-linea) solid var(--color-linea);
   border-radius: var(--radio-l);
-  background: var(--color-superficie-2);
+  background: var(--color-tinte);
+  color: var(--color-sobre-tinte);
+  box-shadow: var(--sombra-dura-s);
 }
 /* La IA escribe con saltos de línea (y sin Markdown): los respeto. */
 .mensaje__texto {
@@ -2719,9 +2742,9 @@ html[data-sentido='pestana']::view-transition-new(root) {
   flex-direction: column;
   overflow: hidden;
   background: var(--color-superficie);
-  border: 1px solid var(--color-borde);
+  border: var(--grosor-linea) solid var(--color-linea);
   border-radius: var(--radio-m);
-  box-shadow: var(--sombra-1);
+  box-shadow: var(--sombra-dura);
   color: var(--color-texto);
   text-decoration: none;
   transition: background-color var(--duracion-rapida) ease-out;
@@ -2744,8 +2767,11 @@ html[data-sentido='pestana']::view-transition-new(root) {
   font-size: var(--texto-secundario);
   line-height: var(--linea-secundario);
 }
+/* Es un enlace: al pulsar se hunde en su sombra, como los botones (D-75). */
 .tarjeta-foto:active {
   background: var(--color-superficie-2);
+  transform: translate(var(--desplaza-sombra), var(--desplaza-sombra));
+  box-shadow: none;
 }
 @media (hover: hover) {
   .tarjeta-foto:hover {

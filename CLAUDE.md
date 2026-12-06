@@ -101,7 +101,26 @@ aprobados al cerrar.
   `x4/`); créditos en `docs/creditos-fotos.md`. Las capturas, de la cuenta
   de Lucía con `herramientas/capturasLanding.js`.
 En producción: `app-v77` (`f85c8d1` en `main`, migraciones hasta la 014).
-**Siguiente:** nada en marcha; la próxima fase la decide el autor.
+**Versión 4 (D-75): empieza** el 2026-12-06 con la **fase 25, rediseño
+v4** (el estilo retro de la landing en toda la app). **Paso 1 hecho**
+(2026-12-06), con una maqueta de la app de verdad (artefacto privado
+"Stockpot · Rediseño v4 de la app"): los componentes comunes (tokens y
+`componentes.css`), "Como la landing" (borde de 2,5 px y sombra dura de
+4 px, 3 px en botones), oscuro de verdad (línea y sombra en cielo), botón
+principal con sombra cielo (en oscuro, arena), al pulsar se hunde en su
+sombra (excepción pequeña a D-56) y el gorro en los vacíos y como cara de
+cada respuesta del Ayudante, y la olla en Bienvenida.
+**Fase 25, paso 2: hecho** (2026-12-06): `web/img/personajes/`
+(`gorro-saluda`, `gorro-cara` y `olla`, unos 67 KB) con
+`ilustraciones-originales/personajes.py` (no se sube), que parte de las
+WebP de la landing; en oscuro el gorro necesitará un contorno claro.
+**Fase 25, paso 3: escrito y probado en local** (2026-12-06, falta el
+"ok" del autor; `app-v78`): tokens de la línea y la sombra dura en
+`tokens.css` (las sombras en el bloque de colores: el `var()` se resuelve
+en `:root`) y aplicados en `componentes.css` a los componentes comunes; al
+pulsar, se hunden en su sombra. axe 0 en 10 pantallas, claro y oscuro.
+**Siguiente:** paso 4, los personajes en los vacíos, el Ayudante y
+Bienvenida.
 **Pendiente fuera del código:** subir DMARC a `p=quarantine` en Cloudflare
 a partir del 2026-12-09 (D-53) y borrar la regla amplia del firewall del PC
 (SEC-01).

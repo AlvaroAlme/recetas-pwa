@@ -75,3 +75,15 @@ no tener derechos de autor).
 | `cocina-mesa.webp` | La mesa recortada de la cocina, para tapar al gorro | `cocina.jpg` | Recorte con `preparar.py` |
 | `gorro-saluda.webp`, `gorro-anda1.webp`, `gorro-anda2.webp`, `gorro-espinacas.webp` | Las cuatro posturas del gorro | `gorro-posturas.jpg` | Gemini, con una edición (el segundo paso de andar) |
 | `olla-personaje.webp` | La olla con la tapa flotando | `olla.jpg` | Gemini (la nube de vapor, borrada con `preparar.py`) |
+
+### Los personajes en la app (fase 25, D-75)
+Los mismos dibujos, en pequeño, en `web/img/personajes/`: salen de las WebP
+de la landing con `ilustraciones-originales/personajes.py` (no se sube), al
+triple de lo que miden en la pantalla. Son de las mismas originales de
+Gemini: si cambia una de arriba, se rehacen estas.
+
+| Archivo | Qué es | Sale de | Dónde |
+|---|---|---|---|
+| `gorro-saluda.webp` | El gorro entero saludando (330 px de ancho) | `landing/gorro-saluda.webp` | Estados vacíos |
+| `gorro-cara.webp` | El gorro sin las piernas, en un cuadrado transparente (144 px) | `landing/gorro-saluda.webp` | La cara de cada respuesta del Ayudante |
+| `olla.webp` | La olla con la tapa, sin las motas del vapor (360 px de ancho) | `landing/olla-personaje.webp` | Bienvenida |

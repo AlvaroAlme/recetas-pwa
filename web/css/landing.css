@@ -306,15 +306,16 @@ html.landing-encaja {
   margin-top: -100svh;
 }
 
-/* Las tarjetas son de la app (claro y oscuro); lo retro es solo la escena. */
+/* Las tarjetas son de la app (claro y oscuro): desde D-75, con su línea y
+   su sombra dura. */
 .landing__tarjeta {
   width: 100%;
   max-width: 440px;
   padding: var(--espacio-l);
-  border: 1px solid var(--color-borde);
+  border: var(--grosor-linea) solid var(--color-linea);
   border-radius: 20px;
   background: var(--color-superficie);
-  box-shadow: 0 12px 30px rgb(0 0 0 / 0.18);
+  box-shadow: var(--sombra-dura);
 }
 
 .landing__marca {
@@ -691,6 +692,14 @@ html.landing-encaja {
   --color-primario-texto: #0f2f45;
   --color-sobre-primario: #fffbf3;
   --color-tinte: #a3121b;
+  /* La línea y el botón principal de la app (D-75), como en el claro. */
+  --color-linea: #0f2f45;
+  --color-borde-principal: #0f2f45;
+  --color-sombra-principal: #8fb3c9;
+  /* Las sombras se calculan en :root (con la línea de su modo): aquí las
+     vuelvo a escribir con la de esta tarjeta. */
+  --sombra-dura-s: var(--desplaza-sombra-s) var(--desplaza-sombra-s) 0 #0f2f45;
+  --sombra-principal: var(--desplaza-sombra-s) var(--desplaza-sombra-s) 0 #8fb3c9;
   border: 2.5px solid #0f2f45;
   border-radius: 16px;
   background: #fffbf3;

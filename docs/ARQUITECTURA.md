@@ -2427,6 +2427,111 @@ final.
 - los créditos de las imágenes apuntados;
 - axe sin problemas en claro y en oscuro, y sin errores de CSP.
 
+### Versión 4 — Plan de fases (D-75)
+Empieza el 2026-12-06, con la Versión 3 y la landing (fase 24) cerradas.
+La primera fase es el rediseño de la app con el estilo de la landing; luego
+podrán entrar otras ideas del autor. Siguen las reglas de la Versión 2
+(D-60): paso 1 con las preguntas y su D-xx, paquetes solo preguntando, y
+cada fase cierra con `sw.js`, desplegar, iPhone y axe en lo nuevo.
+
+### Fase 25 — Rediseño v4: el estilo retro de la landing en toda la app (D-75, sin IA)
+- Pedida por el autor el 2026-12-06: que la app se parezca a la landing.
+  Los colores ya son los de v4 (D-59, `docs/marca.md`); lo que solo tenía
+  la landing es el **estilo**: borde grueso azul noche, sombra dura sin
+  desenfoque, Fraunces en los títulos y los personajes.
+- **Alcance: los componentes comunes.** Tokens nuevos en `tokens.css` y
+  las reglas de `componentes.css` (listas, tarjetas, botones, chips,
+  campos, cabecera, barra de pestañas, diálogos, avisos, burbujas del
+  chat): todas las pantallas cambian a la vez, sin repasarlas una a una
+  (solo se arregla lo que se rompa).
+- **Intensidad "Como la landing":** borde de 2,5 px y sombra dura de
+  4 px (3 px en botones y chips elegidos), como las tarjetas de
+  "Instálala".
+- **Oscuro de verdad:** las superficies siguen azul noche; el borde y la
+  sombra dura van en azul cielo `#8fb3c9` (no las tarjetas crema de la
+  landing, que deslumbrarían en la app de uso diario).
+- **El botón principal:** su sombra no puede ser de su color (no se vería):
+  en claro, azul noche con sombra cielo; en oscuro, cielo con borde azul
+  noche y sombra arena.
+- **Al pulsar, se hunde en su sombra:** `translate()` hacia la sombra y la
+  sombra se quita, sin animar la sombra. Excepción pequeña a D-56
+  (`box-shadow` no es `transform` ni `opacity`), solo en esto.
+- **Personajes:** el gorro saluda en los estados vacíos (inventario,
+  lista…) y es la **cara de cada respuesta** del Ayudante (unos 32 px,
+  junto a cada mensaje suyo); la olla, en Bienvenida. Recortes pequeños en
+  WebP de las ilustraciones de la landing, en la caché la primera vez que
+  se ven, como en la landing.
+- Pasos: 1 la decisión (D-75, con la maqueta); 2 los recortes del gorro y
+  de la olla (`preparar.py`); 3 tokens y `componentes.css` (y el gesto de
+  pulsar); 4 los personajes en los vacíos, el Ayudante y Bienvenida; 5
+  repaso de las pantallas con estilos propios, axe en todas (claro y
+  oscuro, 375 px) y `sw.js`; 6 desplegar e iPhone.
+- **Paso 1, hecho el 2026-12-06:** preguntas contestadas viendo la maqueta
+  (artefacto privado "Stockpot · Rediseño v4 de la app"): la app de verdad
+  con la cuenta de Lucía a 375 px y un CSS de prueba encima, en tres
+  versiones ("Ahora", "Suave" de 1,5 y 2 px, y "Como la landing") y en
+  claro y oscuro, con 6 pantallas (Inicio, Inventario, Nuevo producto,
+  Ayudante, el inventario vacío y el aviso de privacidad).
+- **Paso 2, hecho el 2026-12-06** (lo escribió Claude a petición del
+  autor): `ilustraciones-originales/personajes.py` (no se sube, como
+  `preparar.py`) parte de las WebP de la landing, que ya están sin fondo, y
+  deja en `web/img/personajes/` tres imágenes al triple de lo que medirán
+  (el iPhone tiene 3 píxeles por punto): `gorro-saluda.webp` (330 px de
+  ancho, para 110 en los vacíos), `gorro-cara.webp` (144 × 144, para 32 a
+  48 px: el gorro sin las piernas en un cuadrado transparente, porque la
+  cara sola no se lee a 32 px; el círculo de detrás lo pondrá el CSS, que
+  cambia con el modo) y `olla.webp` (360 px, para 120 en Bienvenida, sin
+  las motas del vapor que quedaban). Unos 67 KB las tres. Créditos en
+  `docs/creditos-fotos.md`. **Para el paso 4:** en oscuro, las líneas azul
+  noche y las piernas del gorro casi desaparecen sobre el fondo: hará falta
+  un contorno claro (con `filter: drop-shadow()` en el CSS) o un círculo
+  detrás.
+- **Paso 3, escrito y probado en local el 2026-12-06** (lo escribió Claude
+  a petición del autor; falta su "ok"):
+  - `tokens.css`: `--color-linea` (azul noche; cielo en oscuro),
+    `--color-borde-principal` y `--color-sombra-principal` (el botón
+    principal), `--grosor-linea` (2,5 px), `--desplaza-sombra` (4 px) y
+    `--desplaza-sombra-s` (3 px), y las sombras `--sombra-dura`,
+    `--sombra-dura-s` y `--sombra-principal`. Las sombras van en el bloque
+    de colores: un `var()` dentro de una variable se resuelve donde se
+    declara (en `:root`), y ahí el oscuro ya cambió la línea. Radios:
+    `--radio-s` 10 px y `--radio-m` 14 px;
+  - `componentes.css`: la línea y la sombra dura en la cabecera (la línea
+    abajo), el botón de Perfil, la barra de pestañas (y la lateral del
+    ordenador), los botones principal y secundario, los chips (el elegido
+    con sombra; los de caducidad, con el borde de su estado), el menú del
+    filtro, las listas (entre filas, la línea al 25 %), los campos, el
+    autocompletar, el diálogo, las tarjetas, la tarjeta con foto, los
+    avisos (borde y sombra del color de su estado), las etiquetas de
+    caducidad (borde de 1,5 px de su estado) y tu burbuja del chat (tinte
+    con borde y sombra). Al pulsar, botones y tarjeta con foto se hunden
+    en su sombra (`translate()` y `box-shadow: none`, sin transición);
+  - `landing.css`: `.landing__retro` vuelve a escribir la línea y las
+    sombras con el azul noche (las del `:root` ya traen las del modo), y
+    `.landing__tarjeta`, que es "de la app", lleva su línea y su sombra
+    dura;
+  - `sw.js` en `app-v78`;
+  - probado: 346 pruebas; Playwright a 375 px en claro y oscuro (Inicio,
+    Inventario, Nuevo producto, Lista, Recetas, Semana, Perfil, Ayudante,
+    Temporada y la landing), axe 0 en todas; a 320 px nada se sale.
+  - **para el paso 5:** las reglas de pantallas sueltas (`invitar__tarjeta`,
+    `inicio__cifra`, `cocinando__paso`, `raciones`, `linea-lista`,
+    `tick-guardado__tarjeta`) siguen con el borde fino; y las capturas de
+    la landing (Lucía) habrá que rehacerlas con el estilo nuevo.
+
+**Hecho cuando:**
+- listas, tarjetas, botones, chips, campos, cabecera, barra y diálogos
+  llevan el borde de 2,5 px y la sombra dura (azul noche en claro, cielo en
+  oscuro) en todas las pantallas, sin tocar cada pantalla;
+- al pulsar, botones y tarjetas pulsables se hunden en su sombra; con
+  "Reducir movimiento" también (no es una animación);
+- el gorro sale en los vacíos y junto a cada respuesta del Ayudante, y la
+  olla en Bienvenida, decorativos (`alt=""`);
+- los textos y los bordes que delimitan mantienen su contraste (texto
+  4,5:1, bordes de control 3:1) y axe da 0 en todas las pantallas, en
+  claro y en oscuro;
+- nada se sale de la pantalla a 320 px por el grosor nuevo.
+
 ---
 
 ## 11. Registro de decisiones
@@ -2507,6 +2612,7 @@ final.
 | D-72 | 2026-12-03 | El Ayudante no escribe el id de las recetas (arreglo; sin cambiar D-51) | **Lo que pasaba:** en desarrollo, a "¿Qué hago para cenar con lo que tengo?" contestó "…la crema de calabaza y espinacas, que ya tienes guardada (receta 39)…": el `id` le llegaba en el resultado de `leer_recetas` (y `leer_semana` pasaba igual las recetas del cuadrante como `{ id, nombre }`), y como nada decía que era interno, lo citaba. **Arreglo (opción A, elegida por el autor):** solo cambia **lo que devuelven** las herramientas, no las instrucciones ni las definiciones. `resumirRecetas()` da el id como **`recetaId`** (el mismo nombre que en `proponer_huecos`) y añade delante `nota: NOTA_RECETA_ID` ("recetaId es un dato interno: úsalo solo en proponer_huecos y no lo escribas nunca en tu respuesta."); `resumirSemana()` da la receta de un hueco como `{ recetaId, nombre }` y la misma nota, solo si alguna comida es una receta guardada. Los resultados viejos del historial no se tocan (se reenvían tal cual) | Cambiar las instrucciones o la descripción de una herramienta contradecía D-51 y costaba la caché de las conversaciones abiertas (con `drop_block`, D-64, no se rompían). Cambiar lo que devuelve una herramienta no cambia el prefijo de lo ya guardado: no hay excepción a D-51 ni se pierde nada. Ya había un texto del servidor en ese resultado (`aviso`, "solo ves las N más recientes"). Borrar "(receta 39)" del texto al pintarlo se descartó: el streaming llega a trozos, se puede escribir de muchas formas y el historial seguiría llevándolo. No es seguro al 100 %: si vuelve a salir, la siguiente opción es la descripción de `leer_recetas` (otra excepción a D-51, como D-64) |
 | D-73 | 2026-12-04 | La portada de la landing es una nevera con scroll (fase 24; cambia la composición A de D-71) | **La nevera es la portada y la explicación:** sustituye a la cabecera con el iPhone y a la sección "Cómo funciona" (no se repite nada). Cerrada, con "Tu cocina, bajo control" y los botones; al bajar, **la puerta se abre girando sobre la bisagra** (`rotateY` con perspectiva, dos caras: por fuera azul con el tirador y los imanes, por dentro sus baldas y el menú de la semana) y **la cámara va de producto en producto** (zoom con `transform`), cada uno con su texto y la captura real de esa parte en un iPhone pequeño. **5 productos:** 1 huevos y ticket, "Apunta lo que compras" (Nuevo producto); 2 espinacas con la campana, "Te avisa de lo que caduca" (Usar pronto y el aviso); 3 calabaza y tomate en el cajón, "Cocina con lo que tienes" (Ayudante); 4 el menú por dentro de la puerta, "Planifica la semana" (Semana); 5 **la nevera se cierra** y la cámara va a la lista pegada en la puerta, "Lo que falta, a la lista" (Lista, captura nueva). Al final se aleja: "¿Empezamos?". Ordenador: la nevera fija (`sticky`) a un lado y los textos pasan al otro; móvil: la nevera fija arriba y el texto sube por debajo. Movimiento: la puerta 1 s y la cámara 0,8 s, solo `transform`; si la puerta se abre o se cierra, la cámara espera a que acabe; el paso activo lo dice el IntersectionObserver de la franja central (como en el paso 3); con "Reducir movimiento", sin animar: la nevera abierta (cerrada en la lista), sin zoom y el producto del paso resaltado. Se quedan "Instálala en tu smartphone", el final, las capturas y el trazo (`marcarVisto()`); se quitan los 4 dibujos `paso-*`. | Maquetas animadas vistas por el autor (2026-12-04): la primera puerta (un panel plano al lado) no le gustó; pidió que se viera abrirse y que la lista cerrara el recorrido en la puerta. Enseña la app como una cocina de verdad, sin repetir los pasos. La excepción a D-56 crece (1 s y 0,8 s), pero solo en la landing y con "Reducir movimiento" quieta. |
 | D-74 | 2026-12-04 | La portada de la landing es una cocina ilustrada con el Ayudante andando (fase 24; sustituye a la nevera de D-73) | **Una cocina isométrica sin paredes, estilo ilustración retro:** colores planos, líneas gruesas y finas y sombras de puntos, con la paleta del rediseño v4 (azul noche, arena, cielo, rojo, coral, mostaza). **Imágenes del autor hechas con IA** (Recraft y otras), ampliadas a 2000 px y con el fondo blanco quitado, en capas: la cocina vacía, la portada (la misma cocina con el gorro sentado en la mesa), la mesa recortada (tapa al gorro cuando pasa por detrás), el gorro en 4 posturas (`saluda`, `anda1`, `anda2`, `espinacas`) y la olla. **Personajes:** el Ayudante es **un gorro de cocinero** que te acompaña andando; la olla es Stockpot. **Recorrido con scroll:** la portada se funde con la cocina vacía y la cámara (`translate` y `scale` sobre la imagen, en píxeles de la imagen) va por 5 paradas con el gorro andando hasta cada una y un bocadillo: 1 la encimera, "Apunta lo que compras" ("¡Apuntado!"); 2 la nevera, "Te avisa de lo que caduca" (con las espinacas, "¡Caducan hoy!"); 3 los fogones, "Cocina con lo que tienes" (la olla sale de un salto en el fuego); 4 la mesa, "Planifica la semana"; 5 la vitrina, "Lo que falta, a la lista". Al final, el círculo de las películas antiguas se cierra sobre la olla: "¿Empezamos?". Cada parada, una pantalla de scroll con su tarjeta encima de la escena (abajo en el móvil, a la derecha en el ordenador). El bocadillo va fuera de la cámara (se lee igual con cualquier zoom) y no se sale de la pantalla. Con "Reducir movimiento", la cámara va a cada parada sin recorrido y el gorro no anda. Sigue la excepción a D-56 solo en la landing. **Paso 2 (2026-12-05):** las imágenes se rehacen con Gemini (las de Recraft gratis son de Recraft), con una segunda postura de andar y la portada igual a la cocina salvo el gorro; movimiento "Encaja" (`scroll-snap` solo en el recorrido); cada paso con su captura; las imágenes, en la caché la primera vez que se ven (fuera de `ARCHIVOS`). | El autor quería un estilo propio y reconocible ("colores planos, mezcla de líneas gruesas y finas, sombras a base de puntos"). Tres maquetas en SVG hechas a mano y una con sus imágenes (2026-12-04): la buena es la suya. El vídeo con IA (Higgsfield) no salió en el plan gratuito, y el scroll va al ritmo de quien lee, pesa menos y se puede parar. Un personaje que anda contigo enseña la app como una visita por la cocina, y la nevera de D-73 cabe dentro como una parada. El rediseño de toda la app con el estilo v4 es otra decisión. **Cerrada el 2026-12-06** (`app-v77`), con la fase 24. |
+| D-75 | 2026-12-06 | Rediseño v4 de la app: el estilo retro de la landing (Versión 4, fase 25) | **Componentes comunes** (tokens y `componentes.css`; las pantallas cambian solas). **Intensidad "Como la landing":** borde de 2,5 px y sombra dura de 4 px (3 px en botones y chips elegidos), sin desenfoque. **Oscuro de verdad:** superficies azul noche con el borde y la sombra en azul cielo `#8fb3c9`. **Botón principal:** sombra cielo en claro; en oscuro, borde azul noche y sombra arena. **Al pulsar** se hunde en su sombra (`translate()` y la sombra se quita), excepción pequeña a D-56. **Personajes:** el gorro en los estados vacíos y como cara de cada respuesta del Ayudante; la olla en Bienvenida, recortados de las ilustraciones de la landing. Se abre la Versión 4 con esta fase. | Elección del autor viendo una maqueta con la app de verdad en tres intensidades y en los dos modos. La app y la landing se ven como lo mismo, y el estilo es reconocible. Cambiar solo los componentes comunes lo deja en una fase. El oscuro sigue siendo oscuro: las tarjetas crema deslumbrarían de noche. La sombra del botón principal no puede ser de su color, porque no se vería. El gesto de hundirse es el del estilo retro y no anima nada caro. |
 
 ### 11.2 Propuestas (aceptadas el 2026-10-19 como D-16 a D-26; P-12 pasa a la fase B)
 

@@ -66,6 +66,22 @@
   /* VELO: lo que oscurece la página detrás de un <dialog> (::backdrop),
      con el tono del fondo oscuro. */
   --color-velo: rgb(11 24 34 / 0.5);
+
+  /* LÍNEA (D-75): el estilo de la landing en toda la app. Un borde grueso y
+     una sombra dura (sin desenfoque) del mismo color, que en claro es el
+     azul noche y en oscuro el azul cielo. */
+  --color-linea: #0f2f45;
+  /* El botón principal ya es azul noche: su sombra no puede ser de su color
+     (no se vería). En claro, sombra cielo; su borde, el de la línea. */
+  --color-borde-principal: var(--color-linea);
+  --color-sombra-principal: #8fb3c9;
+  /* Las sombras duras: lo que se desplaza (en tokens de tamaño, abajo) y el
+     color. Van en este bloque (y no con los tamaños) por la misma razón que
+     las de arriba: el var() se resuelve en :root, que en oscuro ya tiene la
+     línea cielo. */
+  --sombra-dura: var(--desplaza-sombra) var(--desplaza-sombra) 0 var(--color-linea);
+  --sombra-dura-s: var(--desplaza-sombra-s) var(--desplaza-sombra-s) 0 var(--color-linea);
+  --sombra-principal: var(--desplaza-sombra-s) var(--desplaza-sombra-s) 0 var(--color-sombra-principal);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -103,6 +119,12 @@
     --sombra-1: none;
     /* Una sombra clara apenas se ve: la hago más intensa. */
     --sombra-flotante: 0 8px 24px rgb(0 0 0 / 0.5);
+
+    /* La línea, en azul cielo (D-75): las superficies siguen azul noche. El
+       botón principal es cielo: borde azul noche y sombra arena. */
+    --color-linea: #8fb3c9;
+    --color-borde-principal: #0f2f45;
+    --color-sombra-principal: #f6ead2;
   }
 }
 
@@ -117,11 +139,19 @@
   --espacio-xxl: 32px;
   --espacio-xxxl: 48px;
 
-  /* RADIO: más contenidos que antes; es una herramienta, no un juguete. */
-  --radio-s: 6px;          /* campos de texto */
-  --radio-m: 10px;         /* tarjetas, filas y <dialog> */
+  /* RADIO: con el borde grueso (D-75), un poco más redondos, como las
+     tarjetas de la landing. */
+  --radio-s: 10px;         /* campos de texto */
+  --radio-m: 14px;         /* tarjetas, filas y <dialog> */
   --radio-l: 14px;         /* botones */
   --radio-pildora: 999px;  /* chips y etiquetas de caducidad */
+
+  /* LÍNEA Y SOMBRA DURA (D-75, "Como la landing"): el grosor del borde y lo
+     que se desplaza la sombra (4 px en bloques; 3 px en botones y chips).
+     Al pulsar, lo pulsado se mueve eso mismo y la sombra se quita. */
+  --grosor-linea: 2.5px;
+  --desplaza-sombra: 4px;
+  --desplaza-sombra-s: 3px;
 
   --tactil: 44px;          /* mínimo de cualquier zona pulsable */
   --ancho-maximo: 640px;   /* el contenido no se estira */

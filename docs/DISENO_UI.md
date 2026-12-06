@@ -201,6 +201,34 @@ Reglas:
 
 ---
 
+### 2.5 Estilo retro de la landing en toda la app (D-75, fase 25)
+Decidido el 2026-12-06 viendo la maqueta "Stockpot · Rediseño v4 de la app"
+(artefacto privado). Escrito en el paso 3 (tokens: `--color-linea`,
+`--grosor-linea`, `--sombra-dura`, `--sombra-dura-s`, `--sombra-principal`);
+los personajes, en el paso 4.
+- **Línea:** borde de **2,5 px** en listas, tarjetas, diálogos, botones,
+  chips, campos, el botón de Perfil y la barra de pestañas; la cabecera,
+  con una línea abajo del mismo grosor. Color: azul noche `#0f2f45` en
+  claro y azul cielo `#8fb3c9` en oscuro (un token nuevo, la "línea"). Los
+  separadores entre filas, la línea al 25 %.
+- **Sombra dura** (sin desenfoque, del color de la línea): **4 px** en
+  listas, tarjetas, diálogos y la barra; **3 px** en botones y en el chip
+  elegido. El **botón principal**, con sombra cielo en claro; en oscuro
+  (botón cielo), borde azul noche y sombra arena. Los avisos, con la
+  sombra del color de su estado.
+- **Radios:** 14 px en tarjetas, listas y botones; 10 px en los campos.
+- **Pulsar:** botones y tarjetas pulsables se hunden en su sombra
+  (`translate()` de lo que mide la sombra y la sombra fuera), sin animar
+  la sombra: excepción pequeña a D-56, solo en esto.
+- **Oscuro:** las superficies siguen azul noche (no las tarjetas crema de
+  la landing).
+- **Personajes:** el gorro (de la landing) saluda en los estados vacíos,
+  encima del título; es la cara de cada respuesta del Ayudante (unos
+  32 px, a la izquierda del mensaje); la olla, en Bienvenida. Decorativos
+  (`alt=""`).
+- Burbuja de tus mensajes en el chat: tinte azul polvo con borde y sombra
+  de 3 px.
+
 ## 3. Componentes
 
 ### 3.1 Cómo se construyen en JavaScript
