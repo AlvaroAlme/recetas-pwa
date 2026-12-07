@@ -35,12 +35,13 @@ export function pantallaPerfilAlimentacion() {
 }
 
 /**
- * Una casilla con su nombre en negrita y la ayuda debajo. Todo va dentro del
- * <label>: se pulsa en cualquier parte y el lector lo lee entero.
- * @param {{ nombre: string, titulo: string, ayuda: string, marcada: boolean }} opciones
+ * Una casilla (o un botón de radio) con su nombre en negrita y la ayuda
+ * debajo. Todo va dentro del <label>: se pulsa en cualquier parte y el
+ * lector lo lee entero.
+ * @param {{ tipo?: 'checkbox' | 'radio', nombre: string, valor?: string, titulo: string, ayuda: string, marcada: boolean }} opciones
  */
-function crearCasilla({ nombre, titulo, ayuda, marcada }) {
-  const entrada = el('input', { class: 'casilla__entrada', type: 'checkbox', name: nombre, checked: marcada });
+function crearCasilla({ tipo = 'checkbox', nombre, valor, titulo, ayuda, marcada }) {
+  const entrada = el('input', { class: 'casilla__entrada', type: tipo, name: nombre, value: valor, checked: marcada });
   const textos = el(
     'span',
     { class: 'casilla__textos' },
@@ -51,8 +52,9 @@ function crearCasilla({ nombre, titulo, ayuda, marcada }) {
 }
 
 /**
- * El formulario: las cuatro dietas en un fieldset y, aparte, "Ocultar lo
- * que no encaje".
+ * El formulario: las cuatro dietas en un fieldset y, aparte, en otro con
+ * su título, qué hago con lo que no encaje. Son dos radios y no una casilla
+ * más, para que no parezca otra dieta: es elegir entre marcarlo u ocultarlo.
  * @param {{ alimentacion?: { dietas: string[], ocultar: boolean } }} usuario
  */
 function crearFormulario(usuario) {
@@ -90,10 +92,20 @@ function crearFormulario(usuario) {
   });
   ajustarVegetariana();
 
+  const marcar = crearCasilla({
+    tipo: 'radio',
+    nombre: 'no-encaja',
+    valor: 'marcar',
+    titulo: 'Marcarlo al final',
+    ayuda: 'Atenuado y con el motivo.',
+    marcada: !actual.ocultar,
+  });
   const ocultar = crearCasilla({
-    nombre: 'ocultar',
-    titulo: 'Ocultar lo que no encaje',
-    ayuda: 'Si no, sale al final y atenuado, con el motivo.',
+    tipo: 'radio',
+    nombre: 'no-encaja',
+    valor: 'ocultar',
+    titulo: 'Ocultarlo',
+    ayuda: 'No sale en Productos de temporada ni en el Recetario típico.',
     marcada: actual.ocultar,
   });
 
@@ -141,7 +153,13 @@ function crearFormulario(usuario) {
       el('legend', { class: 'titulo-seccion' }, 'Tu alimentación'),
       dietas.map(({ casilla }) => casilla)
     ),
-    ocultar.casilla,
+    el(
+      'fieldset',
+      { class: 'alimentacion__grupo' },
+      el('legend', { class: 'titulo-seccion' }, 'Lo que no encaje'),
+      marcar.casilla,
+      ocultar.casilla
+    ),
     el(
       'p',
       { class: 'casilla__ayuda tono--tenue' },

@@ -111,13 +111,15 @@ Entrar y Registro en una tarjeta retro con el gorro asomando
 (`gorro-asoma.webp`, imagen nueva de Gemini) y preferencias alimentarias
 por persona (vegetariana, vegana, sin gluten, sin lactosa; marcar u
 ocultar; migración `016`, así que la de la fase 26 pasa a `017`).
-**Pasos 2 a 5 hechos** (2026-12-07, `app-v86`, sin desplegar): atajos
+**Pasos 2 a 5 hechos** y desplegados (2026-12-07, `app-v86`, `888f724`): atajos
 de caducidad en `lineaTicket.js`; lupa y `?buscar=` en Inventario;
 `tarjetaAcceso.js` con `gorro-asoma.webp`; `compartido/dietas.js` (la
 tabla, "ante la duda, no encaja"), `PATCH /api/yo/alimentacion`, P-37
 (`perfilAlimentacion.js`), `componentes/alimentacion.js` en la temporada
-y las dietas en `bloqueFecha()`. **Siguiente:** paso 6, desplegar y
-probar en el iPhone.
+y las dietas en `bloqueFecha()`. Tras probarlo en el iPhone, el autor
+pidió separar "ocultar" de las dietas: en P-37 va en su propia sección,
+"Lo que no encaje", con dos radios (`app-v87`, sin desplegar).
+**Siguiente:** desplegar `app-v87`, su "ok" en el iPhone y cerrar D-79.
 **Pendiente fuera del código:** subir DMARC a `p=quarantine` en Cloudflare
 a partir del 2026-12-09 (D-53) y borrar la regla amplia del firewall del PC
 (SEC-01).

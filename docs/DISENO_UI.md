@@ -1232,16 +1232,19 @@ Sin barra de pestañas (es una pantalla secundaria). El avatar grande es el **vi
 │  [✓] Sin gluten               │
 │      Para celíacos: …         │
 │  [ ] Sin lactosa              │
-│  [ ] Ocultar lo que no encaje │
-│      Si no, sale al final y   │
-│      atenuado, con el motivo. │
+│  Lo que no encaje             │
+│  (•) Marcarlo al final        │
+│      Atenuado y con el motivo.│
+│  ( ) Ocultarlo                │
+│      No sale en Productos de  │
+│      temporada ni en el …     │
 │  Sin gluten y sin lactosa: …  │
 │  mira siempre la etiqueta.    │
 │───────────────────────────────│
 │  [        Guardar         ]   │
 └──────────────────────────────┘
 ```
-Casillas nativas en un `<fieldset>` con su `<legend>` (regla de diseño: casillas, no interruptores, porque se guarda con un botón). Cada casilla lleva su ayuda debajo, dentro del `<label>` (`.casilla--con-ayuda`). Vegana marca y bloquea vegetariana ("La vegana ya lo incluye."); al desmarcarla, vegetariana vuelve a como estaba. `PATCH /api/yo/alimentacion`; al guardar sale "✓ Guardado." y te quedas (como en Datos personales). Debajo, siempre: "Sin gluten y sin lactosa: lo que dice la app es orientativo. Mira siempre la etiqueta de lo que compras." En Perfil, la fila resume "Vegana y sin gluten" (con " · ocultando lo demás" si ocultas) o "Sin preferencias".
+Las dietas, casillas nativas en un `<fieldset>` con su `<legend>` "Tu alimentación" (regla de diseño: casillas, no interruptores, porque se guarda con un botón). Qué hacer con lo que no encaja es otra decisión y va en otro `<fieldset>`, "Lo que no encaje", con dos radios: "Marcarlo al final" (por defecto) u "Ocultarlo"; así no parece una dieta más (lo pidió el autor tras probarlo, `app-v87`). Cada casilla lleva su ayuda debajo, dentro del `<label>` (`.casilla--con-ayuda`). Vegana marca y bloquea vegetariana ("La vegana ya lo incluye."); al desmarcarla, vegetariana vuelve a como estaba. `PATCH /api/yo/alimentacion`; al guardar sale "✓ Guardado." y te quedas (como en Datos personales). Debajo, siempre: "Sin gluten y sin lactosa: lo que dice la app es orientativo. Mira siempre la etiqueta de lo que compras." En Perfil, la fila resume "Vegana y sin gluten" (con " · ocultando lo demás" si ocultas) o "Sin preferencias".
 
 #### P-22 · Datos personales — `/perfil/datos` · E-2 (D-52)
 ```
@@ -1431,7 +1434,7 @@ Pública; la abre el enlace del correo. Al cargar, `POST /api/auth/confirmar-ema
   - **En la lista** (tenue, sin botón) si ya está apuntado sin tachar;
   - **+ Lista**: un botón (`.boton` secundario pequeño, `aria-label` "Apuntar «Granada» en la lista") que hace `POST /api/lista` y pasa a "En la lista" al momento. Nunca se repite una línea (D-54).
 - Se piden a la vez el inventario y la lista (`Promise.allSettled`); si falla uno, las filas salen sin ese estado y con "+ Lista" (el servidor no repite).
-- **Alimentación (D-79):** lo que no encaja con tus preferencias (`compartido/dietas.js`) sale **al final de su grupo**, atenuado (`.fila--no-encaja`: el nombre en `--color-texto-secundario`, el dibujo al 55 %), con su motivo debajo en pequeño: "Lleva huevo y miel", "Lleva gluten"; en el grupo del pescado, "Es pescado". Sigue teniendo "+ Lista". Arriba, una línea tenue (`.nota-alimentacion`): "Según tu alimentación (vegana y sin gluten), lo que no encaja sale al final. Mira siempre la etiqueta. ‹Cambiar›" (a P-37); con "Ocultar lo que no encaje", no sale y la línea dice "se ocultan 7". Si un grupo se queda vacío, no sale su título.
+- **Alimentación (D-79):** lo que no encaja con tus preferencias (`compartido/dietas.js`) sale **al final de su grupo**, atenuado (`.fila--no-encaja`: el nombre en `--color-texto-secundario`, el dibujo al 55 %), con su motivo debajo en pequeño: "Lleva huevo y miel", "Lleva gluten"; en el grupo del pescado, "Es pescado". Sigue teniendo "+ Lista". Arriba, una línea tenue (`.nota-alimentacion`): "Según tu alimentación (vegana y sin gluten), lo que no encaja sale al final. Mira siempre la etiqueta. ‹Cambiar›" (a P-37); con "Ocultarlo" (P-37), no sale y la línea dice "se ocultan 7". Si un grupo se queda vacío, no sale su título.
 
 #### P-35 · Recetario típico — `/temporada/recetas` · `/temporada/recetas/:clave` · E-2 (fase 19, D-66)
 ```
