@@ -7,7 +7,7 @@ import { borrarCookieSesion, leerCookie, NOMBRE_COOKIE } from '../cookies.js';
 import { ErrorApi } from '../errores.js';
 import * as hogares from '../servicios/hogares.js';
 import * as usuarios from '../servicios/usuarios.js';
-import { leerBorrarCuenta, leerCambioContrasena, leerCambioEmail, leerCambioNombre } from '../validacion/auth.js';
+import { leerAlimentacion, leerBorrarCuenta, leerCambioContrasena, leerCambioEmail, leerCambioNombre } from '../validacion/auth.js';
 import { limiteCambioEmail, limiteContrasena } from '../middlewares/limite.js';
 import * as recuperacion from '../servicios/recuperacion.js';
 import { CUOTA_CHAT_DIARIA, CUOTA_IA_DIARIA } from '../../compartido/constantes.js';
@@ -46,6 +46,13 @@ rutasYo.delete('/', async (req, res) => {
 rutasYo.patch('/', async (req, res) => {
   const nombre = await usuarios.cambiarNombre(req.usuario.id, leerCambioNombre(req.body));
   res.json({ usuario: { ...req.usuario, nombre } });
+});
+
+// PATCH /api/yo/alimentacion: { dietas, ocultar }. Mis preferencias
+// alimentarias (D-79): son mías, no de la casa.
+rutasYo.patch('/alimentacion', async (req, res) => {
+  const alimentacion = await usuarios.cambiarAlimentacion(req.usuario.id, leerAlimentacion(req.body));
+  res.json({ usuario: { ...req.usuario, alimentacion } });
 });
 
 // POST /api/yo/avatar: "Otro avatar", con una semilla nueva.

@@ -3,6 +3,7 @@
  * compartido/validacion.js (D-40): las mismas que usará el formulario.
  */
 import {
+  validarAlimentacion,
   validarCambioContrasena,
   validarCambioEmail,
   validarContrasenaNueva,
@@ -63,6 +64,18 @@ export function leerBorrarCuenta(cuerpo) {
  */
 export function leerCambioNombre(cuerpo) {
   const resultado = validarNombrePersona(cuerpo?.nombre);
+  if (!resultado.ok) throw new ErrorApi(400, 'VALIDACION', REVISA_CAMPOS, { campos: resultado.errores });
+  return resultado.datos;
+}
+
+/**
+ * El cuerpo de "mis preferencias alimentarias" (PATCH /api/yo/alimentacion, D-79): { dietas, ocultar }.
+ * @param {unknown} cuerpo
+ * @returns {{ dietas: string[], ocultar: boolean }}
+ * @throws {ErrorApi} 400 VALIDACION
+ */
+export function leerAlimentacion(cuerpo) {
+  const resultado = validarAlimentacion(cuerpo);
   if (!resultado.ok) throw new ErrorApi(400, 'VALIDACION', REVISA_CAMPOS, { campos: resultado.errores });
   return resultado.datos;
 }

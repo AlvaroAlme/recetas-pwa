@@ -51,21 +51,24 @@ export function crearFoto({ clave, perezosa = false }) {
  *   subtitulo?: string,
  *   nivel?: 'h2' | 'h3',
  *   perezosa?: boolean,
+ *   nota?: string,
  *   onclick?: (evento: MouseEvent) => void
  * }} opciones nivel: el título es un encabezado para que el lector pueda
- *   saltar de tarjeta en tarjeta.
+ *   saltar de tarjeta en tarjeta. nota: por qué no encaja con mi
+ *   alimentación ("Lleva huevo", D-79); con ella, la foto sale atenuada.
  * @returns {HTMLAnchorElement}
  */
-export function crearTarjetaFoto({ href, clave, titulo, subtitulo, nivel = 'h2', perezosa = false, onclick }) {
+export function crearTarjetaFoto({ href, clave, titulo, subtitulo, nivel = 'h2', perezosa = false, nota, onclick }) {
   return el(
     'a',
-    { class: 'tarjeta-foto', href, onclick },
+    { class: nota ? 'tarjeta-foto tarjeta-foto--no-encaja' : 'tarjeta-foto', href, onclick },
     crearFoto({ clave, perezosa }),
     el(
       'span',
       { class: 'tarjeta-foto__textos' },
       el(nivel, { class: 'tarjeta-foto__titulo' }, titulo),
-      subtitulo && el('span', { class: 'tarjeta-foto__subtitulo' }, subtitulo)
+      subtitulo && el('span', { class: 'tarjeta-foto__subtitulo' }, subtitulo),
+      nota && el('span', { class: 'tarjeta-foto__nota' }, nota)
     )
   );
 }

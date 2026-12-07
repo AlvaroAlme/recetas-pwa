@@ -31,6 +31,7 @@ import {
   UBICACIONES,
   UNIDADES,
 } from './constantes.js';
+import { DIETAS } from './dietas.js';
 import { esFechaIso } from './fechas.js';
 
 /**
@@ -331,6 +332,24 @@ export function validarLogin(entrada) {
 }
 
 // ============ Perfil (fase 9, D-52) ============
+
+/**
+ * Comprueba mis preferencias alimentarias (D-79): { dietas, ocultar }. Las
+ * dietas, sin repetir y en el orden de DIETAS; si viene una que no existe,
+ * es un error (no la quito sin decir nada).
+ * @param {unknown} entrada
+ * @returns {{ ok: true, datos: { dietas: string[], ocultar: boolean } } | { ok: false, errores: Record<string, string> }}
+ */
+export function validarAlimentacion(entrada) {
+  const { dietas, ocultar } = /** @type {any} */ (entrada ?? {});
+  const errores = {};
+  if (!Array.isArray(dietas) || dietas.length > DIETAS.length || !dietas.every((dieta) => DIETAS.includes(dieta))) {
+    errores.dietas = 'Elige tus preferencias de la lista.';
+  }
+  if (typeof ocultar !== 'boolean') errores.ocultar = 'Di si quieres ocultar lo que no encaje.';
+  if (Object.keys(errores).length > 0) return { ok: false, errores };
+  return { ok: true, datos: { dietas: DIETAS.filter((dieta) => dietas.includes(dieta)), ocultar } };
+}
 
 /**
  * Comprueba tu nombre (Datos personales). Las mismas reglas que al crear

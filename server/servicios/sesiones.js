@@ -56,7 +56,7 @@ export async function crearSesion(bd, usuarioId) {
  */
 export async function buscarSesion(token) {
   const { rows } = await pool.query(
-    `SELECT u.id, u.email, u.nombre, u.avatar_semilla, m.rol, m.hogar_id
+    `SELECT u.id, u.email, u.nombre, u.avatar_semilla, u.dietas, u.ocultar_no_aptos, m.rol, m.hogar_id
        FROM sesiones s
        JOIN usuarios u ON u.id = s.usuario_id
        JOIN miembros m ON m.usuario_id = u.id
@@ -66,7 +66,15 @@ export async function buscarSesion(token) {
   if (rows.length === 0) return null;
   const fila = rows[0];
   return {
-    usuario: { id: Number(fila.id), email: fila.email, nombre: fila.nombre, rol: fila.rol, avatarSemilla: fila.avatar_semilla },
+    usuario: {
+      id: Number(fila.id),
+      email: fila.email,
+      nombre: fila.nombre,
+      rol: fila.rol,
+      avatarSemilla: fila.avatar_semilla,
+      // D-79: mis preferencias van con la sesión: el chat y GET /api/yo las tienen sin otra consulta.
+      alimentacion: { dietas: fila.dietas, ocultar: fila.ocultar_no_aptos },
+    },
     hogarId: Number(fila.hogar_id),
   };
 }

@@ -11,14 +11,14 @@
  */
 import { api } from './api.js';
 
-/** @type {{ id: number, nombre: string, email: string, avatarSemilla: string } | null} */
+/** @type {{ id: number, nombre: string, email: string, avatarSemilla: string, alimentacion?: { dietas: string[], ocultar: boolean } } | null} */
 let usuario = null;
 /** @type {Promise<typeof usuario> | null} */
 let pidiendo = null;
 
 /**
  * El usuario de la sesión. La primera vez lo pido a la API; luego, el guardado.
- * @returns {Promise<{ id: number, nombre: string, email: string, avatarSemilla: string }>}
+ * @returns {Promise<{ id: number, nombre: string, email: string, avatarSemilla: string, alimentacion?: { dietas: string[], ocultar: boolean } }>}
  * @throws {import('./api.js').ErrorApi} Sin sesión o sin conexión (y sin copia).
  */
 export function usuarioActual() {
@@ -37,7 +37,7 @@ export const usuarioSabido = () => usuario;
 
 /**
  * Lo que me ha devuelto la API al cambiar mi nombre o mi avatar.
- * @param {{ id: number, nombre: string, email: string, avatarSemilla: string }} nuevo
+ * @param {{ id: number, nombre: string, email: string, avatarSemilla: string, alimentacion?: { dietas: string[], ocultar: boolean } }} nuevo
  */
 export function ponerUsuario(nuevo) {
   usuario = nuevo;

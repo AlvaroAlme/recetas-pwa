@@ -2433,6 +2433,9 @@ La primera fase es el rediseño de la app con el estilo de la landing; luego
 podrán entrar otras ideas del autor. Siguen las reglas de la Versión 2
 (D-60): paso 1 con las preguntas y su D-xx, paquetes solo preguntando, y
 cada fase cierra con `sw.js`, desplegar, iPhone y axe en lo nuevo.
+Fases: 25 rediseño v4 (D-75, cerrada), los arreglos del iPhone (D-76 y
+D-77, aprobados), las correcciones antes del lanzamiento (D-79, desde el
+2026-12-07) y 26 lanzamiento (D-78, desde el 2026-12-06; sigue tras D-79).
 
 ### Fase 25 — Rediseño v4: el estilo retro de la landing en toda la app (D-75, sin IA)
 - Pedida por el autor el 2026-12-06: que la app se parezca a la landing.
@@ -2733,6 +2736,170 @@ escribió Claude a petición del autor (`app-v84`, `dab7fb0`, migración
 tupper de casa se puede poner en cualquier hueco y se ve como tupper en
 Semana, en el Plan del día y en Inicio.
 
+### Correcciones antes del lanzamiento (D-79)
+
+Las pidió el autor el 2026-12-07, antes del paso 2 de la fase 26: cuatro
+cosas que echó en falta usando la app. Las escribe Claude a petición del
+autor ("Escríbelo tú y explícamelo"), una por paso.
+
+- **1. Caducidad en el ticket.** En la revisión del ticket (P-08) cada
+  línea no tenía fecha de caducidad, aunque `validarProducto()` y
+  `POST /api/productos/lote` ya la aceptan. Al editar una línea
+  (`lineaTicket.js`) sale "Caducidad (opcional)" (`type="date"`) y debajo
+  tres atajos, "+3 días", "+1 semana" y "+1 mes" (un grupo "Caduca
+  dentro de"), que la ponen contando desde hoy (se puede corregir
+  después). La fila cerrada termina en "· caduca el 14/12/2026" si la
+  tiene. La IA del ticket no la adivina: sigue sin fecha
+  hasta que la persona la pone.
+- **2. Buscador en Inventario.** Una lupa (botón de 44 px con
+  `aria-label` "Buscar", `aria-expanded`) junto a los filtros abre un
+  campo "Buscar en el inventario" (`type="search"`, con el foco puesto y
+  un ✕ que lo vacía y lo cierra). Filtra al escribir, sin red, por
+  nombre: sin mayúsculas ni tildes y por trozos ("lech" encuentra "Leche
+  de avena"). Vale para productos y tuppers, en "Todo" y en "Usar
+  pronto", y se suma a los filtros de ubicación y categoría. Va en la URL
+  (`?buscar=`, con `replaceState` como los filtros) para que al volver de
+  un producto siga puesto, pero no se recuerda al salir de Inventario
+  (`recordarVistaInventario()` no lo guarda). Si no sale nada: "Nada se
+  llama «…»" y el botón para quitar la búsqueda. El total de la cabecera
+  cuenta lo que se ve.
+- **3. Entrar y Registro con el gorro.** El formulario va en una tarjeta
+  al estilo retro (borde de 3 px, sombra dura de 5 px, radio de 16 px)
+  sobre la trama de puntos, con un título ("¡Hola otra vez!" en Entrar,
+  "¡Hola! Crea tu cuenta" en Registro) y el lema. El autor descartó las
+  maquetas con el gorro de pie, con bocadillo y con la olla: el gorro
+  **asoma por detrás de la tarjeta, por la esquina de arriba a la
+  izquierda, con las manos apoyadas en el borde**. La imagen es nueva,
+  de Gemini (el autor, 2026-12-07; fondo magenta), y se prepara como los
+  demás personajes (×4 con Upscayl, `personajes.py`): el gorro y las
+  manos en una WebP sin fondo (`gorro-asoma.webp`); la tarjeta es la de
+  la app, no la del dibujo. Es decorativa (`alt=""`). Recuperar y
+  Contraseña nueva usan la misma tarjeta, sin el gorro.
+- **4. Preferencias alimentarias (por persona).**
+  - Cuatro: **vegetariana** (sin carne ni pescado), **vegana** (nada de
+    origen animal: tampoco huevos, lácteos ni miel; incluye la
+    vegetariana), **sin gluten** (celíaca) y **sin lactosa**. Se eligen
+    en Perfil › "Alimentación" (P-37, `/perfil/alimentacion`), con una
+    casilla más: "Ocultar lo que no encaje".
+  - Migración `016_dietas.sql`: en `usuarios`, `dietas TEXT[] NOT NULL
+    DEFAULT '{}'` (un `CHECK` con las cuatro claves) y `ocultar_no_aptos
+    BOOLEAN NOT NULL DEFAULT false`. `GET /api/yo` las devuelve y `PATCH
+    /api/yo/alimentacion` las cambia (`validarAlimentacion()` en
+    `compartido/validacion.js`). Son de cada persona: Carla puede ser
+    vegana en la casa de Ana.
+  - `compartido/dietas.js`: qué dieta rompe cada ingrediente de las
+    recetas típicas y cada producto de temporada (una tabla escrita a
+    mano, como `temporada.js`; una prueba comprueba que no falta ninguno).
+    **Ante la duda, no encaja** (el chorizo y la morcilla pueden llevar
+    gluten; el turrón, miel). Las pantallas con "sin gluten" o "sin
+    lactosa" dicen "Mira siempre la etiqueta".
+  - **Productos de temporada (P-34) y Recetario típico (P-35):** lo que no
+    encaja sale al final de su grupo, atenuado, con lo que choca ("Lleva
+    huevo y lácteos", "Lleva gluten"; en el pescado, "Es pescado"). Con
+    "Ocultar lo que no encaje", no sale; arriba, una línea dice "Según tu
+    alimentación (vegana), se ocultan 3." con el enlace "Cambiar" a P-37
+    (`componentes/alimentacion.js`). La receta típica abierta
+    (`/temporada/recetas/:clave`) avisa arriba: "No encaja con tu
+    alimentación (vegana): lleva huevos y mantequilla." Tu recetario no se toca: esas recetas son tuyas.
+  - **Ayudante:** las preferencias van en el bloque de cada mensaje, junto
+    a la fecha y la temporada (`bloqueFecha()`): "Come vegana y sin
+    gluten: propón solo recetas que encajen y, si algo de su nevera no
+    encaja, díselo." Las instrucciones y las herramientas no cambian (D-51), y
+    si las cambias a mitad de conversación vale desde el mensaje
+    siguiente. Sin preferencias, el bloque es como antes.
+- Pasos: 1 documentación (D-79); 2 la caducidad del ticket; 3 el
+  buscador; 4 Entrar y Registro (imagen en `ilustraciones-originales/`,
+  recortada con `personajes.py`); 5 las preferencias (migración, API,
+  Perfil, temporada y Ayudante): **del 1 al 5 hechos el 2026-12-07**
+  (369 pruebas; axe 0 en claro y oscuro a 375 y 320 px, salvo la línea
+  del ticket, que necesita un ticket leído por la IA); 6 `sw.js`
+  (`app-v86`), desplegar e iPhone.
+
+**Hecho cuando:** una línea del ticket se guarda con su caducidad;
+Inventario encuentra un producto escribiendo un trozo de su nombre;
+Entrar y Registro tienen la tarjeta retro con el gorro asomando; y con
+"vegana" activada, la temporada y el recetario típico marcan (u ocultan)
+lo que no encaja y el Ayudante solo propone recetas veganas.
+
+### Fase 26 — Lanzamiento: abrir Stockpot a más gente (D-78)
+
+La app ya es de registro abierto (D-01), pero está pensada para el autor:
+la dirección es `vigia-despensa.onrender.com`, `/privacidad` no dice quién
+es el responsable ni cómo ejercer los derechos, el registro no confirma el
+email y el gasto de IA solo lo para el límite del workspace de Anthropic.
+Esta fase la deja lista para gente de fuera, sin funciones nuevas.
+
+- **Dominio propio, antes que nada:** la app instalada, la sesión, la caché
+  sin conexión y las suscripciones de los avisos van atadas al origen; si
+  cambia con gente usándola, cada uno tiene que reinstalar y reactivar los
+  avisos. Cambian `APP_ORIGEN` en Render, el remitente de los enlaces de
+  Resend y lo que nombre la dirección vieja (README, landing, capturas). Lo
+  configura el autor en Cloudflare y Render, con guía.
+- **Textos legales** (el autor es responsable del tratamiento, RGPD):
+  `/privacidad` con quién es el responsable y un email de contacto, la base
+  legal de cada uso, cuánto se guarda cada cosa, los derechos (acceso,
+  rectificación, supresión, portabilidad, oposición), la reclamación ante
+  la AEPD, la transferencia a Anthropic (EE. UU.) y la edad mínima (14 años
+  en España, LOPDGDD art. 7); **condiciones de uso** (sin garantías: las
+  caducidades y las recetas de la IA son orientativas y no tienen en cuenta
+  alergias); quizá **aviso legal**; y una casilla al crear la cuenta.
+- **Gasto y abuso de la IA:** confirmar el email al registrarse (Resend ya
+  está) y un tope diario global en el servidor que pare la IA con un
+  mensaje claro antes de llegar al límite de Anthropic.
+- **Planes gratuitos:** Neon (100 CU-h al mes, R-11) es lo primero que se
+  quedaría corto con más gente: si se agotan, la base de datos se para
+  hasta el mes siguiente. Vigilar su consumo y decidir cuándo pasar a pago.
+  Resend: 3.000 correos al mes.
+- **Fiabilidad:** copias de seguridad (la ventana de restauración de Neon
+  gratis), alertas de cron-job.org por email cuando falle, `npm audit` y un
+  repaso de seguridad de lo cambiado desde §9.12 (Versiones 3 y 4).
+- **Beta cerrada** con unas pocas personas de confianza (iPhone y algún
+  Android) y un sitio donde contar fallos, antes de enseñarla.
+- Preguntas para el paso 1: contestadas por el autor el 2026-12-06 (D-78):
+  1. **Dominio comprado: `stockpot.app`**, en Cloudflare (a precio de coste
+     y con el DNS junto a `alvaroalme.dev`; si estuviera cogido, se decide
+     otro en el paso 2). `.app` obliga a HTTPS. La dirección de Render
+     lleva al dominio nuevo (301).
+  2. **Beta solo con el enlace:** el registro sigue abierto, sin código; el
+     autor pasa el enlace a 5 a 10 personas de confianza y no la anuncia
+     hasta que vaya bien.
+  3. **Confirmar el email antes de entrar:** crear la cuenta no abre sesión;
+     llega un enlace (Resend, como D-53) y hasta pulsarlo no se puede
+     entrar (con "Reenviar el enlace"). Las cuentas que ya existen quedan
+     confirmadas en la migración.
+  4. **Tope diario global de IA: 200 usos al día** (tickets y mensajes del
+     Ayudante juntos, para toda la app), en la variable de entorno
+     `TOPE_IA_DIARIO` (se cambia en Render sin desplegar; como toda
+     variable nueva, se añade ANTES del push). Al llegar, el ticket y el
+     Ayudante se paran con un aviso claro hasta el día siguiente y lo demás
+     sigue. Las cuotas por persona (10 y 30) no cambian.
+  5. **Contacto: `hola@stockpot.app`**, con el enrutamiento de correo de
+     Cloudflare hasta el buzón del autor. **Textos legales:** borrador de
+     Claude con la forma de escribir del autor, revisado por él:
+     `/privacidad` completa, condiciones de uso y aviso legal, y una
+     casilla al crear la cuenta (acepto las condiciones y la privacidad, y
+     tengo 14 años o más).
+  6. **Copias: solo las de Neon**; se mira en su panel cuánto cubre el plan
+     gratuito y se apunta aquí.
+- Pasos: 1 documentación (D-78; hecho el 2026-12-06); 2 el autor compra
+  `stockpot.app`, lo añade en Render y crea `hola@` (con guía; el
+  remitente de los correos se decide aquí); 3 el dominio en el código
+  (`APP_ORIGEN`, la redirección desde `onrender.com` y lo que nombra la
+  dirección vieja); 4 textos legales y la casilla del registro; 5
+  confirmar el email y el tope de IA (`017_…`, con pruebas; la `016` es de
+  las dietas, D-79); 6 alertas de
+  cron-job.org, la ventana de Neon, `npm audit` y repaso de seguridad; 7
+  `sw.js`, desplegar, iPhone y axe; 8 la beta.
+
+**Hecho cuando:**
+- la app se abre en el dominio nuevo y la dirección vieja lleva a él;
+- `/privacidad` y las condiciones dicen quién es el responsable, cómo
+  contactar y ejercer los derechos, y crear una cuenta pide aceptarlas;
+- nadie entra sin haber confirmado su email, y al llegar al tope global
+  (`TOPE_IA_DIARIO`) la IA se para con un aviso claro y lo demás sigue;
+- un fallo de los avisos llega por email al autor;
+- axe 0 en lo nuevo, en claro y en oscuro.
+
 ---
 
 ## 11. Registro de decisiones
@@ -2816,6 +2983,8 @@ Semana, en el Plan del día y en Inicio.
 | D-75 | 2026-12-06 | Rediseño v4 de la app: el estilo retro de la landing (Versión 4, fase 25) | **Componentes comunes** (tokens y `componentes.css`; las pantallas cambian solas). **Intensidad "Como la landing":** borde de 2,5 px y sombra dura de 4 px (3 px en botones y chips elegidos), sin desenfoque. **Oscuro de verdad:** superficies azul noche con el borde y la sombra en azul cielo `#8fb3c9`. **Botón principal:** sombra cielo en claro; en oscuro, borde azul noche y sombra arena. **Al pulsar** se hunde en su sombra (`translate()` y la sombra se quita), excepción pequeña a D-56. **Personajes:** el gorro en los estados vacíos y como cara de cada respuesta del Ayudante; la olla en Bienvenida, recortados de las ilustraciones de la landing. Se abre la Versión 4 con esta fase. **Cambio (el mismo día, maqueta "Intermedio"):** borde de 3 px y sombra de 5 px (4 en botones), radios de 16 px, la mostaza de la landing en la pestaña activa y bajo los títulos de sección, los dibujos de categoría en círculos mostaza clara y cielo, y el gorro de los vacíos en un círculo de rayos; la landing se queda con 2,5 y 4 px. Fraunces se queda (D-59). Después, el saludo de Inicio en dos líneas ("Hola," pequeño y el nombre a 36 px) y la trama de puntos de la landing, muy suave, en el fondo de la página. En el paso 4: el gorro en todos los vacíos (también los de error) y los personajes en la caché al instalar, no al verse. | Elección del autor viendo una maqueta con la app de verdad en tres intensidades y en los dos modos. La app y la landing se ven como lo mismo, y el estilo es reconocible. Cambiar solo los componentes comunes lo deja en una fase. El oscuro sigue siendo oscuro: las tarjetas crema deslumbrarían de noche. La sombra del botón principal no puede ser de su color, porque no se vería. El gesto de hundirse es el del estilo retro y no anima nada caro. |
 | D-76 | 2026-12-06 | Los avatares al estilo nuevo (fase 25; cambia el aspecto de D-52 sin tocar D-56) | **Blobatar se queda**, sin su círculo: el círculo lo pinta el CSS de `.avatar` con la línea, la sombra dura y un fondo **mostaza clara o cielo** según el tono del blob (`compartido/fondoAvatar.js`, OKLab sin la L); en oscuro, el azul, y arena para los blobs muy oscuros. A 24 y 32 px, línea de 1,5 px y sin sombra. La semilla, "Otro avatar", la ruleta, las caras y el parpadeo no cambian. | Se probó a cambiarlos por 12 dibujos de Gemini (comida con cara), pero una imagen fija pierde el parpadeo, la mirada y las caras (D-56) y cada dibujo pedía repetirse varias veces. Con CSS no se pierde nada, encaja con la fase 25 y los blobs ya no se pierden sobre su fondo (el oliva de Lucía sobre la mostaza). |
 | D-77 | 2026-12-06 | Un tupper de casa en el cuadrante (arreglo tras la fase 25; amplía D-50) | **Cuarto tipo de hueco**, "Un tupper de casa": columna `tupper_id` en `cuadrante` (migración `015`) con clave ajena doble `(tupper_id, hogar_id)` y `ON DELETE SET NULL (tupper_id)`; un `CHECK` la deja solo sin receta ni "fuera de casa". **El nombre se copia en `texto_libre`**, así que aviso, chat, equilibrio y `nombrePlato()` no cambian y el nombre se queda si el tupper se consume o se borra. Solo tuppers sin consumir de la casa; **avisa** (no impide) si caduca antes del día. Semana, Plan del día e Inicio lo marcan como tupper con su caducidad o "ya consumido". Las herramientas del Ayudante no cambian | Elección del autor (2026-12-06), entre escribir el nombre a mano (sin enlace) y enlazarlo. Enlazado, el plan sabe cuándo caduca y lo dice; copiar el nombre evita tocar todo lo que ya lee `texto_libre`. La clave doble impide apuntar al tupper de otra casa sin una comprobación más en el servicio. Un aviso y no un error: comerse el tupper un día después de la fecha es decisión de la persona |
+| D-78 | 2026-12-06 | Lanzamiento: abrir Stockpot a más gente (fase 26; amplía D-01, D-53 y SEC-04) | **Dominio `stockpot.app`** comprado en Cloudflare; `onrender.com` lleva a él (301). **Beta solo con el enlace** (registro abierto, 5 a 10 personas, sin anunciarla). **El email se confirma antes de entrar** (enlace de Resend; las cuentas de antes quedan confirmadas). **Tope diario global de IA de 200 usos** (tickets + mensajes) en `TOPE_IA_DIARIO`; al llegar, la IA se para con un aviso y lo demás sigue. **Contacto `hola@stockpot.app`** (enrutamiento de Cloudflare). **Textos legales**: borrador de Claude revisado por el autor (privacidad completa, condiciones de uso, aviso legal) y una casilla al registrarse (condiciones, privacidad y 14 años o más). **Copias: las de Neon** | Elección del autor (2026-12-06). El dominio va antes que la gente porque la instalación, la sesión y los avisos van atados al origen. Sin confirmar el email, cualquiera podía crear cuentas y gastar su cuota de IA hasta el límite de Anthropic, que la pararía para todos; el tope propio falla antes y con un mensaje claro, y en una variable se ajusta sin desplegar. Al ser abierta, el autor es responsable del tratamiento (RGPD): la privacidad tiene que decir quién es, cómo contactar y los derechos. Una beta pequeña deja arreglar fallos antes de enseñarla |
+| D-79 | 2026-12-07 | Correcciones antes del lanzamiento: caducidad en el ticket, buscador en Inventario, Entrar y Registro con el gorro y preferencias alimentarias (antes del paso 2 de la fase 26; amplía D-48, D-52, D-64 y D-75) | **Ticket:** "Caducidad (opcional)" al editar cada línea, con los atajos "+3 días", "+1 semana" y "+1 mes"; la IA no la adivina. **Inventario:** una lupa junto a los filtros abre "Buscar en el inventario"; filtra al escribir, sin red, por trozos del nombre sin tildes, productos y tuppers, en las dos vistas, sumado a los filtros; va en la URL (`?buscar=`) pero no se recuerda. **Entrar y Registro:** el formulario en una tarjeta retro y el gorro asomando por detrás, por la esquina de arriba a la izquierda, con las manos en el borde (imagen nueva de Gemini, `gorro-asoma.webp`). **Preferencias por persona** en Perfil › Alimentación: vegetariana, vegana, sin gluten y sin lactosa, y "Ocultar lo que no encaje" (migración `016`, columnas en `usuarios`; la confirmación del email de la fase 26 pasa a la `017`). Lo que no encaja en Productos de temporada y el Recetario típico sale al final, atenuado y con su motivo, u oculto con una línea que lo dice; tu recetario no se toca. Qué rompe cada dieta, en una tabla a mano (`compartido/dietas.js`), y ante la duda, no encaja. El Ayudante las recibe en el bloque de cada mensaje (`bloqueFecha()`), no en las instrucciones (D-51). | El autor las echó en falta usando la app (2026-12-07). Las preferencias son de cada persona porque en una casa se come distinto; marcar en vez de ocultar enseña lo que hay sin esconderlo, y ocultar queda para quien lo prefiera. Una tabla a mano, como la temporada, se puede probar y no gasta IA; ante la duda, mejor dejar fuera algo apto que proponer gluten a una persona celíaca. Las maquetas de Entrar (gorro de pie, bocadillo, olla) no convencieron al autor: pidió el gorro asomando y apoyado, y generó la imagen en Gemini. |
 
 ### 11.2 Propuestas (aceptadas el 2026-10-19 como D-16 a D-26; P-12 pasa a la fase B)
 

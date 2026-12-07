@@ -623,6 +623,39 @@ input:focus-visible + .chip {
   flex: 1;
   margin: 0;
 }
+/* Con la lupa (D-79) hay un icono más en la fila: con 12 px de relleno en vez
+   de 16, "Todo" y "Usar pronto" siguen cabiendo en una línea a 375 px. */
+.inventario__filtros .chip {
+  padding-inline: var(--espacio-m);
+}
+/* El buscador (D-79): el campo y su ✕ en una fila, debajo de los chips. La
+   lupa se rellena de tinte mientras está abierto, como el filtro activo. */
+.inventario__buscar {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-s);
+  margin: calc(-1 * var(--espacio-s)) 0 var(--espacio-l);
+}
+.inventario__buscar[hidden] {
+  display: none;
+}
+.inventario__buscar .campo {
+  flex: 1;
+  min-width: 0;
+}
+.inventario__lupa[aria-expanded='true'] {
+  background: var(--color-tinte);
+  color: var(--color-sobre-tinte);
+}
+/* Safari pinta el buscador a su manera y con su propia ✕: ya tengo la mía. */
+.campo__entrada[type='search'] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+.campo__entrada[type='search']::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  display: none;
+}
 .inventario__elegidas {
   display: flex;
   flex-wrap: wrap;
@@ -1315,25 +1348,51 @@ input:focus-visible + .chip {
   color: var(--color-texto-secundario);
   text-align: center;
 }
-/* Entrar: el icono de Stockpot encima del lema. Es un fondo (decorativo), así
-   que el lector de pantallas no lo lee. */
-.acceso__lema {
+/* La tarjeta de acceso (D-79): el formulario en una tarjeta retro, con su
+   título y su lema dentro. */
+.acceso__marco {
+  position: relative;
+}
+.acceso__tarjeta {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--espacio-m);
-  margin-block: var(--espacio-l) var(--espacio-s);
+  gap: var(--espacio-l);
+  padding: var(--espacio-xl) var(--espacio-l) var(--espacio-l);
+  background: var(--color-superficie);
+  border: var(--grosor-linea) solid var(--color-linea);
+  border-radius: var(--radio-m);
+  box-shadow: var(--sombra-dura);
+}
+.acceso__titulo {
+  font-size: var(--texto-titulo);
+  line-height: var(--linea-titulo);
+  text-align: center;
+  text-wrap: balance;
+}
+.acceso__lema {
+  margin-top: calc(-1 * var(--espacio-s));
   font-size: var(--texto-subtitulo);
   line-height: var(--linea-subtitulo);
   text-wrap: balance;
 }
-.acceso__lema::before {
-  content: '';
-  width: 72px;
-  height: 72px;
-  border-radius: 22%;
-  background: url('/iconos/icono.svg') center / cover no-repeat;
-  box-shadow: var(--sombra-1);
+/* El gorro asoma por detrás de la tarjeta (D-79): el dibujo trae sus manos
+   y la tarjeta es la nuestra. La esquina de fuera del cartel que pintó
+   Gemini está al 64 % del ancho del dibujo y al 40 % (de ese ancho) desde
+   arriba (lo calcula personajes.py): ahí pongo la esquina de la tarjeta. Por
+   eso la tarjeta deja sitio a la izquierda (se estrecha) y arriba. */
+.acceso__marco--gorro {
+  --ancho-gorro: clamp(96px, 30vw, 120px);
+  margin-top: calc(var(--ancho-gorro) * 0.4);
+  margin-left: calc(var(--ancho-gorro) * 0.64);
+}
+.acceso__gorro {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--ancho-gorro) * -0.4);
+  left: calc(var(--ancho-gorro) * -0.64);
+  width: var(--ancho-gorro);
+  height: auto;
+  pointer-events: none;
 }
 .acceso a {
   color: var(--color-primario-texto);
@@ -1349,6 +1408,12 @@ input:focus-visible + .chip {
 @media (min-width: 48em) {
   .acceso {
     padding-top: var(--espacio-xxxl);
+  }
+  /* En el ordenador sobra sitio a los lados: el gorro, más grande, sale de
+     la columna y la tarjeta ocupa su ancho entero. */
+  .acceso__marco--gorro {
+    --ancho-gorro: 150px;
+    margin-left: 0;
   }
 }
 
@@ -1758,6 +1823,18 @@ input:focus-visible + .chip {
   justify-content: space-between;
   gap: var(--espacio-s);
 }
+/* Los atajos de la caducidad (D-79), debajo de la fecha. Con el borde y la
+   sombra de los botones, el hueco de arriba los separa del campo. */
+.linea-ticket__atajos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-s);
+  margin-top: var(--espacio-m);
+}
+/* Con menos relleno a los lados caben los tres en una fila a 375 px. */
+.linea-ticket__atajos .boton {
+  padding-inline: var(--espacio-m);
+}
 /* La línea confirmada: toda ella es un botón, pero sin aspecto de botón. */
 .linea-ticket__resumen {
   display: flex;
@@ -2166,6 +2243,32 @@ textarea.campo__entrada {
   width: 1.25em;
   height: 1.25em;
   accent-color: var(--color-primario);
+}
+/* D-79: con una ayuda debajo, la casilla se alinea con la primera línea. */
+.casilla--con-ayuda {
+  align-items: flex-start;
+  padding-block: var(--espacio-s);
+}
+.casilla--con-ayuda .casilla__entrada {
+  margin-top: 0.15em;
+}
+.casilla__textos {
+  display: flex;
+  flex-direction: column;
+}
+.casilla__ayuda {
+  font-size: var(--texto-secundario);
+  line-height: var(--linea-secundario);
+}
+.casilla__entrada:disabled + .casilla__textos {
+  cursor: default;
+}
+/* Alimentación (P-37): el fieldset sin su borde de navegador. */
+.alimentacion__grupo {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
 /* ============ La he cocinado (P-12) ============ */
@@ -2958,6 +3061,29 @@ html[data-sentido='pestana']::view-transition-new(root) {
   margin-block: var(--espacio-s) 0;
 }
 /* "En casa", "En la lista" y "+ Lista", a la derecha de la fila. */
+/* D-79: lo que no encaja con mi alimentación. El dibujo y la foto se
+   atenúan; el texto no (tiene que leerse), y el motivo va debajo en letra. */
+.nota-alimentacion {
+  font-size: var(--texto-secundario);
+  line-height: var(--linea-secundario);
+}
+.nota-alimentacion a {
+  color: var(--color-primario-texto);
+  font-weight: var(--peso-fuerte);
+}
+.fila--no-encaja .dibujo,
+.tarjeta-foto--no-encaja .foto-temporada {
+  opacity: 0.55;
+}
+.fila--no-encaja .fila__titulo {
+  color: var(--color-texto-secundario);
+}
+.tarjeta-foto__nota {
+  color: var(--color-aviso);
+  font-size: var(--texto-secundario);
+  font-weight: var(--peso-fuerte);
+  line-height: var(--linea-secundario);
+}
 .temporada__estado {
   flex: none;
   font-size: var(--texto-secundario);

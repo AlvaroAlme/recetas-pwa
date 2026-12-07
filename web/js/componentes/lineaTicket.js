@@ -6,9 +6,13 @@
  *
  * Fase 18 (D-65): cada línea lleva su categoría, propuesta por el nombre
  * (el prompt del ticket no cambia) y en un <select> para cambiarla.
+ *
+ * D-79: y su caducidad, opcional, con tres atajos (+3 días, +1 semana,
+ * +1 mes) para no abrir el calendario en cada línea. Claude no la adivina.
  */
 import { categoriaPorNombre } from '/compartido/categorias.js';
 import { CATEGORIAS_PRODUCTO, ETIQUETAS_CATEGORIA, UBICACIONES, UNIDADES } from '/compartido/constantes.js';
+import { hoyIso, isoATexto, sumarDias } from '/compartido/fechas.js';
 import { formatearCantidad } from '/compartido/formato.js';
 import { ETIQUETAS_UBICACION, listarUbicaciones, ubicacionesPosibles } from '/compartido/ubicaciones.js';
 import { validarProducto } from '/compartido/validacion.js';
@@ -25,6 +29,7 @@ import { conMarca, crearCampo, crearSelector, elegirEnSelector, ponerErrorCampo,
  * @property {readonly string[]} posibles Dónde puede ir (para preguntar).
  * @property {import('/compartido/constantes.js').Categoria} categoria (D-65)
  * @property {boolean} categoriaAMano true si la ha cambiado la persona: ya no sigue al nombre.
+ * @property {string | null} fechaCaducidad AAAA-MM-DD, o null si no la has puesto (D-79).
  * @property {boolean} confirmada
  */
 
@@ -46,6 +51,7 @@ export function crearLinea(producto) {
     posibles,
     categoria: categoriaPorNombre(producto.nombre),
     categoriaAMano: false,
+    fechaCaducidad: null,
     confirmada: false,
   };
 }
@@ -61,10 +67,20 @@ export function problemaLinea(linea) {
     cantidad: Number(linea.cantidad.replace(',', '.')),
     unidad: linea.unidad,
     ubicacion: linea.ubicacion,
-    fechaCaducidad: null,
+    fechaCaducidad: linea.fechaCaducidad,
     categoria: linea.categoria,
   });
 }
+
+/**
+ * Los atajos de la caducidad (D-79): días que suman a hoy. "+1 mes" son 30
+ * días; para algo más justo ya está el calendario.
+ */
+const ATAJOS_CADUCIDAD = Object.freeze([
+  { texto: '+3 días', dias: 3 },
+  { texto: '+1 semana', dias: 7 },
+  { texto: '+1 mes', dias: 30 },
+]);
 
 /**
  * @param {{ linea: Linea, numero: number, alCambiar: () => void, alEliminar: () => void }} opciones
@@ -81,11 +97,12 @@ export function crearLineaTicket({ linea, numero, alCambiar, alEliminar }) {
 
   function vistaCompacta() {
     const cantidad = formatearCantidad(Number(linea.cantidad.replace(',', '.')), linea.unidad);
+    const caduca = linea.fechaCaducidad ? ` · caduca el ${isoATexto(linea.fechaCaducidad)}` : '';
     return [
       el(
         'button',
         { class: 'linea-ticket__resumen', type: 'button', onclick: editar },
-        el('span', {}, conMarca(`✓ ${linea.nombre} · ${cantidad} · ${ETIQUETAS_UBICACION[linea.ubicacion]}`)),
+        el('span', {}, conMarca(`✓ ${linea.nombre} · ${cantidad} · ${ETIQUETAS_UBICACION[linea.ubicacion]}${caduca}`)),
         el('span', { class: 'tono--tenue' }, 'Toca para editar')
       ),
     ];
@@ -157,13 +174,53 @@ export function crearLineaTicket({ linea, numero, alCambiar, alEliminar }) {
         },
       },
     });
+    // La caducidad (D-79), opcional, como en Nuevo producto (P-05).
+    const caducidad = crearCampo({
+      etiqueta: ['Caducidad ', el('span', { class: 'campo__opcional' }, '(opcional)')],
+      nombre: `caducidad-${numero}`,
+      valor: linea.fechaCaducidad ?? undefined,
+      atributos: { type: 'date', oninput: (evento) => ponerFecha(evento.target.value || null) },
+    });
+    // Un grupo con nombre: el lector oye "Caduca dentro de, grupo, +3 días,
+    // botón" (si el botón tuviera otro nombre, no casaría con lo que se ve).
+    const atajos = el(
+      'div',
+      { class: 'linea-ticket__atajos', role: 'group', 'aria-label': 'Caduca dentro de' },
+      ATAJOS_CADUCIDAD.map((atajo) =>
+        el(
+          'button',
+          {
+            class: 'boton boton--secundario boton--ajustado',
+            type: 'button',
+            onclick: () => {
+              const fecha = sumarDias(hoyIso(), atajo.dias);
+              caducidad.querySelector('input').value = fecha;
+              ponerFecha(fecha);
+            },
+          },
+          atajo.texto
+        )
+      )
+    );
     const CAMPOS = [
       ['nombre', nombre],
       ['cantidad', cantidad],
       ['unidad', unidad],
       ['ubicacion', ubicacion],
       ['categoria', categoria],
+      ['fechaCaducidad', caducidad],
     ];
+
+    /**
+     * Guardo la fecha en la línea (del calendario o de un atajo) y quito el
+     * error si lo había.
+     * @param {string | null} fecha
+     */
+    function ponerFecha(fecha) {
+      linea.fechaCaducidad = fecha;
+      ponerErrorCampo(caducidad, null);
+      alCambiar();
+    }
 
     /** "¿Dónde lo guardas?" si aún no hay ubicación y puede ir en varias. */
     function actualizarPregunta() {
@@ -222,7 +279,7 @@ export function crearLineaTicket({ linea, numero, alCambiar, alEliminar }) {
       el('button', { class: 'boton boton--secundario boton--ajustado', type: 'button', onclick: confirmar }, conMarca('✓ Confirmar'))
     );
     actualizarPregunta();
-    return [nombre, cantidad, unidad, el('div', {}, pregunta, ubicacion), categoria, acciones];
+    return [nombre, cantidad, unidad, el('div', {}, pregunta, ubicacion), categoria, el('div', {}, caducidad, atajos), acciones];
   }
 
   pintar();

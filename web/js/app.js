@@ -28,6 +28,7 @@ import { pantallaPerfil } from './pantallas/perfil.js';
 import { pantallaPerfilAvisos } from './pantallas/perfilAvisos.js';
 import { pantallaPerfilDatos } from './pantallas/perfilDatos.js';
 import { pantallaPerfilHogar } from './pantallas/perfilHogar.js';
+import { pantallaPerfilAlimentacion } from './pantallas/perfilAlimentacion.js';
 import { pantallaPerfilIa } from './pantallas/perfilIa.js';
 import { pantallaPerfilSeguridad } from './pantallas/perfilSeguridad.js';
 import { pantallaPlanDia } from './pantallas/planDia.js';
@@ -99,6 +100,7 @@ iniciarRouter({
     { patron: '/perfil/seguridad', pantalla: pantallaPerfilSeguridad },
     { patron: '/perfil/hogar', pantalla: pantallaPerfilHogar },
     { patron: '/perfil/avisos', pantalla: pantallaPerfilAvisos },
+    { patron: '/perfil/alimentacion', pantalla: pantallaPerfilAlimentacion },
     { patron: '/perfil/ia', pantalla: pantallaPerfilIa },
     // Antes era Ajustes: avisos y enlaces viejos llegan a Perfil.
     { patron: '/ajustes', redirigir: '/perfil', pantalla: pantallaPerfil },

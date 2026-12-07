@@ -5,6 +5,7 @@
  */
 import { validarEmail } from '/compartido/validacion.js';
 import { api, mensajeDeError } from '../api.js';
+import { crearTarjetaAcceso } from '../componentes/tarjetaAcceso.js';
 import { crearAviso, crearCampo, leerCampo, ponerCargando, ponerErrorCampo } from '../componentes/ui/index.js';
 import { el } from '../dom.js';
 
@@ -106,6 +107,7 @@ export function pantallaRecuperar() {
   return {
     titulo: 'Recuperar contraseña',
     atras: '/entrar',
-    contenido: el('div', { class: 'acceso' }, zona),
+    // D-79: en la tarjeta de acceso, sin el gorro (ese es de Entrar y Crear cuenta).
+    contenido: el('div', { class: 'acceso' }, crearTarjetaAcceso({ contenido: [zona] })),
   };
 }

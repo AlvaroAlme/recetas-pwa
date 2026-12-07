@@ -141,6 +141,20 @@ export async function cambiarNombre(usuarioId, nombre) {
 }
 
 /**
+ * Guardo mis preferencias alimentarias (D-79). Ya vienen validadas.
+ * @param {number} usuarioId
+ * @param {{ dietas: string[], ocultar: boolean }} alimentacion
+ * @returns {Promise<{ dietas: string[], ocultar: boolean }>} Lo guardado.
+ */
+export async function cambiarAlimentacion(usuarioId, { dietas, ocultar }) {
+  const { rows } = await pool.query(
+    'UPDATE usuarios SET dietas = $2, ocultar_no_aptos = $3 WHERE id = $1 RETURNING dietas, ocultar_no_aptos',
+    [usuarioId, dietas, ocultar]
+  );
+  return { dietas: rows[0].dietas, ocultar: rows[0].ocultar_no_aptos };
+}
+
+/**
  * "Otro avatar": le pido a la base de datos una semilla nueva con el MISMO
  * DEFAULT de la columna (008_perfil.sql), así la regla está en un solo sitio.
  * @param {number} usuarioId

@@ -38,7 +38,7 @@ Proyecto de portfolio de un estudiante de DAW.
 - `npm run dev`: servidor con recarga en http://localhost:3000
 - `npm start`: servidor sin recarga
 - `npm run migrar`: aplica las migraciones (`npm run dev` también migra al arrancar)
-- `npm test`: las pruebas de `node:test` (341 al cerrar la fase 21)
+- `npm test`: las pruebas de `node:test` (369 el 2026-12-07)
 - `npm run fotos`: pasa `fotos-originales/*.jpg` a WebP en `web/img/temporada/` (sharp)
 - Primera vez en un equipo: `npm install` y copiar `.env.ejemplo` a `.env`
 
@@ -52,125 +52,81 @@ Proyecto de portfolio de un estudiante de DAW.
 - Nunca subir `.env` ni secretos al repo.
 
 ## Estado actual
-**Versión 1 (fases 0 a 13): cerrada** el 2026-11-25 (`app-v57`; revisión de
-seguridad en ARQUITECTURA §9.11).
-**Versión 2 (fases 14 a 21, D-60 y D-62): cerrada** el 2026-12-03, con el
-"ok" del autor a todo `docs/pruebas-version-2.md` en el iPhone. Fases: 14
-(Usar pronto y modo cocina, D-61), 15 (Inicio "Hoy" y seis pestañas, D-62),
-16 (Recetario con datos y filtros, D-63), 17 (Ayudante con contexto, D-64),
-18 (Categorías y dibujos, D-65), 19 (Temporada con fotos, D-66), 20
-(Calendario de Google, D-67) y 21 (Cierre).
-En producción: `app-v68` (`a71d6fd` en `main`, migraciones hasta la 014).
-**Fase 21 (Cierre de la Versión 2): aprobada** (2026-12-03; lo hizo Claude
-a petición del autor). Hecho: `npm audit` (0), axe en todas las pantallas
-(0, claro y oscuro, 375 px), revisión de seguridad de toda la Versión 2
-(ARQUITECTURA §9.12: dos hallazgos medios del calendario arreglados, las
-zonas horarias compartidas de ical.js y un tope de CPU), README al día,
-`docs/pruebas-version-2.md` y este archivo resumido.
-Los arreglos de la revisión, subidos el 2026-12-02 (`2c64de1`).
-**Versión 3 (D-68): cerrada** el 2026-12-03, con el "ok" del autor a las
-dos fases en el iPhone (`app-v68`, `a71d6fd`; 344 pruebas):
-- **Fase 22 (Añadir varios productos, D-69):** "+ Añadir otro" apila, ✎
-  vuelve al formulario, se queda la ubicación y `antesDeSalir()` en la
-  Vista del router avisa antes de salir (flecha, enlace, gesto y Atrás).
-- **Fase 23 ("Hoy comes" deslizante, D-70):** `GET /api/plan/dias?desde=`
-  con las recetas completas en dos consultas; 7 tarjetas con
-  `scroll-snap`, Hoy salvo al volver de un día (en `history.state`) y los
-  días que no se ven con `inert`.
-**Fase 24 (Landing, D-71, D-73 y D-74): cerrada** el 2026-12-06, con el
-"ok" del autor en el iPhone (`app-v77`, `f85c8d1`; 346 pruebas). La
-landing sale en `/` sin sesión y sin instalar (`pantallaPortada()` en
-`app.js`; instalada y sin sesión, "Entrar"). Pasó por tres portadas: la
-composición A con un iPhone por paso (D-71), una nevera con scroll (D-73)
-y la que queda, **una cocina ilustrada (D-74)**: el gorro de cocinero (el
-Ayudante) anda por 5 paradas con su bocadillo, su tarjeta y su captura, la
-olla sale en los fogones y el círculo se cierra sobre ella; luego
-"¡Instálala en tu smartphone!", la guía (instalar antes de crear la
-cuenta: Safari y la app instalada no comparten la sesión), "¿Empezamos?"
-y el pie, en tarjetas retro sobre los rayos. Cada paso con "⌃ Anterior" y
-"Siguiente ⌄"; el pie con "⌃ Volver arriba". Snap `mandatory` (también en
-"Instálala" y el pie) y solo IntersectionObserver, sin `view()`: los dos,
-aprobados al cerrar.
-- Código: `pantallas/landing.js` (`PARADAS`, `PASOS`, `medir()` y
-  `medirFinal()`, un `requestAnimationFrame` para cámara y gorro),
-  `css/landing.css`, `componentes/ilustraciones.js` y, en `sw.js`,
-  `ILUSTRACIONES` con `guardarFoto()` (la caché de la versión).
-- Imágenes: generadas con Gemini por el autor, escaladas ×4 con Upscayl y
-  pasadas a WebP al doble (`ESCALA = 2`) con
-  `ilustraciones-originales/preparar.py` (no se sube; los originales en
-  `x4/`); créditos en `docs/creditos-fotos.md`. Las capturas, de la cuenta
-  de Lucía con `herramientas/capturasLanding.js`.
-En producción: `app-v77` (`f85c8d1` en `main`, migraciones hasta la 014).
-**Versión 4 (D-75): empieza** el 2026-12-06 con la **fase 25, rediseño
-v4** (el estilo retro de la landing en toda la app). **Paso 1 hecho**
-(2026-12-06), con una maqueta de la app de verdad (artefacto privado
-"Stockpot · Rediseño v4 de la app"): los componentes comunes (tokens y
-`componentes.css`), "Como la landing" (borde de 2,5 px y sombra dura de
-4 px, 3 px en botones), oscuro de verdad (línea y sombra en cielo), botón
-principal con sombra cielo (en oscuro, arena), al pulsar se hunde en su
-sombra (excepción pequeña a D-56) y el gorro en los vacíos y como cara de
-cada respuesta del Ayudante, y la olla en Bienvenida.
-**Fase 25, paso 2: hecho** (2026-12-06): `web/img/personajes/`
-(`gorro-saluda`, `gorro-cara` y `olla`, unos 67 KB) con
-`ilustraciones-originales/personajes.py` (no se sube), que parte de las
-WebP de la landing; en oscuro el gorro necesitará un contorno claro.
-**Fase 25, paso 3: escrito y probado en local** (2026-12-06, falta el
-"ok" del autor; `app-v78`): tokens de la línea y la sombra dura en
-`tokens.css` (las sombras en el bloque de colores: el `var()` se resuelve
-en `:root`) y aplicados en `componentes.css` a los componentes comunes; al
-pulsar, se hunden en su sombra. axe 0 en 10 pantallas, claro y oscuro.
-Ajustado el mismo día a la maqueta **"Intermedio"** (`app-v79`, cambio de
-D-75): borde de 3 px y sombra de 5 px (4 en botones), radios de 16 px, la
-mostaza en la pestaña activa y bajo los títulos de sección, los dibujos en
-círculos mostaza clara y cielo, y Fraunces se queda. La landing, con sus
-2,5 y 4 px (`.landing` los vuelve a poner). axe 0 en 11 pantallas.
-Luego (`app-v80`): el saludo de Inicio en dos líneas ("Hola," pequeño y
-el nombre a 36 px) y la trama de puntos de la landing en el fondo
-(`--fondo-trama`).
-**Fase 25, paso 4: escrito y probado en local** (2026-12-06, falta el
-"ok" del autor; `app-v81`): el gorro en su sol de rayos en todos los
-`crearVacio()`, su cara en cada respuesta del Ayudante y la olla en
-Bienvenida; los tres personajes en `ARCHIVOS` del `sw.js`.
-**Fase 25, paso 5: escrito y probado en local** (2026-12-06, falta el
-"ok" del autor; `app-v82`): las reglas de pantallas sueltas a la línea y
-la sombra dura, el aire del título de la cabecera, las capturas de la
-landing rehechas (reloj del navegador en el 2026-12-03 con
-`page.clock.setFixedTime`, sin tocar datos ni gastar IA) y axe 0 en las
-40 pantallas, claro y oscuro.
-**Fase 25, paso 6: desplegado** el 2026-12-06 (`app-v82`, `24d2d9f` en
-`main`, sin migraciones) y **fase 25 aprobada** con el "ok" del autor en
-el iPhone.
-En producción: `app-v82` (`24d2d9f` en `main`, migraciones hasta la 014).
-**Avatares al estilo nuevo (D-76): aprobado** el 2026-12-06 en el iPhone
-(`app-v83`, `7676da1` en `main`). Se miró
-cambiarlos por dibujos de Gemini, pero blobatar se queda, sin su círculo:
-`.avatar` pinta la línea, la sombra dura y el fondo mostaza clara o cielo
-según el tono del blob (`compartido/fondoAvatar.js`); en oscuro, el azul
-y arena para los muy oscuros; a 24 y 32 px, línea fina y sin sombra.
-353 pruebas.
-En producción: `app-v83` (`7676da1` en `main`, migraciones hasta la 014).
-**Arreglos del iPhone (D-77): aprobados** el 2026-12-06 en el iPhone
-(`app-v85`, `278f0cb` en `main`, **migración 015**; 356 pruebas):
-- el Ayudante abre en el último mensaje: `abrirAbajo` en la Vista (el
-  router baja en vez de subir a 0) y un `ResizeObserver` que lo mantiene
-  abajo hasta que la persona toca o se va; entra sin View Transition, con
-  un fundido de 150 ms (`fundirDentro()`), porque Safari descoloca sus
-  fotos si el scroll cambia dentro de ella;
-- un tupper de casa en el cuadrante: cuarta opción en Planificar hueco,
-  `tupper_id` con clave ajena doble `(tupper_id, hogar_id)` y el nombre
-  copiado en `texto_libre` (aviso, chat y equilibrio no cambian); avisa si
-  caduca antes del día; "Tupper" en Semana, Plan del día e Inicio.
-En producción: `app-v85` (`278f0cb` en `main`, migraciones hasta la 015).
-**Siguiente:** por decidir con el autor.
+**En producción:** `app-v85` (`278f0cb` en `main`, migraciones hasta la
+015; 356 pruebas). Todo lo de abajo, aprobado por el autor en el iPhone.
+- **Versión 1 (fases 0 a 13): cerrada** el 2026-11-25 (`app-v57`; revisión
+  de seguridad en ARQUITECTURA §9.11).
+- **Versión 2 (fases 14 a 21, D-60 y D-62): cerrada** el 2026-12-03
+  (`docs/pruebas-version-2.md`): 14 Usar pronto y modo cocina (D-61), 15
+  Inicio "Hoy" y seis pestañas (D-62), 16 Recetario con datos y filtros
+  (D-63), 17 Ayudante con contexto (D-64), 18 Categorías y dibujos (D-65),
+  19 Temporada con fotos (D-66), 20 Calendario de Google (D-67) y 21 Cierre
+  (`npm audit` 0, axe 0 y revisión de seguridad en §9.12).
+- **Versión 3 (D-68): cerrada** el 2026-12-03: 22 Añadir varios productos
+  (D-69; `antesDeSalir()` en la Vista avisa antes de salir) y 23 "Hoy
+  comes" deslizante (D-70; `GET /api/plan/dias?desde=`, 7 tarjetas con
+  `scroll-snap` y `inert` en los días que no se ven).
+- **Fase 24, la landing (D-71, D-73 y D-74): cerrada** el 2026-12-06. Sale
+  en `/` sin sesión y sin instalar (`pantallaPortada()` en `app.js`): una
+  cocina ilustrada donde el gorro (el Ayudante) anda por 5 paradas; luego
+  "¡Instálala en tu smartphone!", la guía (instalar antes de crear la
+  cuenta: Safari y la app instalada no comparten la sesión) y
+  "¿Empezamos?". Snap `mandatory` e IntersectionObserver, sin `view()`.
+  - Código: `pantallas/landing.js` (`PARADAS`, `PASOS`, `medir()`),
+    `css/landing.css`, `componentes/ilustraciones.js` e `ILUSTRACIONES` en
+    `sw.js` (con `guardarFoto()`).
+  - Imágenes: de Gemini (las genera el autor), ×4 con Upscayl y a WebP con
+    `ilustraciones-originales/preparar.py` (no se sube); créditos en
+    `docs/creditos-fotos.md`. Las capturas, de la cuenta de Lucía con
+    `herramientas/capturasLanding.js` (reloj fijo, sin tocar datos ni IA).
+- **Versión 4 (D-75), fase 25, rediseño v4: cerrada** el 2026-12-06
+  (`app-v82`). El estilo retro de la landing en toda la app, en su versión
+  "Intermedio": borde de 3 px, sombra dura de 5 px (4 en botones), radios
+  de 16 px, mostaza en la pestaña activa y bajo los títulos, y la trama de
+  puntos de fondo; al pulsar, se hunden en su sombra (excepción pequeña a
+  D-56). Tokens en `tokens.css` (las sombras en el bloque de colores) y
+  reglas en `componentes.css`; la landing conserva sus 2,5 y 4 px. Los
+  personajes (`web/img/personajes/`, con
+  `ilustraciones-originales/personajes.py`): el gorro en los vacíos y en
+  cada respuesta del Ayudante, la olla en Bienvenida.
+- **Avatares al estilo nuevo (D-76), aprobado** el 2026-12-06 (`app-v83`):
+  blobatar sin su círculo; `.avatar` pinta la línea, la sombra dura y un
+  fondo mostaza clara o cielo según el tono del blob
+  (`compartido/fondoAvatar.js`).
+- **Arreglos del iPhone (D-77), aprobados** el 2026-12-06 (`app-v85`,
+  migración 015): el Ayudante abre en el último mensaje (`abrirAbajo` y un
+  `ResizeObserver`; entra con un fundido y sin View Transition, que Safari
+  descoloca) y un tupper de casa en el cuadrante (`tupper_id` con clave
+  ajena doble y el nombre copiado en `texto_libre`).
+
+**Fase 26, lanzamiento (D-78): paso 1 hecho** (2026-12-06): dominio
+`stockpot.app` (Cloudflare), beta solo con el enlace, email confirmado
+antes de entrar, `TOPE_IA_DIARIO` = 200, `hola@stockpot.app` y textos
+legales en borrador de Claude. El paso 2 (el autor compra el dominio, lo
+añade en Render y crea `hola@`, con guía) espera a D-79.
+
+**Correcciones antes del lanzamiento (D-79): paso 1 hecho** (2026-12-07):
+caducidad en el ticket (con atajos), buscador con lupa en Inventario,
+Entrar y Registro en una tarjeta retro con el gorro asomando
+(`gorro-asoma.webp`, imagen nueva de Gemini) y preferencias alimentarias
+por persona (vegetariana, vegana, sin gluten, sin lactosa; marcar u
+ocultar; migración `016`, así que la de la fase 26 pasa a `017`).
+**Pasos 2 a 5 hechos** (2026-12-07, `app-v86`, sin desplegar): atajos
+de caducidad en `lineaTicket.js`; lupa y `?buscar=` en Inventario;
+`tarjetaAcceso.js` con `gorro-asoma.webp`; `compartido/dietas.js` (la
+tabla, "ante la duda, no encaja"), `PATCH /api/yo/alimentacion`, P-37
+(`perfilAlimentacion.js`), `componentes/alimentacion.js` en la temporada
+y las dietas en `bloqueFecha()`. **Siguiente:** paso 6, desplegar y
+probar en el iPhone.
 **Pendiente fuera del código:** subir DMARC a `p=quarantine` en Cloudflare
 a partir del 2026-12-09 (D-53) y borrar la regla amplia del firewall del PC
 (SEC-01).
 
 El detalle de cada fase y cada paso está en ARQUITECTURA §10 (con su "Hecho
-cuando"), las decisiones en §11 y los cambios en `git log`. La historia
-larga que había aquí se resumió al cerrar la fase 21.
+cuando"), las decisiones en §11 y los cambios en `git log`. Esta sección se
+resumió al cerrar la fase 21 y otra vez el 2026-12-06.
 
-### Cómo se trabaja una fase (Versión 2)
+### Cómo se trabaja una fase (desde la Versión 2)
 - Paso 1: contestar con el autor las "Preguntas para el paso 1" de §10 y
   apuntarlas como su propia D-xx (en §10 y §11) y en DISENO_UI. Si hay que
   ver opciones, maquetas antes de escribir nada.
@@ -275,8 +231,9 @@ larga que había aquí se resumió al cerrar la fase 21.
 
 **Cuentas de prueba** (base de datos de DESARROLLO; nunca en producción,
 porque este archivo es público):
-- ana@prueba.test, "una clave larga": propietaria de "Casa de Ana" (10
-  productos; sin recetas, tuppers ni huecos desde el 2026-12-02).
+- ana@prueba.test, "una clave larga": propietaria de "Casa de Ana" (11
+  productos y nada más: sin recetas, lista, tuppers, huecos, invitaciones
+  ni conversación desde el 2026-12-06).
 - carla@prueba.test, "tercera clave larga": miembro de "Casa de Ana".
 - dani@prueba.test, "cuarta clave larga": propietario de "Casa de Bea" (vacía).
 - demo@prueba.test, "quinta clave larga": Lucía, la cuenta de las capturas de

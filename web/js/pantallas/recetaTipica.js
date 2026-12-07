@@ -12,9 +12,11 @@
  * La receta sale de la lista fija (el router ya ha comprobado la clave);
  * a la API solo le pido el inventario y mis recetas.
  */
+import { ingredientesQueChocan, textoDietas } from '/compartido/dietas.js';
 import { RECETAS_TIPICAS } from '/compartido/recetasTipicas.js';
 import { claveNombre } from '/compartido/texto.js';
 import { api, mensajeDeError } from '../api.js';
+import { leerAlimentacion } from '../componentes/alimentacion.js';
 import { crearFoto } from '../componentes/tarjetaFoto.js';
 import { crearAviso, crearCarga, ponerCargando } from '../componentes/ui/index.js';
 import { crearVistaReceta } from '../componentes/vistaReceta.js';
@@ -47,13 +49,26 @@ export function pantallaRecetaTipica({ parametros }) {
     zona.replaceChildren(crearCarga('Mirando lo que hay en casa…'));
     // allSettled: sin inventario la receta se ve igual (sin "lo que tengo");
     // sin mis recetas, "Guardar" sale siempre.
-    const [inventario, mias] = await Promise.allSettled([cargarInventarioCompleto(), api.get('/recetas')]);
+    const [[inventario, mias], alimentacion] = await Promise.all([
+      Promise.allSettled([cargarInventarioCompleto(), api.get('/recetas')]),
+      leerAlimentacion(),
+    ]);
+    // D-79: si no encaja con mi alimentación, lo digo arriba y con qué ingredientes.
+    const chocan = ingredientesQueChocan(receta, alimentacion.dietas);
     const { productos, tuppers } = inventario.status === 'fulfilled' ? inventario.value : { productos: [], tuppers: [] };
     const yaGuardada =
       mias.status === 'fulfilled' ? mias.value.recetas.find((mia) => claveNombre(mia.nombre) === claveNombre(receta.nombre)) : undefined;
 
     zona.replaceChildren(
       crearFoto({ clave }),
+      ...(chocan.length > 0
+        ? [
+            crearAviso({
+              tipo: 'aviso',
+              mensaje: `No encaja con tu alimentación (${textoDietas(alimentacion.dietas)}): lleva ${new Intl.ListFormat('es', { type: 'conjunction' }).format(chocan.map((nombre) => nombre.toLocaleLowerCase('es')))}.`,
+            }),
+          ]
+        : []),
       avisos,
       ...(inventario.status === 'rejected' ? [crearAviso({ mensaje: 'No se ha podido mirar lo que hay en casa.' })] : []),
       crearVistaReceta({ receta, productos, tuppers, conRaciones: true })

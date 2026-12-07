@@ -7,6 +7,7 @@
 import { validarContrasenaNueva } from '/compartido/validacion.js';
 import { api, mensajeDeError } from '../api.js';
 import { estaInstalada, esIos } from '../avisos.js';
+import { crearTarjetaAcceso } from '../componentes/tarjetaAcceso.js';
 import { crearAviso, crearCampo, leerCampo, ponerCargando, ponerErrorCampo } from '../componentes/ui/index.js';
 import { el } from '../dom.js';
 import { navegar } from '../router.js';
@@ -110,6 +111,7 @@ export function pantallaRestablecer() {
 
   return {
     titulo: 'Contraseña nueva',
-    contenido: el('div', { class: 'acceso' }, zona),
+    // D-79: en la tarjeta de acceso, sin el gorro (ese es de Entrar y Crear cuenta).
+    contenido: el('div', { class: 'acceso' }, crearTarjetaAcceso({ contenido: [zona] })),
   };
 }

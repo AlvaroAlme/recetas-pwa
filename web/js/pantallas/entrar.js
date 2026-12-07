@@ -2,9 +2,12 @@
  * @file Pantalla Entrar (P-01). Es pública: no hace falta sesión.
  * Si vengo de una pantalla privada, ?volver=/producto/7 me lleva de vuelta
  * allí al entrar (DISENO_UI §5.3).
+ *
+ * D-79: el formulario va en la tarjeta de acceso, con el gorro asomando.
  */
 import { validarLogin } from '/compartido/validacion.js';
 import { api, mensajeDeError } from '../api.js';
+import { crearTarjetaAcceso } from '../componentes/tarjetaAcceso.js';
 import { crearAviso, crearCampo, leerCampo, ponerCargando, ponerErrorCampo } from '../componentes/ui/index.js';
 import { el } from '../dom.js';
 import { navegar, tomarMensaje } from '../router.js';
@@ -91,8 +94,12 @@ export function pantallaEntrar({ consulta }) {
       'div',
       { class: 'acceso' },
       mensaje && crearAviso({ tipo: 'exito', mensaje: `✓ ${mensaje}` }),
-      el('p', { class: 'acceso__lema' }, 'Controla lo que tienes, no desperdicies'),
-      el('form', { class: 'formulario', novalidate: true, onsubmit: alEnviar }, aviso, email, contrasena, olvide, boton),
+      crearTarjetaAcceso({
+        titulo: '¡Hola otra vez!',
+        lema: 'Controla lo que tienes, no desperdicies',
+        gorro: true,
+        contenido: [el('form', { class: 'formulario', novalidate: true, onsubmit: alEnviar }, aviso, email, contrasena, olvide, boton)],
+      }),
       el(
         'p',
         { class: 'acceso__pie' },

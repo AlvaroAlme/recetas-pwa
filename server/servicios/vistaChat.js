@@ -9,6 +9,7 @@
  */
 import { TIPOS_COMIDA } from '../../compartido/constantes.js';
 import { nombrePlato, textoDiaLargo } from '../../compartido/plan.js';
+import { textoDietas } from '../../compartido/dietas.js';
 import { textoTemporada } from '../../compartido/temporada.js';
 import { validarPropuestaReceta } from './herramientasChat.js';
 
@@ -38,12 +39,20 @@ const MARCA_FECHA = '<hoy>';
  * Desde la fase 19 (D-66) lleva también lo que está de temporada
  * (textoTemporada()), por lo mismo: los mensajes viejos se reenvían tal
  * cual se guardaron, y solo el nuevo trae el texto de hoy.
+ *
+ * Desde D-79 lleva también mis preferencias alimentarias, si tengo alguna:
+ * si las cambio a mitad de conversación, valen desde el mensaje siguiente.
  * @param {string} hoy AAAA-MM-DD, el de la casa.
+ * @param {readonly import('../../compartido/dietas.js').Dieta[]} [dietas] Las de la persona que escribe.
  * @returns {{ type: 'text', text: string }}
  */
-export function bloqueFecha(hoy) {
+export function bloqueFecha(hoy, dietas = []) {
   const dia = textoDiaLargo(hoy).toLocaleLowerCase('es');
-  return { type: 'text', text: `${MARCA_FECHA}Hoy es ${dia} de ${hoy.slice(0, 4)} (${hoy}). ${textoTemporada(hoy)}</hoy>` };
+  const comida = textoDietas(dietas);
+  const alimentacion = comida
+    ? ` Come ${comida}: propón solo recetas que encajen y, si algo de su nevera no encaja, díselo.`
+    : '';
+  return { type: 'text', text: `${MARCA_FECHA}Hoy es ${dia} de ${hoy.slice(0, 4)} (${hoy}). ${textoTemporada(hoy)}${alimentacion}</hoy>` };
 }
 
 /**

@@ -16,15 +16,21 @@
  * filtro tiene un segundo grupo, "Categoría" (?categoria=carne), que vale
  * también en "Usar pronto". Los tuppers no tienen categoría: con alguna
  * categoría elegida, no salen.
+ *
+ * D-79: una lupa junto al filtro abre un buscador. Filtra al escribir, sin
+ * red, por un trozo del nombre (sin mayúsculas ni tildes), y se suma a la
+ * vista y a los filtros. Va en la URL (?buscar=leche), pero no se recuerda.
  */
 import { usarPronto } from '/compartido/cocina.js';
 import { CATEGORIAS_PRODUCTO, ETIQUETAS_CATEGORIA, UBICACIONES } from '/compartido/constantes.js';
 import { avisoCaducidad, formatearCantidad } from '/compartido/formato.js';
+import { normalizar } from '/compartido/texto.js';
 import { ETIQUETAS_UBICACION } from '/compartido/ubicaciones.js';
 import { mensajeDeError } from '../api.js';
 import { crearDibujo } from '../componentes/dibujos.js';
+import { crearIcono } from '../componentes/iconos.js';
 import { crearMenuFiltro } from '../componentes/menuFiltro.js';
-import { conMarca, crearAviso, crearCarga, crearFila, crearMarca, crearSelector, crearSinConexion, crearVacio } from '../componentes/ui/index.js';
+import { conMarca, crearAviso, crearCampo, crearCarga, crearFila, crearMarca, crearSelector, crearSinConexion, crearVacio } from '../componentes/ui/index.js';
 import { mostrarTickGuardado } from '../componentes/tickGuardado.js';
 import { el } from '../dom.js';
 import { tomarMensaje } from '../router.js';
@@ -66,6 +72,8 @@ export function pantallaInventario({ consulta }) {
   let filtro = consulta.get('filtro') === 'pronto' ? 'pronto' : 'todo';
   let ubicaciones = leerUbicaciones(consulta);
   let categorias = leerCategorias(consulta);
+  // Lo escrito en el buscador (D-79), tal cual; para comparar uso normalizar().
+  let buscar = (consulta.get('buscar') ?? '').slice(0, 80);
   recordarVistaInventario(ubicaciones, filtro, categorias);
 
   /** Todo el inventario de la casa, tal como llegó. Al cambiar de vista no lo vuelvo a pedir. */
@@ -102,6 +110,72 @@ export function pantallaInventario({ consulta }) {
   });
   // Debajo de los chips, lo que está filtrado ("Nevera ✗"), para quitarlo de un toque.
   const elegidas = el('div', { class: 'inventario__elegidas' });
+
+  // El buscador (D-79): la lupa lo abre y lo cierra (patrón "disclosure",
+  // como el menú del filtro) y el campo filtra al escribir.
+  const campoBuscar = crearCampo({
+    etiqueta: 'Buscar en el inventario',
+    nombre: 'buscar',
+    valor: buscar,
+    atributos: {
+      type: 'search',
+      enterkeyhint: 'search',
+      autocomplete: 'off',
+      maxlength: 80,
+      oninput: (evento) => {
+        buscar = evento.target.value;
+        cambiarVista();
+      },
+      // Escape lo cierra; Intro solo esconde el teclado (ya está filtrado).
+      onkeydown: (evento) => {
+        if (evento.key === 'Escape') cerrarBuscador();
+        else if (evento.key === 'Enter') evento.target.blur();
+      },
+    },
+  });
+  const cajaBuscar = el(
+    'div',
+    { class: 'inventario__buscar', id: 'inventario-buscar', hidden: !buscar },
+    campoBuscar,
+    el(
+      'button',
+      { class: 'boton-icono', type: 'button', 'aria-label': 'Cerrar la búsqueda', title: 'Cerrar la búsqueda', onclick: cerrarBuscador },
+      crearIcono('cerrar')
+    )
+  );
+  const lupa = el(
+    'button',
+    {
+      class: 'boton-icono inventario__lupa',
+      type: 'button',
+      'aria-label': 'Buscar',
+      title: 'Buscar',
+      'aria-expanded': String(Boolean(buscar)),
+      'aria-controls': 'inventario-buscar',
+      onclick: () => (cajaBuscar.hidden ? abrirBuscador() : cerrarBuscador()),
+    },
+    crearIcono('buscar')
+  );
+  // "3 resultados": el lector lo oye mientras escribes (la lista cambia debajo, sin foco).
+  const resultados = el('p', { class: 'solo-lector', role: 'status' });
+
+  function abrirBuscador() {
+    cajaBuscar.hidden = false;
+    lupa.setAttribute('aria-expanded', 'true');
+    campoBuscar.querySelector('input').focus();
+  }
+
+  /** Cerrar también vacía: lo que no se ve no puede seguir filtrando. */
+  function cerrarBuscador() {
+    cajaBuscar.hidden = true;
+    lupa.setAttribute('aria-expanded', 'false');
+    campoBuscar.querySelector('input').value = '';
+    if (buscar) {
+      buscar = '';
+      cambiarVista();
+    }
+    lupa.focus();
+  }
   // Igual que en el router: si recargo mientras carga, la respuesta vieja no
   // pinta encima de la nueva.
   let turno = 0;
@@ -152,15 +226,23 @@ export function pantallaInventario({ consulta }) {
 
     const enUbicacion = (cosa) => ubicaciones.length === 0 || ubicaciones.includes(cosa.ubicacion);
     const enCategoria = (producto) => categorias.length === 0 || categorias.includes(producto.categoria);
+    // D-79: "lech" encuentra "Leche de avena" y "platano", "Plátanos".
+    const termino = normalizar(buscar);
+    const seLlamaAsi = (cosa) => !termino || normalizar(cosa.nombre).includes(termino);
     // Un tupper no tiene categoría: con alguna elegida, no sale.
-    const tuppersVisibles = categorias.length === 0 ? datos.tuppers : [];
-    const productos = datos.productos.filter((producto) => enUbicacion(producto) && enCategoria(producto)).sort(porAlta);
+    const tuppersVisibles = categorias.length === 0 ? datos.tuppers.filter(seLlamaAsi) : [];
+    const productosBuscados = datos.productos.filter(seLlamaAsi);
+    const productos = productosBuscados.filter((producto) => enUbicacion(producto) && enCategoria(producto)).sort(porAlta);
     const tuppers = tuppersVisibles.filter(enUbicacion).sort(porAlta);
     // "Usar pronto" es de toda la casa (sin ubicación), pero sí con categoría.
-    const pronto = usarPronto(datos.productos.filter(enCategoria), tuppersVisibles);
+    const pronto = usarPronto(productosBuscados.filter(enCategoria), tuppersVisibles);
     ponerCuenta(cuentaTodo, productos.length + tuppers.length);
     ponerCuenta(cuentaPronto, pronto.length);
-    const lista = filtro === 'pronto' ? crearVistaPronto(pronto) : crearVistaTodo(productos, tuppers);
+    const cuantos = filtro === 'pronto' ? pronto.length : productos.length + tuppers.length;
+    resultados.textContent = termino ? (cuantos === 1 ? '1 resultado' : `${cuantos} resultados`) : '';
+    let lista;
+    if (termino && cuantos === 0) lista = crearSinResultados();
+    else lista = filtro === 'pronto' ? crearVistaPronto(pronto) : crearVistaTodo(productos, tuppers);
     // La tarjeta "Cocina con lo que tengo" ya no va aquí: es el botón grande de Inicio (D-62).
     zona.replaceChildren(lista);
   }
@@ -267,6 +349,16 @@ export function pantallaInventario({ consulta }) {
     );
   }
 
+  /** La búsqueda no encuentra nada en esta vista (D-79). */
+  function crearSinResultados() {
+    const conFiltros = ubicaciones.length > 0 || categorias.length > 0 || filtro === 'pronto';
+    return crearVacio({
+      titulo: `Nada se llama «${buscar.trim()}»`,
+      descripcion: conFiltros ? 'Prueba con otro nombre, o quita los filtros.' : 'Prueba con otro nombre, o con un trozo más corto.',
+      accion: el('button', { class: 'boton boton--secundario boton--ajustado', type: 'button', onclick: cerrarBuscador }, 'Quitar la búsqueda'),
+    });
+  }
+
   /** "Carne", "Carne o Pescado" (D-65). */
   function textoCategorias() {
     return new Intl.ListFormat('es', { type: 'disjunction' }).format(categorias.map((categoria) => ETIQUETAS_CATEGORIA[categoria]));
@@ -356,7 +448,7 @@ export function pantallaInventario({ consulta }) {
     // El mensaje ("«Leche» borrado…") era de la vista anterior: lo quito.
     if (avisoMensaje) avisoMensaje.remove();
     recordarVistaInventario(ubicaciones, filtro, categorias);
-    history.replaceState(history.state, '', urlInventario(ubicaciones, filtro, categorias));
+    history.replaceState(history.state, '', urlInventario(ubicaciones, filtro, categorias, buscar));
     pintar();
   }
 
@@ -386,9 +478,12 @@ export function pantallaInventario({ consulta }) {
             cambiarVista();
           },
         }),
+        lupa,
         menuFiltro.elemento
       ),
+      cajaBuscar,
       elegidas,
+      resultados,
       zona
     ),
     pie: [botonTupper, botonNuevo],

@@ -566,6 +566,8 @@ Leyenda: `[ Botón ]` primario · `[ Botón ]°` secundario · `‹texto›` fan
 └──────────────────────────────┘
 ```
 
+- **D-79 (2026-12-07):** el formulario va en una **tarjeta retro** (`.acceso__tarjeta`: `--color-superficie`, borde de 3 px `--color-linea`, `--sombra-dura`, radio `--radio-m`) sobre la trama, con el título "¡Hola otra vez!" (h2) y el lema dentro; el icono de encima del lema se quita. El **gorro asoma por detrás** de la tarjeta, por la esquina de arriba a la izquierda, con las manos apoyadas en el borde (`gorro-asoma.webp`, `alt=""`, sin animar). "¿No tienes cuenta?" y "Privacidad" quedan fuera, debajo. A 320 px el gorro se achica para no tapar el título.
+
 #### P-02 · Crear cuenta — `/registro` · E-3
 ```
 ┌──────────────────────────────┐
@@ -583,6 +585,8 @@ Leyenda: `[ Botón ]` primario · `[ Botón ]°` secundario · `‹texto›` fan
 │  [      Crear cuenta       ]  │
 └──────────────────────────────┘
 ```
+
+- **D-79:** la misma tarjeta y el mismo gorro que Entrar, con el título "¡Hola! Crea tu cuenta". Recuperar (P-27) y Contraseña nueva (P-28) usan la tarjeta sin el gorro.
 
 #### P-03 · Bienvenida (primer uso) — `/bienvenida` · E-2 · ver flujo §7.6
 Desde D-56 (fase 11), **4 pasos**; el primero es "Este eres tú":
@@ -658,6 +662,7 @@ Paso 3, "Instala la app" (instrucciones de iOS o un botón en Chrome); paso 4, "
   - Cada fila lleva a la izquierda el **dibujo** de su categoría (o el del tupper) en un círculo de 44 px (`aria-hidden`: la fila ya dice qué es). Igual en las filas de Inicio (P-32).
   - El **menú del filtro** tiene dos grupos de casillas: "Ubicación" (solo en "Todo") y "Categoría" (en "Todo" y en "Usar pronto"). Lo elegido sale debajo de los chips como hasta ahora ("Nevera ✗ Carne ✗") y el lector del icono oye cuántas hay en total. `?categoria=carne&categoria=pescado`; con alguna categoría elegida, los tuppers no salen (no tienen).
   - Vacío con filtro de categoría: "No hay nada de Carne" (o "de estas categorías").
+- **Buscador (D-79, 2026-12-07):** una **lupa** (`.boton-icono`, 44 px, `aria-label` "Buscar", `aria-expanded`, `aria-controls`) a la derecha de los chips "Todo · Usar pronto", junto al filtro. Al pulsarla aparece debajo un campo **"Buscar en el inventario"** (`type="search"`, `enterkeyhint="search"`, con el foco puesto) y un ✕ que lo vacía y lo cierra (Escape también). Filtra al escribir, sin red: por trozos del nombre, sin mayúsculas ni tildes, productos y tuppers, en las dos vistas y sumado a ubicación y categoría. `?buscar=leche` en la URL (`replaceState`), no en lo recordado. El total de la cabecera cuenta lo que se ve y un `aria-live` dice "3 resultados". Vacío: "Nada se llama «xyz»" y el botón **Quitar la búsqueda**.
 
 #### Dibujos de categoría (fase 18, D-65)
 Trazo de 1,8 en una cuadrícula de 24 × 24, `fill: none`, `stroke: currentColor`, extremos redondos (como `iconos.js`), dentro de un círculo de 44 px (`--color-superficie-2`, trazo `--color-primario-texto`). Aprobados por el autor el 2026-11-28 en una muestra a 375 px, claro y oscuro.
@@ -853,6 +858,7 @@ ELEGIR                              REVISAR
 ```
 La primera vez, antes de "Elegir", se abre la **ventana del aviso de privacidad** (SEC-04, §7.1, D-57); si dices "Ahora no", el pie dice `[Ver el aviso]`. Un **solo botón** con un `<input type="file">` sin `capture` (R-08): el menú del sistema ofrece cámara, fotos y archivo.
 - **Fase 18 (D-65):** cada línea del ticket lleva su **categoría** propuesta por el nombre (`categoriaPorNombre()`; sin el historial de la casa, que pediría una consulta por línea) en un `<select>` nativo junto a la ubicación, para cambiarla al revisar. El prompt no cambia.
+- **D-79 (2026-12-07):** al editar una línea, tras la categoría, **"Caducidad (opcional)"** (`type="date"` con `appearance: none` y `min-width: 0`, como en P-05) y tres atajos, **+3 días · +1 semana · +1 mes**, que ponen la fecha contando desde hoy (botones `boton--secundario boton--ajustado` en un `role="group"` "Caduca dentro de": así cada botón se anuncia por lo que dice, WCAG 2.5.3). La fila confirmada dice "✓ Leche · 6 l · Despensa · caduca el 12/12/2026". La IA del ticket no la propone.
 
 #### P-09 · Recetas — `/recetas` · E-1 (sin IA, D-48; filtros y datos, D-63)
 ```
@@ -1197,6 +1203,9 @@ Desde la fase 20 (D-67), un hueco que vino del calendario dice "Del calendario" 
 │ │ Avisos                 › │ │
 │ │ Activados · plan 21:00   │ │
 │ ├──────────────────────────┤ │
+│ │ Alimentación           › │ │  D-79
+│ │ Vegana y sin gluten      │ │  ("Sin preferencias")
+│ ├──────────────────────────┤ │
 │ │ Inteligencia artificial › │ │
 │ │ Te quedan 9 tickets y 28 │ │
 │ │ mensajes hoy             │ │
@@ -1206,6 +1215,33 @@ Desde la fase 20 (D-67), un hueco que vino del calendario dice "Del calendario" 
 └──────────────────────────────┘
 ```
 Sin barra de pestañas (es una pantalla secundaria). El avatar grande es el **vivo**: parpadea y mira hacia donde toques en la pantalla (`mirarAlToque`). Cada fila lleva a su apartado; el resumen se calcula con lo que ya devuelve `GET /api/yo` y va en gris, no como etiqueta de estado (`crearFila({ tono: null })`). El resumen de Avisos depende de **este dispositivo** (§7.6): "Activados", "Desactivados", "Instala la app para recibir avisos"…
+
+#### P-37 · Alimentación — `/perfil/alimentacion` · E-2 (D-79)
+```
+┌──────────────────────────────┐
+│  ‹            Alimentación    │
+│  Productos de temporada y el  │
+│  Recetario típico te marcan   │
+│  lo que no encaja, y el       │
+│  Ayudante lo tiene en cuenta. │
+│  Tu alimentación              │
+│  [✓] Vegetariana              │
+│      La vegana ya lo incluye. │
+│  [✓] Vegana                   │
+│      Sin nada de origen animal│
+│  [✓] Sin gluten               │
+│      Para celíacos: …         │
+│  [ ] Sin lactosa              │
+│  [ ] Ocultar lo que no encaje │
+│      Si no, sale al final y   │
+│      atenuado, con el motivo. │
+│  Sin gluten y sin lactosa: …  │
+│  mira siempre la etiqueta.    │
+│───────────────────────────────│
+│  [        Guardar         ]   │
+└──────────────────────────────┘
+```
+Casillas nativas en un `<fieldset>` con su `<legend>` (regla de diseño: casillas, no interruptores, porque se guarda con un botón). Cada casilla lleva su ayuda debajo, dentro del `<label>` (`.casilla--con-ayuda`). Vegana marca y bloquea vegetariana ("La vegana ya lo incluye."); al desmarcarla, vegetariana vuelve a como estaba. `PATCH /api/yo/alimentacion`; al guardar sale "✓ Guardado." y te quedas (como en Datos personales). Debajo, siempre: "Sin gluten y sin lactosa: lo que dice la app es orientativo. Mira siempre la etiqueta de lo que compras." En Perfil, la fila resume "Vegana y sin gluten" (con " · ocultando lo demás" si ocultas) o "Sin preferencias".
 
 #### P-22 · Datos personales — `/perfil/datos` · E-2 (D-52)
 ```
@@ -1395,6 +1431,7 @@ Pública; la abre el enlace del correo. Al cargar, `POST /api/auth/confirmar-ema
   - **En la lista** (tenue, sin botón) si ya está apuntado sin tachar;
   - **+ Lista**: un botón (`.boton` secundario pequeño, `aria-label` "Apuntar «Granada» en la lista") que hace `POST /api/lista` y pasa a "En la lista" al momento. Nunca se repite una línea (D-54).
 - Se piden a la vez el inventario y la lista (`Promise.allSettled`); si falla uno, las filas salen sin ese estado y con "+ Lista" (el servidor no repite).
+- **Alimentación (D-79):** lo que no encaja con tus preferencias (`compartido/dietas.js`) sale **al final de su grupo**, atenuado (`.fila--no-encaja`: el nombre en `--color-texto-secundario`, el dibujo al 55 %), con su motivo debajo en pequeño: "Lleva huevo y miel", "Lleva gluten"; en el grupo del pescado, "Es pescado". Sigue teniendo "+ Lista". Arriba, una línea tenue (`.nota-alimentacion`): "Según tu alimentación (vegana y sin gluten), lo que no encaja sale al final. Mira siempre la etiqueta. ‹Cambiar›" (a P-37); con "Ocultar lo que no encaje", no sale y la línea dice "se ocultan 7". Si un grupo se queda vacío, no sale su título.
 
 #### P-35 · Recetario típico — `/temporada/recetas` · `/temporada/recetas/:clave` · E-2 (fase 19, D-66)
 ```
@@ -1413,6 +1450,7 @@ Pública; la abre el enlace del correo. Al cargar, `POST /api/auth/confirmar-ema
   - **Guardar en mi recetario** (principal): `POST /api/recetas` con los datos de la receta (origen `manual`) y lleva a la receta guardada (P-11) con el aviso "«Crema de calabaza» guardada en tu recetario." (el tick de D-58 solo sale en el Inventario). Si ya hay en el recetario una con el mismo nombre (`claveNombre()`), el botón dice **Ver en mi recetario** y lleva a ella, sin copiar.
   - **Adaptarla con el Ayudante** (secundario): abre el Ayudante con "¿Me adaptas la receta de roscón de Reyes a lo que tengo?" escrito y sin enviar (`tomarMensaje()`, como "Usar pronto", D-61).
 - Las fotos de las recetas no van en `ARCHIVOS` del SW: se guardan en la caché la primera vez que se ven. Sin red y sin foto, se ve el fondo `--color-superficie-2`.
+- **Alimentación (D-79):** en la lista, igual que P-34 (al final, atenuadas y con su motivo, u ocultas con la línea de arriba). En la tarjeta, la foto al 55 % y el motivo en `--color-aviso` (`.tarjeta-foto__nota`). En una receta que no encaja, arriba un aviso (`crearAviso`, tono aviso): "No encaja con tu alimentación (vegana): lleva huevos y mantequilla." Se puede guardar igual (en tu recetario es tuya) o pedir al Ayudante que la adapte.
 
 #### P-36 · Landing — `/` sin sesión · pública (fase 24, D-71, D-73 y D-74)
 

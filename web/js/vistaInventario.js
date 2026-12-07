@@ -35,17 +35,21 @@ export function recordarVistaInventario(ubicaciones, filtro, categorias = []) {
  * '/' es Inicio). Lo que es por defecto (Todo, sin filtro) no lo escribo:
  * '/inventario' es Todo, '/inventario?filtro=pronto' es "Usar pronto",
  * '/inventario?ubicacion=nevera&ubicacion=congelador' es Todo con dos
- * ubicaciones y '?categoria=carne' filtra por categoría (D-65).
+ * ubicaciones y '?categoria=carne' filtra por categoría (D-65). Desde D-79,
+ * '?buscar=leche' es lo escrito en el buscador (eso no lo recuerdo: solo va
+ * en la URL, para que siga puesto al volver de un producto con "Atrás").
  * @param {Ubicacion[]} ubicaciones
  * @param {FiltroVista} filtro
  * @param {Categoria[]} [categorias]
+ * @param {string} [buscar]
  * @returns {string}
  */
-export function urlInventario(ubicaciones, filtro, categorias = []) {
+export function urlInventario(ubicaciones, filtro, categorias = [], buscar = '') {
   const consulta = new URLSearchParams();
   for (const ubicacion of ubicaciones) consulta.append('ubicacion', ubicacion);
   for (const categoria of categorias) consulta.append('categoria', categoria);
   if (filtro !== 'todo') consulta.set('filtro', filtro);
+  if (buscar.trim()) consulta.set('buscar', buscar);
   const texto = consulta.toString();
   return texto ? `/inventario?${texto}` : '/inventario';
 }

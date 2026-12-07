@@ -5,6 +5,7 @@
 import { validarRegistro } from '/compartido/validacion.js';
 import { MIN_LONGITUD_CONTRASENA } from '/compartido/constantes.js';
 import { api, mensajeDeError } from '../api.js';
+import { crearTarjetaAcceso } from '../componentes/tarjetaAcceso.js';
 import { crearAviso, crearCampo, leerCampo, ponerCargando, ponerErrorCampo } from '../componentes/ui/index.js';
 import { el } from '../dom.js';
 import { navegar } from '../router.js';
@@ -103,16 +104,24 @@ export function pantallaRegistro({ consulta }) {
     contenido: el(
       'div',
       { class: 'acceso' },
-      el(
-        'form',
-        { class: 'formulario', novalidate: true, onsubmit: alEnviar },
-        aviso,
-        nombre,
-        email,
-        contrasena,
-        el('p', { class: 'tono--tenue' }, 'Al crearla aceptas la ', el('a', { href: '/privacidad' }, 'política de privacidad'), '.'),
-        boton
-      ),
+      // D-79: en la tarjeta de acceso, con el gorro asomando, como Entrar.
+      crearTarjetaAcceso({
+        titulo: '¡Hola! Crea tu cuenta',
+        lema: 'Tu cocina, bajo control',
+        gorro: true,
+        contenido: [
+          el(
+            'form',
+            { class: 'formulario', novalidate: true, onsubmit: alEnviar },
+            aviso,
+            nombre,
+            email,
+            contrasena,
+            el('p', { class: 'tono--tenue' }, 'Al crearla aceptas la ', el('a', { href: '/privacidad' }, 'política de privacidad'), '.'),
+            boton
+          ),
+        ],
+      }),
       el(
         'p',
         { class: 'acceso__pie' },

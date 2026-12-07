@@ -7,7 +7,7 @@
  * el navegador ve que este archivo es distinto, instala el nuevo y borra la
  * caché vieja.
  */
-const VERSION = 'app-v85';
+const VERSION = 'app-v86';
 
 /** La copia de las respuestas de la API. Mismo nombre que en api.js. */
 const CACHE_API = 'api-v1';
@@ -57,6 +57,8 @@ const ARCHIVOS = [
   '/js/componentes/tickGuardado.js',
   '/js/componentes/seccionCalendario.js',
   '/js/componentes/sugerenciasNombre.js',
+  '/js/componentes/tarjetaAcceso.js',
+  '/js/componentes/alimentacion.js',
   '/js/componentes/tarjetaFoto.js',
   '/js/componentes/tarjetaHuecos.js',
   '/js/componentes/tarjetaReceta.js',
@@ -78,6 +80,7 @@ const ARCHIVOS = [
   '/js/pantallas/lista.js',
   '/js/pantallas/noExiste.js',
   '/js/pantallas/perfil.js',
+  '/js/pantallas/perfilAlimentacion.js',
   '/js/pantallas/perfilAvisos.js',
   '/js/pantallas/perfilDatos.js',
   '/js/pantallas/perfilHogar.js',
@@ -103,6 +106,7 @@ const ARCHIVOS = [
   '/compartido/categorias.js',
   '/compartido/cocina.js',
   '/compartido/constantes.js',
+  '/compartido/dietas.js',
   '/compartido/fechas.js',
   '/compartido/fondoAvatar.js',
   '/compartido/formato.js',
@@ -143,7 +147,8 @@ const ARCHIVOS = [
   // Fase 25 (D-75): los personajes de la app (unos 67 KB). Al instalar y no
   // al verse: "Sin conexión" también es un vacío, y sin red el gorro no
   // podría llegar.
-  ...['gorro-saluda', 'gorro-cara', 'olla'].map((nombre) => `/img/personajes/${nombre}.webp`),
+  // D-79: el gorro que asoma en Entrar y Crear cuenta.
+  ...['gorro-saluda', 'gorro-cara', 'olla', 'gorro-asoma'].map((nombre) => `/img/personajes/${nombre}.webp`),
 ];
 
 /** Las fotos de temporada que no están en ARCHIVOS se guardan al verse (D-66). */

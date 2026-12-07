@@ -68,6 +68,16 @@ describe('bloqueFecha()', () => {
     assert.ok(text.startsWith('<hoy>Hoy es martes 17 de noviembre de 2026 (2026-11-17). De temporada en noviembre: fruta: aguacate, '), text);
     assert.ok(text.endsWith('Recetas típicas: revuelto de setas, crema de calabaza y membrillo casero.</hoy>'), text);
   });
+
+  it('con preferencias alimentarias, las dice al final (D-79)', () => {
+    const { text } = bloqueFecha(HOY, ['vegetariana', 'vegana', 'sin_gluten']);
+    assert.ok(
+      text.endsWith(' Come vegana y sin gluten: propón solo recetas que encajen y, si algo de su nevera no encaja, díselo.</hoy>'),
+      text
+    );
+    // Sin ninguna, el bloque es el de siempre.
+    assert.equal(bloqueFecha(HOY, []).text, bloqueFecha(HOY).text);
+  });
 });
 
 describe('ESTADOS_HERRAMIENTA', () => {

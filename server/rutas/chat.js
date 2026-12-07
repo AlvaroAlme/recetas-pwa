@@ -93,6 +93,7 @@ rutasChat.post('/mensajes', exigirAvisoChat, async (req, res) => {
         hogarId: req.hogarId,
         conversacion,
         texto,
+        dietas: req.usuario.alimentacion.dietas,
         enviar,
       });
     });

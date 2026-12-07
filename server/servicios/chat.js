@@ -165,10 +165,11 @@ async function llamarClaude(anthropic, mensajes, enviar) {
  * Si algo falla a mitad, lanzo el error y NO guardo nada del turno.
  * @param {{ apiKey: string, usuarioId: number, hogarId: number,
  *   conversacion: { id: number, preguntas: number } | null, texto: string,
- *   enviar: (evento: object) => void }} datos
+ *   dietas?: string[], enviar: (evento: object) => void }} datos
+ *   dietas: mis preferencias alimentarias (D-79), van en el bloque de la fecha.
  * @returns {Promise<{ preguntas: number }>}
  */
-export async function responder({ apiKey, usuarioId, hogarId, conversacion, texto, enviar }) {
+export async function responder({ apiKey, usuarioId, hogarId, conversacion, texto, dietas = [], enviar }) {
   const anthropic = obtenerCliente(apiKey);
   const hoy = await hoyDelHogar(hogarId);
   // El historial TAL CUAL se guardó: si cambiara un solo bloque, se perdería
@@ -176,7 +177,7 @@ export async function responder({ apiKey, usuarioId, hogarId, conversacion, text
   const historial = conversacion
     ? (await conversaciones.leerMensajes(conversacion.id)).map((fila) => ({ role: fila.rol, content: fila.contenido }))
     : [];
-  const turno = [{ role: 'user', content: [bloqueFecha(hoy), { type: 'text', text: texto }] }];
+  const turno = [{ role: 'user', content: [bloqueFecha(hoy, dietas), { type: 'text', text: texto }] }];
 
   for (let vuelta = 0; ; vuelta += 1) {
     const mensaje = await llamarClaude(anthropic, [...historial, ...turno], enviar);

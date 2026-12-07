@@ -3,6 +3,7 @@
  * (parpadea y mira hacia donde toco), mi nombre y mi email; debajo, un
  * apartado por fila, cada uno con un resumen de cómo está.
  */
+import { textoDietas } from '/compartido/dietas.js';
 import { estadoAvisos } from '../avisos.js';
 import { crearAvatarVivo, mirarAlToque } from '../componentes/avatar.js';
 import { crearFila } from '../componentes/ui/index.js';
@@ -46,6 +47,7 @@ export function pantallaPerfil() {
         { class: 'lista' },
         crearFila({ href: '/perfil/datos', titulo: 'Datos personales', tono: null, subtitulo: 'Tu nombre y tu avatar' }),
         crearFila({ href: '/perfil/seguridad', titulo: 'Seguridad', tono: null, subtitulo: 'Contraseña y sesiones' }),
+        crearFila({ href: '/perfil/alimentacion', titulo: 'Alimentación', tono: null, subtitulo: resumirAlimentacion(usuario.alimentacion) }),
         crearFila({ href: '/perfil/hogar', titulo: 'Hogar', tono: null, subtitulo: `${hogar.nombre} · ${personas}` }),
         crearFila({
           href: '/perfil/avisos',
@@ -64,6 +66,17 @@ export function pantallaPerfil() {
       return [todo];
     },
   });
+}
+
+/**
+ * "Vegana y sin gluten" o "Sin preferencias" (D-79). Si pido ocultar lo que
+ * no encaja, también lo digo.
+ * @param {{ dietas: import('/compartido/dietas.js').Dieta[], ocultar: boolean } | undefined} alimentacion
+ */
+function resumirAlimentacion(alimentacion) {
+  if (!alimentacion || alimentacion.dietas.length === 0) return 'Sin preferencias';
+  const texto = textoDietas(alimentacion.dietas);
+  return `${texto[0].toLocaleUpperCase('es')}${texto.slice(1)}${alimentacion.ocultar ? ' · ocultando lo demás' : ''}`;
 }
 
 /**
