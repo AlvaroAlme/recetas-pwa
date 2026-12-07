@@ -52,8 +52,8 @@ Proyecto de portfolio de un estudiante de DAW.
 - Nunca subir `.env` ni secretos al repo.
 
 ## Estado actual
-**En producción:** `app-v85` (`278f0cb` en `main`, migraciones hasta la
-015; 356 pruebas). Todo lo de abajo, aprobado por el autor en el iPhone.
+**En producción:** `app-v87` (`c23fa6e` en `main`, migraciones hasta la
+016; 369 pruebas). Todo lo de abajo, aprobado por el autor en el iPhone.
 - **Versión 1 (fases 0 a 13): cerrada** el 2026-11-25 (`app-v57`; revisión
   de seguridad en ARQUITECTURA §9.11).
 - **Versión 2 (fases 14 a 21, D-60 y D-62): cerrada** el 2026-12-03
@@ -102,24 +102,22 @@ Proyecto de portfolio de un estudiante de DAW.
 **Fase 26, lanzamiento (D-78): paso 1 hecho** (2026-12-06): dominio
 `stockpot.app` (Cloudflare), beta solo con el enlace, email confirmado
 antes de entrar, `TOPE_IA_DIARIO` = 200, `hola@stockpot.app` y textos
-legales en borrador de Claude. El paso 2 (el autor compra el dominio, lo
-añade en Render y crea `hola@`, con guía) espera a D-79.
+legales en borrador de Claude. **Siguiente:** el paso 2 (el autor
+compra el dominio, lo añade en Render y crea `hola@`, con guía); su
+migración será la `017`.
 
-**Correcciones antes del lanzamiento (D-79): paso 1 hecho** (2026-12-07):
-caducidad en el ticket (con atajos), buscador con lupa en Inventario,
-Entrar y Registro en una tarjeta retro con el gorro asomando
-(`gorro-asoma.webp`, imagen nueva de Gemini) y preferencias alimentarias
-por persona (vegetariana, vegana, sin gluten, sin lactosa; marcar u
-ocultar; migración `016`, así que la de la fase 26 pasa a `017`).
-**Pasos 2 a 5 hechos** y desplegados (2026-12-07, `app-v86`, `888f724`): atajos
-de caducidad en `lineaTicket.js`; lupa y `?buscar=` en Inventario;
-`tarjetaAcceso.js` con `gorro-asoma.webp`; `compartido/dietas.js` (la
-tabla, "ante la duda, no encaja"), `PATCH /api/yo/alimentacion`, P-37
-(`perfilAlimentacion.js`), `componentes/alimentacion.js` en la temporada
-y las dietas en `bloqueFecha()`. Tras probarlo en el iPhone, el autor
-pidió separar "ocultar" de las dietas: en P-37 va en su propia sección,
-"Lo que no encaje", con dos radios (`app-v87`, sin desplegar).
-**Siguiente:** desplegar `app-v87`, su "ok" en el iPhone y cerrar D-79.
+**Correcciones antes del lanzamiento (D-79), aprobadas** el 2026-12-07
+(`app-v87`, migración 016):
+- Caducidad en el ticket con atajos (`lineaTicket.js`) y buscador con
+  lupa y `?buscar=` en Inventario.
+- Entrar y Registro en una tarjeta retro con el gorro asomando
+  (`tarjetaAcceso.js`, `gorro-asoma.webp` de Gemini).
+- Preferencias alimentarias por persona (P-37, `perfilAlimentacion.js`,
+  `PATCH /api/yo/alimentacion`): vegetariana, vegana, sin gluten y sin
+  lactosa, y aparte "Lo que no encaje" (marcarlo al final u ocultarlo).
+  La tabla en `compartido/dietas.js` ("ante la duda, no encaja"),
+  `componentes/alimentacion.js` en la temporada y las dietas en
+  `bloqueFecha()` para el Ayudante.
 **Pendiente fuera del código:** subir DMARC a `p=quarantine` en Cloudflare
 a partir del 2026-12-09 (D-53) y borrar la regla amplia del firewall del PC
 (SEC-01).

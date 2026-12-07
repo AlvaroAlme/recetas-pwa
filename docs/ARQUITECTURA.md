@@ -2434,8 +2434,9 @@ podrán entrar otras ideas del autor. Siguen las reglas de la Versión 2
 (D-60): paso 1 con las preguntas y su D-xx, paquetes solo preguntando, y
 cada fase cierra con `sw.js`, desplegar, iPhone y axe en lo nuevo.
 Fases: 25 rediseño v4 (D-75, cerrada), los arreglos del iPhone (D-76 y
-D-77, aprobados), las correcciones antes del lanzamiento (D-79, desde el
-2026-12-07) y 26 lanzamiento (D-78, desde el 2026-12-06; sigue tras D-79).
+D-77, aprobados), las correcciones antes del lanzamiento (D-79,
+aprobadas el 2026-12-07) y 26 lanzamiento (D-78, desde el 2026-12-06;
+sigue en su paso 2).
 
 ### Fase 25 — Rediseño v4: el estilo retro de la landing en toda la app (D-75, sin IA)
 - Pedida por el autor el 2026-12-06: que la app se parezca a la landing.
@@ -2736,7 +2737,7 @@ escribió Claude a petición del autor (`app-v84`, `dab7fb0`, migración
 tupper de casa se puede poner en cualquier hueco y se ve como tupper en
 Semana, en el Plan del día y en Inicio.
 
-### Correcciones antes del lanzamiento (D-79)
+### Correcciones antes del lanzamiento (D-79) — aprobadas el 2026-12-07
 
 Las pidió el autor el 2026-12-07, antes del paso 2 de la fase 26: cuatro
 cosas que echó en falta usando la app. Las escribe Claude a petición del
@@ -2818,7 +2819,8 @@ autor ("Escríbelo tú y explícamelo"), una por paso.
   del ticket, que necesita un ticket leído por la IA); 6 `sw.js`
   (`app-v86`), desplegar e iPhone: desplegado el 2026-12-07 (`888f724`) y
   probado por el autor, que pidió separar "ocultar" de las dietas en P-37
-  (`app-v87`).
+  (`app-v87`, `c23fa6e`). **Aprobadas** por el autor en el iPhone el
+  2026-12-07.
 
 **Hecho cuando:** una línea del ticket se guarda con su caducidad;
 Inventario encuentra un producto escribiendo un trozo de su nombre;
