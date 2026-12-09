@@ -1,0 +1,4 @@
+# D-80: lo que se ejecuta en el servidor (Linux) va siempre con saltos de
+# línea LF, aunque Git en Windows convierta el resto a CRLF (core.autocrlf).
+# Con CRLF, bash falla con errores raros ("$'\r': command not found").
+infra/** text eol=lf

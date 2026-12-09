@@ -103,8 +103,18 @@ Proyecto de portfolio de un estudiante de DAW.
 `stockpot.app` (Cloudflare), beta solo con el enlace, email confirmado
 antes de entrar, `TOPE_IA_DIARIO` = 200, `hola@stockpot.app` y textos
 legales en borrador de Claude. **Siguiente:** el paso 2 (el autor
-compra el dominio, lo añade en Render y crea `hola@`, con guía); su
-migración será la `017`.
+compra el dominio y crea `hola@`, con guía); su migración será la `017`.
+**Servidor propio (D-80, 2026-12-09, apuntado):** Render sale por
+Cloudflare y LaLiga bloquea sus IPs en los partidos, así que el paso 2
+lleva además un VPS en clouding.io con Caddy y despliegue por GitHub
+Actions (`infra/`, ARQUITECTURA §10). Preguntas contestadas:
+`stockpot.app` es de otra persona (hay que elegir dominio), se empieza con
+`<ip>.sslip.io`, cron-job.org sigue, 5 releases, Render 30 días y lo
+escribe Claude. Pasos 1 y 2 hechos (2026-12-09): servidor Ubuntu 24.04
+en clouding.io (`187.33.147.73`), provisionado con `infra/provisionar.sh`;
+se entra como `gestor` con la ed25519 de Bitwarden (root y contraseñas,
+rechazados). **Siguiente:** paso 3, Node, el servicio, el `env` y Caddy
+con `<ip>.sslip.io`.
 
 **Correcciones antes del lanzamiento (D-79), aprobadas** el 2026-12-07
 (`app-v87`, migración 016):

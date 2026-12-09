@@ -2436,7 +2436,7 @@ cada fase cierra con `sw.js`, desplegar, iPhone y axe en lo nuevo.
 Fases: 25 rediseño v4 (D-75, cerrada), los arreglos del iPhone (D-76 y
 D-77, aprobados), las correcciones antes del lanzamiento (D-79,
 aprobadas el 2026-12-07) y 26 lanzamiento (D-78, desde el 2026-12-06;
-sigue en su paso 2).
+sigue en su paso 2, que con D-80 trae un servidor propio).
 
 ### Fase 25 — Rediseño v4: el estilo retro de la landing en toda la app (D-75, sin IA)
 - Pedida por el autor el 2026-12-06: que la app se parezca a la landing.
@@ -2892,7 +2892,8 @@ Esta fase la deja lista para gente de fuera, sin funciones nuevas.
   `stockpot.app`, lo añade en Render y crea `hola@` (con guía; el
   remitente de los correos se decide aquí); 3 el dominio en el código
   (`APP_ORIGEN`, la redirección desde `onrender.com` y lo que nombra la
-  dirección vieja); 4 textos legales y la casilla del registro; 5
+  dirección vieja); con D-80, los pasos 2 y 3 llevan además el servidor
+  propio (ver su bloque); 4 textos legales y la casilla del registro; 5
   confirmar el email y el tope de IA (`017_…`, con pruebas; la `016` es de
   las dietas, D-79); 6 alertas de
   cron-job.org, la ventana de Neon, `npm audit` y repaso de seguridad; 7
@@ -2907,6 +2908,133 @@ Esta fase la deja lista para gente de fuera, sin funciones nuevas.
 - un fallo de los avisos llega por email al autor;
 - axe 0 en lo nuevo, en claro y en oscuro.
 
+### Servidor propio con IP exclusiva (D-80, dentro de la fase 26)
+
+**Por qué.** Durante los partidos, las operadoras españolas bloquean IPs de
+Cloudflare por orden de LaLiga, y Render nos sirve a través de Cloudflare
+(comprobado el 2026-12-09: `Server: cloudflare` y `CF-RAY …-MAD` en
+`vigia-despensa.onrender.com`). Mientras dura el bloqueo, la app no carga.
+Un dominio propio en Render no lo arregla (sigue saliendo por Cloudflare):
+hace falta un servidor con una IPv4 solo nuestra. El autor trajo un plan
+pensado para una web estática; aquí está ajustado a Stockpot.
+
+**Cuándo.** En el paso 2 de la fase 26, junto con el dominio: así el origen
+cambia una sola vez (`onrender.com` → `stockpot.app` servido desde el VPS)
+y nadie tiene que reinstalar la app ni reactivar los avisos dos veces.
+
+**Qué cambia y qué no.**
+- **Proveedor:** clouding.io (sugerido por el autor), Ubuntu 24.04 LTS, el
+  plan más pequeño con 1 o 2 GB de RAM, en España. Cada gasto se pregunta.
+- **La app:** Node 22 con Express, como servicio de systemd (`stockpot`,
+  `Restart=on-failure`), escuchando solo en `127.0.0.1:3000`. Sin paso de
+  build: cada release hace `npm ci --omit=dev`. Express sigue sirviendo
+  `web/` con sus cabeceras (helmet y la CSP `'self'`, ya probadas).
+- **Delante, Caddy:** HTTPS automático (Let's Encrypt), HTTP/2 y HTTP/3,
+  compresión al vuelo (zstd y gzip), HSTS, la variante `www` con 301 y logs
+  con rotación. La configuración se valida (`caddy validate`) antes de
+  recargarla. El chat del Ayudante va en streaming (SSE): el proxy lleva
+  `flush_interval -1`. `trust proxy 1` sigue valiendo (un solo salto), pero
+  se comprueba que `req.ip` es la IP real (los límites cuentan por ella).
+- **No aplica del plan original:** la precompresión y los recursos con hash
+  inmutables (no hay build ni hashes; la caché la lleva el SW con
+  `VERSION`) y el service worker y "cero dependencias remotas" (ya están).
+  La 404: las rutas las resuelve la app; se comprueba qué devuelven una
+  ruta de `/api` y un archivo que no existen.
+- **Sigue igual:** la base de datos en Neon (Frankfurt), Resend
+  (`correo.alvaroalme.dev`) y Anthropic. El servidor no guarda nada en
+  disco: se puede rehacer sin copias.
+- **Secretos:** el `.env` de producción (Bitwarden `vigia-produccion`) va
+  a `/etc/stockpot/env` (root, grupo de la app, permisos 640) y lo carga
+  systemd con `EnvironmentFile`; se pega con `sudoedit`, nunca en la línea
+  de comandos ni en el historial. La clave SSH del despliegue se genera, va
+  a los secretos de GitHub y a Bitwarden, y se borra del disco. Ningún
+  secreto en `infra/`, en la terminal ni en los commits.
+- **Despliegue:** hoy es empujar a `main` y Render despliega. Con D-80, un
+  workflow de GitHub Actions (las 369 pruebas no usan base de datos: no hace
+  falta Postgres en CI). El usuario de despliegue solo puede escribir
+  releases (orden forzada, sin shell) y reiniciar la app (una línea de
+  sudoers con `systemctl restart stockpot`, nada más).
+- **Rollback y migraciones:** la app migra al arrancar y una migración no
+  se deshace. El rollback solo vuelve a una release con las mismas
+  migraciones; si no coinciden, para y lo explica.
+- **Cron:** cron-job.org sigue llamando a `POST /api/tareas/avisos`, ahora
+  en el VPS (o un timer de systemd; ver las preguntas). Nunca dos
+  servidores con el cron a la vez: los avisos saldrían repetidos.
+- **DNS:** el dominio comprado en Cloudflare obliga a usar sus
+  nameservers; vale, con los registros en "solo DNS" (sin proxy), así que
+  la IP que se ve es la del VPS. El SSL universal de Cloudflare se apaga
+  (si no, añade sus CAA) y los registros del correo (`hola@`) no se tocan.
+- **Sin dominio todavía:** `<ip>.sslip.io` da HTTPS de verdad y con él
+  funcionan el SW y los avisos. Sirve para probar el servidor, no para la
+  gente: cada cambio de origen obliga a reinstalar.
+
+**Trampas** (las del plan original que nos tocan, más las nuestras):
+saltos de línea de Windows (el repo tiene archivos con CRLF:
+`.gitattributes` con `infra/*.sh eol=lf`); los workflows manuales solo se
+lanzan desde `main`; el primer certificado tarda (la comprobación reintenta
+un par de minutos); el CAA que añade Cloudflare; los tokens mal pegados (se
+mira su forma sin enseñar su valor); `pipefail` con bucles o `head` (la
+lógica de releases se prueba antes en local); y el streaming del chat
+detrás del proxy.
+
+**Preguntas para el paso 1** (contestadas por el autor el 2026-12-09):
+1. ¿`stockpot.app` es suyo? **No** (el autor, 2026-12-09). Como ya
+   resuelve a IPs de Cloudflare, está registrado por otra persona: el
+   dominio se decide de nuevo en el paso 2 de la fase 26, como preveía
+   D-78.
+2. Cron: **sigue cron-job.org**, solo cambia la URL (avisa por email si
+   falla, y así también vigila que el servidor esté vivo).
+3. **"Escríbelo tú y explícamelo"**: Claude escribe `infra/` y lo explica
+   línea a línea; el autor lo revisa y lo lanza en el servidor.
+4. **5 releases**, y Render **30 días** suspendido antes de borrarlo.
+5. Mientras se elige el dominio, **se empieza con `<ip>.sslip.io`**: los
+   pasos 1 a 4 no lo necesitan, y el DNS y el cambio de origen se hacen de
+   una vez cuando esté (2026-12-09).
+
+**Pasos:** 0 reconocimiento (hecho el 2026-12-09: lo de arriba); 1 altas
+(clouding.io con guía, la clave SSH pública y el servidor; el dominio si
+falta); 2 `infra/provisionar.sh` (usuario administrador con sudo y solo
+clave, usuario de despliegue limitado, SSH sin root ni contraseñas,
+cortafuegos con 22, 80, 443/tcp y 443/udp, parches automáticos, swap si
+hay poca RAM y NTP); 3 Node, el servicio, el `env` y Caddy, probado con
+`<ip>.sslip.io`; 4 el workflow de despliegue y el rollback; 5
+`infra/dns.sh` con un token de Cloudflare limitado al DNS de la zona (enseña
+el diff antes de aplicar y nunca borra sin preguntar: A con TTL bajo, AAAA
+si hay IPv6, CAA solo para `letsencrypt.org`); 6 el cambio de origen de la
+fase 26 (`APP_ORIGEN`, el 301 desde Render, el cron al VPS), la
+verificación (`infra/comprobar.sh` reutilizable) e iPhone; 7 Render
+suspendido, sin autodeploy, y borrado más tarde con permiso; 8 el runbook
+(`docs/servidor.md`: recrear el servidor en menos de 30 min, cambiar la
+configuración, rotar claves, rollback con migraciones, qué hacer si
+bloquean la IP del VPS y costes).
+
+- **Paso 1, hecho el 2026-12-09:** cuenta en clouding.io y servidor con
+  Ubuntu 24.04 en `187.33.147.73`. Clouding solo acepta claves `ssh-rsa`,
+  así que root entró con una RSA de un solo uso (con frase de paso en
+  Bitwarden), borrada al acabar el paso 2; la del administrador es la
+  ed25519 del agente SSH de Bitwarden (`infra/claves/admin.pub`).
+- **Paso 2, hecho el 2026-12-09:** `infra/provisionar.sh` (lo escribió
+  Claude) y `.gitattributes` con `infra/** text eol=lf`. Usuario `gestor`
+  con sudo sin contraseña y solo clave; `despliegue` sin clave hasta el
+  paso 4; `sshd_config.d/00-stockpot.conf` (el primer valor gana a
+  `50-cloud-init.conf`) probado con `sshd -t` y vuelta atrás si falla;
+  ufw, parches con reinicio a las 04:30 UTC, swap de 1 GB y UTC con NTP.
+  Trampa: `DEBIAN_FRONTEND=noninteractive` no basta, dpkg preguntó por
+  `sources.list.debian.tmpl` de cloud-init; ahora `apt-get` lleva
+  `--force-confdef --force-confold`. Comprobado: dos ejecuciones (la
+  segunda como `gestor`), y root y las contraseñas dan `Permission denied`.
+
+**Hecho cuando:**
+- el provisionado aguanta dos ejecuciones; se entra con el usuario nuevo y
+  root y las contraseñas quedan rechazados;
+- un push a `main` publica en minutos, y el rollback va y vuelve;
+- `stockpot.app` resuelve a la IP del VPS, con el certificado de Let's
+  Encrypt, y las direcciones viejas responden 200 o 301;
+- HTTP/2, HTTP/3, compresión y cabeceras correctas; Lighthouse en móvil;
+  un recorrido sin errores de consola; el chat llega en streaming y un
+  aviso push llega al iPhone;
+- la app carga en el iPhone con datos móviles durante un partido.
+
 ---
 
 ## 11. Registro de decisiones
@@ -2919,7 +3047,7 @@ Esta fase la deja lista para gente de fuera, sin funciones nuevas.
 | D-04 | 2026-10-18 | Identificación de usuarios | **Email + contraseña propios**: hash con `crypto.scrypt` (incluido en Node), sesión en tabla `sesiones` con cookie `HttpOnly`, `Secure` y `SameSite`; recuperación por email en una fase posterior | Sin dependencias para la parte crítica y entendible de punta a punta, así que se puede defender en una entrevista. |
 | D-05 | 2026-10-18 | Quién paga las llamadas a Claude | **Key del servidor + cuota por usuario**: key en variable de entorno, workspace con límite de gasto en la consola y cuota diaria por usuario en la base de datos | Resuelve SEC-02 tal como recomienda la auditoría; gasto con techo; la key nunca llega al navegador. |
 | D-06 | 2026-10-18 | Motor de base de datos y alojamiento | **PostgreSQL en Neon** (plan gratuito) | Postgres real con transacciones, CHECK, FK, UNIQUE y ON DELETE CASCADE / SET NULL, igual que el esquema original. El plan gratuito no caduca (el de Render caduca a los 30 días). Se suspende tras 5 min sin uso, lo que se acepta. |
-| D-07 | 2026-10-18 | Hosting del backend y del frontend; programador de avisos | **Un servicio Node en Render** (gratuito) que sirve la API y el frontend **en el mismo origen**, más **cron-job.org** llamando a `POST /api/tareas/avisos` con un secreto cada 5 min | 0 €; sin CORS; esas llamadas evitan que Render se duerma (se duerme a los 15 min); los avisos llegan como mucho 5 min tarde. |
+| D-07 | 2026-10-18 | Hosting del backend y del frontend; programador de avisos | **Un servicio Node en Render** (gratuito) que sirve la API y el frontend **en el mismo origen**, más **cron-job.org** llamando a `POST /api/tareas/avisos` con un secreto cada 5 min | 0 €; sin CORS; esas llamadas evitan que Render se duerma (se duerme a los 15 min); los avisos llegan como mucho 5 min tarde. *Se sustituirá por D-80 (un VPS propio) al pasar al dominio.* |
 | D-08 | 2026-10-18 | Acceso a la base de datos | **SQL directo con `pg`**: consultas parametrizadas, transacciones `BEGIN`/`COMMIT`/`ROLLBACK` explícitas y migraciones `.sql` numeradas con tabla `schema_migrations` | Todo el SQL es visible y se puede explicar línea a línea; un solo paquete. |
 | D-09 | 2026-10-18 | Funcionamiento sin conexión | **Solo lectura con caché**: el Service Worker guarda la estructura de la app y la última copia de los datos consultados; sin red, las escrituras se deshabilitan explicando por qué | Nunca hay datos a medias ni conflictos entre miembros del hogar; "La he cocinado" sigue siendo atómico. |
 | D-10 | 2026-10-18 | Servidor HTTP | **Express 5** | Estándar de facto y muy documentado; trae el límite de tamaño del cuerpo y los archivos estáticos; captura los errores de las funciones `async`. |
@@ -2992,6 +3120,7 @@ Esta fase la deja lista para gente de fuera, sin funciones nuevas.
 | D-77 | 2026-12-06 | Un tupper de casa en el cuadrante (arreglo tras la fase 25; amplía D-50) | **Cuarto tipo de hueco**, "Un tupper de casa": columna `tupper_id` en `cuadrante` (migración `015`) con clave ajena doble `(tupper_id, hogar_id)` y `ON DELETE SET NULL (tupper_id)`; un `CHECK` la deja solo sin receta ni "fuera de casa". **El nombre se copia en `texto_libre`**, así que aviso, chat, equilibrio y `nombrePlato()` no cambian y el nombre se queda si el tupper se consume o se borra. Solo tuppers sin consumir de la casa; **avisa** (no impide) si caduca antes del día. Semana, Plan del día e Inicio lo marcan como tupper con su caducidad o "ya consumido". Las herramientas del Ayudante no cambian | Elección del autor (2026-12-06), entre escribir el nombre a mano (sin enlace) y enlazarlo. Enlazado, el plan sabe cuándo caduca y lo dice; copiar el nombre evita tocar todo lo que ya lee `texto_libre`. La clave doble impide apuntar al tupper de otra casa sin una comprobación más en el servicio. Un aviso y no un error: comerse el tupper un día después de la fecha es decisión de la persona |
 | D-78 | 2026-12-06 | Lanzamiento: abrir Stockpot a más gente (fase 26; amplía D-01, D-53 y SEC-04) | **Dominio `stockpot.app`** comprado en Cloudflare; `onrender.com` lleva a él (301). **Beta solo con el enlace** (registro abierto, 5 a 10 personas, sin anunciarla). **El email se confirma antes de entrar** (enlace de Resend; las cuentas de antes quedan confirmadas). **Tope diario global de IA de 200 usos** (tickets + mensajes) en `TOPE_IA_DIARIO`; al llegar, la IA se para con un aviso y lo demás sigue. **Contacto `hola@stockpot.app`** (enrutamiento de Cloudflare). **Textos legales**: borrador de Claude revisado por el autor (privacidad completa, condiciones de uso, aviso legal) y una casilla al registrarse (condiciones, privacidad y 14 años o más). **Copias: las de Neon** | Elección del autor (2026-12-06). El dominio va antes que la gente porque la instalación, la sesión y los avisos van atados al origen. Sin confirmar el email, cualquiera podía crear cuentas y gastar su cuota de IA hasta el límite de Anthropic, que la pararía para todos; el tope propio falla antes y con un mensaje claro, y en una variable se ajusta sin desplegar. Al ser abierta, el autor es responsable del tratamiento (RGPD): la privacidad tiene que decir quién es, cómo contactar y los derechos. Una beta pequeña deja arreglar fallos antes de enseñarla |
 | D-79 | 2026-12-07 | Correcciones antes del lanzamiento: caducidad en el ticket, buscador en Inventario, Entrar y Registro con el gorro y preferencias alimentarias (antes del paso 2 de la fase 26; amplía D-48, D-52, D-64 y D-75) | **Ticket:** "Caducidad (opcional)" al editar cada línea, con los atajos "+3 días", "+1 semana" y "+1 mes"; la IA no la adivina. **Inventario:** una lupa junto a los filtros abre "Buscar en el inventario"; filtra al escribir, sin red, por trozos del nombre sin tildes, productos y tuppers, en las dos vistas, sumado a los filtros; va en la URL (`?buscar=`) pero no se recuerda. **Entrar y Registro:** el formulario en una tarjeta retro y el gorro asomando por detrás, por la esquina de arriba a la izquierda, con las manos en el borde (imagen nueva de Gemini, `gorro-asoma.webp`). **Preferencias por persona** en Perfil › Alimentación: vegetariana, vegana, sin gluten y sin lactosa, y, aparte, "Lo que no encaje": marcarlo al final u ocultarlo (migración `016`, columnas en `usuarios`; la confirmación del email de la fase 26 pasa a la `017`). Lo que no encaja en Productos de temporada y el Recetario típico sale al final, atenuado y con su motivo, u oculto con una línea que lo dice; tu recetario no se toca. Qué rompe cada dieta, en una tabla a mano (`compartido/dietas.js`), y ante la duda, no encaja. El Ayudante las recibe en el bloque de cada mensaje (`bloqueFecha()`), no en las instrucciones (D-51). | El autor las echó en falta usando la app (2026-12-07). Las preferencias son de cada persona porque en una casa se come distinto; marcar en vez de ocultar enseña lo que hay sin esconderlo, y ocultar queda para quien lo prefiera. Una tabla a mano, como la temporada, se puede probar y no gasta IA; ante la duda, mejor dejar fuera algo apto que proponer gluten a una persona celíaca. Las maquetas de Entrar (gorro de pie, bocadillo, olla) no convencieron al autor: pidió el gorro asomando y apoyado, y generó la imagen en Gemini. |
+| D-80 | 2026-12-09 | Servidor propio con IP exclusiva (dentro de la fase 26; sustituye a D-07 en el alojamiento y amplía D-78) | **Un VPS en clouding.io** (Ubuntu 24.04, España) con la app como servicio de systemd detrás de **Caddy** (HTTPS automático, HTTP/3, HSTS, streaming del chat). Todo como código en `infra/` (provisionado, DNS y comprobación, idempotentes); despliegue con **GitHub Actions** a `releases/<sha>` y enlace `current`, con rollback que no cruza migraciones; DNS de Cloudflare en "solo DNS" con CAA para Let's Encrypt. Neon, Resend y Anthropic no cambian. Secretos solo en Bitwarden, `/etc/stockpot/env` y los secretos de GitHub. Se hace junto con el dominio para cambiar de origen una vez. Quedan 4 preguntas para el paso 1 (§10) | Durante los partidos, las operadoras españolas bloquean IPs de Cloudflare por orden de LaLiga, y Render sale por Cloudflare (comprobado el 2026-12-09): la app no carga. Un dominio en Render no lo evita. Plan traído por el autor (pensado para una web estática) y ajustado por Claude a una app Node con base de datos externa, avisos y cron. |
 
 ### 11.2 Propuestas (aceptadas el 2026-10-19 como D-16 a D-26; P-12 pasa a la fase B)
 
