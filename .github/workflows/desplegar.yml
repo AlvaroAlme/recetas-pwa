@@ -1,0 +1,62 @@
+# D-80, paso 4: cada push a main pasa las pruebas y, si van bien, publica
+# esa versión en el servidor. A mano (Actions › Desplegar › Run workflow),
+# "volver" deja la anterior; otro "volver", regresa.
+name: Desplegar
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      orden:
+        description: 'publicar (este commit) o volver (a la versión anterior)'
+        type: choice
+        options: [publicar, volver]
+        default: publicar
+
+# Solo leer el repositorio: este workflow no escribe nada en GitHub.
+permissions:
+  contents: read
+
+# Nunca dos despliegues a la vez: el segundo espera a que acabe el primero.
+concurrency:
+  group: desplegar
+  cancel-in-progress: false
+
+jobs:
+  pruebas:
+    if: inputs.orden != 'volver'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test
+
+  publicar:
+    needs: pruebas
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Preparo SSH
+        env:
+          CLAVE: ${{ secrets.CLAVE_DESPLIEGUE }}
+        run: bash infra/preparar-ssh.sh
+      - name: Publico el commit
+        # git archive: solo lo que está en el repo, sin .git ni node_modules.
+        run: git archive --format=tar.gz HEAD | ssh servidor publicar "$GITHUB_SHA"
+
+  volver:
+    if: inputs.orden == 'volver'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Preparo SSH
+        env:
+          CLAVE: ${{ secrets.CLAVE_DESPLIEGUE }}
+        run: bash infra/preparar-ssh.sh
+      - name: Vuelvo a la versión anterior
+        run: ssh servidor volver

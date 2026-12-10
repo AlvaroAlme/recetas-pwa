@@ -6,7 +6,8 @@
 # - el usuario stockpot, que ejecuta la app y no puede entrar ni tocar nada;
 # - /srv/stockpot (releases/<commit> y current) y /etc/stockpot/env;
 # - el servicio stockpot y Caddy con el dominio;
-# - la primera versión, clonada de main (las siguientes, con el paso 4).
+# - la primera versión, clonada de main (las siguientes, con el paso 4);
+# - stockpot-desplegar, la regla de sudo y la clave de despliegue (paso 4).
 #
 # Es idempotente. Se lanza como gestor con sudo, con el dominio:
 #   sudo bash ~/infra/instalar-app.sh 187-33-147-73.sslip.io
@@ -113,6 +114,29 @@ install -m 644 "$CARPETA/stockpot.service" /etc/systemd/system/stockpot.service
 systemctl daemon-reload
 # enable: que arranque solo cuando se encienda el servidor.
 systemctl enable --quiet stockpot
+
+# ---------------------------------------------------------------------------
+paso 'Despliegue desde GitHub Actions (paso 4)'
+install -m 755 "$CARPETA/desplegar.sh" /usr/local/bin/stockpot-desplegar
+# despliegue solo puede usar sudo para reiniciar la app: esta orden exacta.
+REGLA="$(mktemp)"
+echo "$USUARIO_DESPLIEGUE ALL=(root) NOPASSWD: /usr/bin/systemctl restart stockpot" >"$REGLA"
+visudo -cqf "$REGLA" || fallo 'La regla de sudo para despliegue no es válida.'
+install -m 440 "$REGLA" /etc/sudoers.d/91-despliegue
+rm -f "$REGLA"
+# Su clave, con la orden forzada: entre como entre, solo puede lanzar
+# stockpot-desplegar (restrict quita además túneles, reenvíos y terminal).
+CLAVE_DESPLIEGUE="$CARPETA/claves/despliegue.pub"
+if grep -q '^ssh-' "$CLAVE_DESPLIEGUE" 2>/dev/null; then
+  grep '^ssh-' "$CLAVE_DESPLIEGUE" \
+    | sed 's|^|restrict,command="/usr/local/bin/stockpot-desplegar" |' \
+    >"/home/$USUARIO_DESPLIEGUE/.ssh/authorized_keys"
+  chown "$USUARIO_DESPLIEGUE:$USUARIO_DESPLIEGUE" "/home/$USUARIO_DESPLIEGUE/.ssh/authorized_keys"
+  chmod 600 "/home/$USUARIO_DESPLIEGUE/.ssh/authorized_keys"
+  echo 'Clave de despliegue instalada, con su orden forzada.'
+else
+  aviso "No hay clave en $CLAVE_DESPLIEGUE: despliegue sigue sin poder entrar."
+fi
 
 # ---------------------------------------------------------------------------
 paso 'Primera versión'
