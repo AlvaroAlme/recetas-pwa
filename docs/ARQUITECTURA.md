@@ -3042,6 +3042,29 @@ bloquean la IP del VPS y costes).
   confirmación de Resend) y el chat llega a trozos. Sin medir: que
   `req.ip` sea la IP real (Caddy pone `X-Forwarded-For` y descarta la que
   trae la petición).
+- **Paso 4, hecho el 2026-12-10:** despliegue con GitHub Actions (lo
+  escribió Claude). `.github/workflows/desplegar.yml`: en cada push a
+  `main`, `npm test` y luego `git archive HEAD | ssh servidor publicar
+  <commit>`; a mano, "Run workflow" con `volver`. En el servidor,
+  `despliegue` solo puede lanzar `infra/desplegar.sh` (instalado como
+  `/usr/local/bin/stockpot-desplegar`, con `restrict,command=` en su
+  `authorized_keys` y sudo solo para `systemctl restart stockpot`):
+  `publicar`, `volver [<commit>]` y `estado`, con `flock`, enlace
+  `current` atómico, `/api/salud` y vuelta sola a la anterior si la nueva
+  no responde, 5 releases, y `volver` no va a una release a la que le
+  falte una migración. `infra/probar-desplegar.sh` lo prueba en una
+  carpeta temporal (pasado en el servidor). La clave ed25519 se creó en
+  Bitwarden: la pública en `infra/claves/despliegue.pub`, la privada en el
+  secreto `CLAVE_DESPLIEGUE`, y la huella del servidor en
+  `infra/claves/servidor.known_hosts`. Trampa: el secreto, pegado en la
+  web de GitHub, perdió los saltos de línea, y con `Get-Clipboard -Raw |
+  gh secret set` PowerShell 5.1 le pone una BOM delante; se guarda con
+  `gh secret set CLAVE_DESPLIEGUE --body (Get-Clipboard -Raw)`.
+  `preparar-ssh.sh` quita los `\r` y comprueba que la privada es la
+  pareja de `despliegue.pub`. Comprobado: `d1f9d74` publicado por Actions
+  (salud 200), `volver` a `a1bfdf420879` y otro `volver` de vuelta, y
+  `ssh despliegue@… bash` no da terminal. Render sigue desplegando de
+  `main` a la vez hasta el paso 6.
 
 **Hecho cuando:**
 - el provisionado aguanta dos ejecuciones; se entra con el usuario nuevo y

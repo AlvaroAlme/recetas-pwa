@@ -117,8 +117,13 @@ rechazados). Paso 3 hecho (2026-12-10): la app en
 `https://187-33-147-73.sslip.io` con los datos de producción
 (`infra/instalar-app.sh`, servicio `stockpot`, Caddy, `HOST=127.0.0.1`);
 el autor ya tiene su cuenta real. Render sigue siendo producción y recibe
-el cron. **Siguiente:** paso 4, el despliegue con GitHub Actions y el
-rollback.
+el cron. Paso 4 hecho (2026-12-10): cada push a `main` pasa las pruebas
+en GitHub Actions y publica en el servidor (`infra/desplegar.sh`, orden
+forzada del usuario `despliegue`, clave en el secreto `CLAVE_DESPLIEGUE`);
+"volver" a mano en Actions › Desplegar › Run workflow. El secreto se
+guarda con `gh secret set CLAVE_DESPLIEGUE --body (Get-Clipboard -Raw)`
+(la web pierde los saltos y la tubería de PowerShell 5.1 mete una BOM).
+**Siguiente:** elegir dominio para el paso 5 (DNS).
 
 **Correcciones antes del lanzamiento (D-79), aprobadas** el 2026-12-07
 (`app-v87`, migración 016):
