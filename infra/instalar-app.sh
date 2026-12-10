@@ -171,7 +171,7 @@ grep -Eq "^APP_ORIGEN=[\"']?https://${DOMINIO//./\\.}/?[\"']?\$" "$ENTORNO" \
 systemctl restart stockpot
 # Al arrancar migra y despierta a Neon: le doy hasta un minuto.
 for _ in $(seq 30); do
-  if curl -fsS -o /dev/null http://127.0.0.1:3000/api/salud; then
+  if curl -fs -o /dev/null http://127.0.0.1:3000/api/salud; then
     echo 'La app responde en 127.0.0.1:3000.'
     break
   fi
@@ -186,7 +186,7 @@ fi
 paso "Pruebo https://$DOMINIO"
 # El primer certificado tarda un poco: reintento durante un par de minutos.
 for _ in $(seq 24); do
-  if curl -fsS -o /dev/null "https://$DOMINIO/api/salud"; then
+  if curl -fs -o /dev/null "https://$DOMINIO/api/salud"; then
     paso "Listo: https://$DOMINIO responde con su certificado."
     exit 0
   fi

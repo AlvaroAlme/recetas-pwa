@@ -113,8 +113,12 @@ Actions (`infra/`, ARQUITECTURA §10). Preguntas contestadas:
 escribe Claude. Pasos 1 y 2 hechos (2026-12-09): servidor Ubuntu 24.04
 en clouding.io (`187.33.147.73`), provisionado con `infra/provisionar.sh`;
 se entra como `gestor` con la ed25519 de Bitwarden (root y contraseñas,
-rechazados). **Siguiente:** paso 3, Node, el servicio, el `env` y Caddy
-con `<ip>.sslip.io`.
+rechazados). Paso 3 hecho (2026-12-10): la app en
+`https://187-33-147-73.sslip.io` con los datos de producción
+(`infra/instalar-app.sh`, servicio `stockpot`, Caddy, `HOST=127.0.0.1`);
+el autor ya tiene su cuenta real. Render sigue siendo producción y recibe
+el cron. **Siguiente:** paso 4, el despliegue con GitHub Actions y el
+rollback.
 
 **Correcciones antes del lanzamiento (D-79), aprobadas** el 2026-12-07
 (`app-v87`, migración 016):

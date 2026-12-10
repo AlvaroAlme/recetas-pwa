@@ -3023,6 +3023,25 @@ bloquean la IP del VPS y costes).
   `sources.list.debian.tmpl` de cloud-init; ahora `apt-get` lleva
   `--force-confdef --force-confold`. Comprobado: dos ejecuciones (la
   segunda como `gestor`), y root y las contraseñas dan `Permission denied`.
+- **Paso 3, hecho el 2026-12-10:** `infra/instalar-app.sh` (lo escribió
+  Claude), `infra/stockpot.service` e `infra/Caddyfile`, y `HOST` opcional
+  en `server/config.js` (127.0.0.1 o 0.0.0.0; si falta, lo de antes, así
+  que Render no cambia). Preguntas contestadas por el autor: la prueba con
+  los datos y claves de producción (las cuentas de prueba tienen la clave
+  en este repo público: no se exponen), Node 22 de NodeSource y Caddy de
+  su repositorio, los dos comprobando la huella de su clave y con parches
+  automáticos (`site=` en unattended-upgrades), y la app solo en
+  127.0.0.1. La app corre como `stockpot` (sin shell, systemd endurecido);
+  el código es de `despliegue` en `/srv/stockpot/releases/<commit>` con
+  `current`; el env en `/etc/stockpot/env` (640), pegado con `sudoedit`
+  (a la nota de Bitwarden le faltaba `APP_ORIGEN`). Caddy no comprime
+  `application/x-ndjson` y lleva `flush_interval -1`; HSTS lo pone helmet.
+  Comprobado en `https://187-33-147-73.sslip.io`: Let's Encrypt, HTTP/2 y
+  HTTP/3, zstd, 308 a https, CSP y HSTS, 404 en `/api` y en archivos, el
+  3000 cerrado desde fuera, y el autor creó su cuenta real (correo de
+  confirmación de Resend) y el chat llega a trozos. Sin medir: que
+  `req.ip` sea la IP real (Caddy pone `X-Forwarded-For` y descarta la que
+  trae la petición).
 
 **Hecho cuando:**
 - el provisionado aguanta dos ejecuciones; se entra con el usuario nuevo y
