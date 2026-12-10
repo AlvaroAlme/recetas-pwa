@@ -55,6 +55,20 @@ if (!Number.isInteger(puerto) || puerto < 1 || puerto > 65535) {
 }
 
 /**
+ * Dónde escucho. En mi PC, solo en el propio equipo (127.0.0.1): nadie de mi
+ * Wi-Fi se puede conectar (SEC-01). En Render, en todas las interfaces
+ * (0.0.0.0), para que su proxy llegue hasta el servidor. En el VPS (D-80)
+ * Caddy está en la misma máquina, así que allí me basta 127.0.0.1, y lo digo
+ * con HOST. Es opcional: si no viene, lo de siempre según el entorno.
+ * @type {string}
+ */
+const HOSTS = ['127.0.0.1', '0.0.0.0'];
+const host = process.env.HOST?.trim() || (entorno === 'production' ? '0.0.0.0' : '127.0.0.1');
+if (!HOSTS.includes(host)) {
+  throw new Error(`HOST debe ser ${HOSTS.join(' o ')}.`);
+}
+
+/**
  * URL desde la que se abre la app, sin ruta ni barra final.
  * La usaré para comprobar la cabecera `Origin` de las peticiones (CSRF).
  * @type {string}
@@ -205,10 +219,7 @@ export const config = Object.freeze({
   entorno,
   esProduccion: entorno === 'production',
   puerto,
-  // En mi PC solo escucho en el propio equipo (127.0.0.1): nadie de mi Wi-Fi
-  // se puede conectar (SEC-01). En Render tengo que escuchar en todas las
-  // interfaces (0.0.0.0) para que su proxy llegue hasta el servidor.
-  host: entorno === 'production' ? '0.0.0.0' : '127.0.0.1',
+  host,
   appOrigen,
   baseDatos,
   vapid: Object.freeze({ publica: vapidPublica, privada: vapidPrivada, sujeto: vapidSujeto }),

@@ -1,0 +1,51 @@
+# Servicio de Stockpot en el VPS (D-80, paso 3). instalar-app.sh lo copia a
+# /etc/systemd/system/stockpot.service.
+
+[Unit]
+Description=Stockpot (la API y la web)
+# Arranco cuando ya hay red de verdad: lo primero que hago es hablar con Neon.
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=stockpot
+Group=stockpot
+# current apunta a la release que toca (releases/<commit>).
+WorkingDirectory=/srv/stockpot/current
+# Los secretos: el .env de producción, solo legible por root y por stockpot.
+EnvironmentFile=/etc/stockpot/env
+# Estas tres van en la propia orden para que ganen a lo que diga el env: si
+# ahí se colara el PORT de Render, Caddy no encontraría la app.
+ExecStart=/usr/bin/env NODE_ENV=production HOST=127.0.0.1 PORT=3000 /usr/bin/node server/index.js
+Restart=on-failure
+RestartSec=5
+# index.js cierra con calma al recibir SIGTERM; si en 20 s no ha acabado, fuera.
+TimeoutStopSec=20
+
+# Endurecimiento: la app no escribe en disco ni necesita privilegios, así que
+# le quito todo lo que no usa. Si alguien la engañara para ejecutar algo, no
+# podría tocar el sistema, las carpetas personales ni los dispositivos.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+# Red normal (IPv4 e IPv6), sockets locales y netlink (lo usa la resolución
+# de nombres para ver qué interfaces hay).
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

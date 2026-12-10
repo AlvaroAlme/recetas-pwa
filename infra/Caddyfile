@@ -1,0 +1,39 @@
+# Caddy delante de Stockpot (D-80, paso 3). instalar-app.sh cambia el
+# marcador de la línea de abajo por el dominio de verdad y lo deja en
+# /etc/caddy/Caddyfile.
+#
+# Con solo poner el dominio, Caddy pide y renueva el certificado de Let's
+# Encrypt, redirige http a https y habla HTTP/2 y HTTP/3. HSTS y el resto de
+# cabeceras de seguridad ya las pone la app (helmet): aquí no las repito.
+
+__DOMINIO__ {
+	# Comprimo al vuelo lo que es texto. No meto application/x-ndjson: es el
+	# chat del Ayudante, que llega a trozos, y no quiero que un trozo se quede
+	# esperando a llenar un bloque comprimido.
+	encode {
+		zstd
+		gzip
+		match {
+			header Content-Type text/html*
+			header Content-Type text/css*
+			header Content-Type text/javascript*
+			header Content-Type application/javascript*
+			header Content-Type application/json*
+			header Content-Type application/manifest+json*
+			header Content-Type image/svg+xml*
+		}
+	}
+
+	reverse_proxy 127.0.0.1:3000 {
+		# Cada trozo del chat sale hacia el móvil en cuanto llega.
+		flush_interval -1
+	}
+
+	# Registro de peticiones, que rota a los 10 MB y guarda 5.
+	log {
+		output file /var/log/caddy/stockpot.log {
+			roll_size 10MiB
+			roll_keep 5
+		}
+	}
+}
