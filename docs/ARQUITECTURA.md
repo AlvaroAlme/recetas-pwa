@@ -3115,6 +3115,103 @@ bloquean la IP del VPS y costes).
   aviso push llega al iPhone;
 - la app carga en el iPhone con datos móviles durante un partido.
 
+### Analítica con Google Analytics 4 (D-82)
+
+**Por qué.** El autor quiere ver cuánta gente hay en la app en tiempo real,
+cuánto tiempo pasa de media y en qué pantallas. En la sesión de D-80 se
+compararon unas métricas propias, Umami (sin cookies) y GA4, y el autor
+eligió **GA4** porque saber usarlo le ayudará a encontrar trabajo. Se mide
+**por pantalla y en agregado**: no se sigue a cada persona (sin `user_id`,
+sin Google Signals, sin publicidad).
+
+**Consentimiento (Consent Mode v2, modo básico).** La AEPD (guía de
+cookies, 2025) trata las cookies de GA como no esenciales: hace falta
+consentimiento antes. **No se carga nada de Google hasta "Aceptar"**: ni
+`gtag.js` ni una petición. "Rechazar" se ve igual que "Aceptar". La
+decisión se guarda en el dispositivo (`localStorage`, con su fecha) y no en
+la cuenta: vale también sin sesión (la landing) y no cambia al cerrar
+sesión. A los **24 meses** se vuelve a preguntar (lo que recomienda la
+AEPD).
+
+- Preguntas para el paso 1: contestadas por el autor el 2026-12-11 (D-82),
+  viendo la maqueta en claro y oscuro a 375 px:
+  1. **El aviso es una ventana** (`<dialog>` con velo, como los avisos de
+     la IA, D-57) **con la cara del gorro** (`gorro-cara.webp`) a la
+     izquierda del título. Se eligió entre una tarjeta abajo que no
+     bloquea, la ventana sin gorro y la ventana con el gorro asomando por
+     arriba (como Entrar, D-79). Título "¿Me dejas contar las visitas?";
+     "Rechazar" y "Aceptar" con el mismo estilo y tamaño
+     (`boton--secundario` los dos) y "Más información" a `/privacidad`.
+     Sale la primera vez que se abre la app, en cualquier pantalla, hasta
+     que se conteste; en `/privacidad` no (ahí está el interruptor).
+  2. **Se cambia arriba de `/privacidad`** (P-18), con un interruptor
+     "Estadísticas de uso"; se llega desde Perfil › Privacidad y también
+     sin sesión.
+  3. **La landing también se mide**, con el mismo aviso: así se ve cuánta
+     gente llega y cuántos crean la cuenta.
+  4. **Eventos, además de `page_view`:** `sign_up` y `login` (los
+     recomendados de GA4, con `method: 'email'`), `ticket_escaneado`,
+     `mensaje_ayudante` y `receta_cocinada` (solo que pasó: nunca el texto,
+     los productos ni la receta), y el parámetro `modo_app` (`instalada` o
+     `navegador`) en todos.
+  5. **El ID de medición (`G-…`) es una constante en el código**: es
+     público (el navegador lo ve igual), así que no va en `config.js`.
+  6. **Solo se mide en `stockpot.es`:** en `localhost` el aviso sale y la
+     decisión se guarda, pero no se carga Google; las pruebas no ensucian
+     los datos.
+  7. **La cuenta y la propiedad de GA4 las crea el autor** con guía,
+     después de esta documentación.
+- **Qué se manda en cada pantalla:** `page_view` a mano (`send_page_view:
+  false` en el `config`) cada vez que el router pinta una pantalla
+  (`pintar()`: cubre `navegar()`, Atrás y la primera carga; repintar al
+  volver la conexión no cuenta). Como dirección va **el patrón de la ruta**
+  (`/producto/:id`, sin `?buscar=` ni otros parámetros) y como título **el
+  nombre fijo de la pantalla**, nunca el de una receta o un producto. La
+  landing se distingue de Inicio por el título (las dos son `/`).
+- **Cómo se carga:** un archivo propio (`web/js/analitica.js`) crea
+  `dataLayer` y `gtag()`, pone el consentimiento por defecto denegado
+  (`ad_storage`, `ad_user_data`, `ad_personalization` y
+  `analytics_storage`) y, solo con "Aceptar" y en `stockpot.es`, añade el
+  `<script async>` de `gtag.js` y concede `analytics_storage` (lo de
+  publicidad sigue denegado), con `allow_google_signals: false` y
+  `allow_ad_personalization_signals: false`. **Nada en línea:** la CSP
+  sigue sin `'unsafe-inline'`.
+- **Cambiar a "no" después:** `gtag('consent', 'update', …)` denegado, la
+  bandera `ga-disable-G-…` y se borran las cookies `_ga` y `_ga_…`.
+- **CSP** (`server/app.js`): se abre solo lo que pide GA sin publicidad
+  según la guía oficial de Google ("Google Analytics without any Ads
+  features"): `script-src` a `https://www.googletagmanager.com`; `img-src`
+  a `https://www.googletagmanager.com` y `https://*.google-analytics.com`;
+  `connect-src` a esos dos y, según la guía, `https://*.google.com`. En su
+  paso se deja **solo lo que pida de verdad** (pestaña Red, con "Aceptar")
+  y se apunta aquí. El Service Worker no toca peticiones de otro origen
+  (`sw.js` las deja pasar), así que no cambia.
+- **Privacidad** (P-18): un apartado "Estadísticas de uso" con el
+  interruptor, qué se mide y qué no, que Google está en EE. UU. (Marco de
+  Privacidad de Datos UE-EE. UU.), cuánto se guardan los datos y cómo
+  cambiarlo; y se corrige "Uso una sola cookie… ni estadísticas de uso".
+  Entra también en los textos legales de la fase 26 (paso 4).
+- **La propiedad de GA4** (paso 2, con guía): flujo web de `stockpot.es`,
+  Google Signals y datos compartidos desactivados, la retención más corta
+  (2 meses; propuesta, se confirma al crearla) y la dimensión
+  personalizada `modo_app`.
+- Pasos: 1 documentación (D-82; hecho el 2026-12-11); 2 el autor crea la
+  cuenta y la propiedad (guía) y saca el ID; 3 `analitica.js`, la decisión
+  guardada con su caducidad (con pruebas) y `page_view` en `pintar()`; 4
+  la ventana del aviso (`componentes/avisoAnalitica.js`) y el interruptor
+  y el apartado en `/privacidad`; 5 la CSP y los eventos; 6 `sw.js`
+  (`VERSION` y `ARCHIVOS`), `npm test`, axe, 375 px en claro y oscuro,
+  desplegar e iPhone.
+
+**Hecho cuando:**
+- con "Aceptar", el informe de Tiempo real de GA4 muestra la visita y los
+  cambios de pantalla;
+- con "Rechazar" (o sin contestar), no sale ninguna petición a Google
+  (comprobado en la pestaña Red);
+- la CSP no tiene más excepciones que las de GA, y ninguna en línea;
+- `npm test` en verde, axe 0 y la ventana a 375 px en claro y oscuro;
+- el autor lo aprueba en el iPhone (`https://stockpot.es`).
+
 ---
 
 ## 11. Registro de decisiones
@@ -3202,6 +3299,7 @@ bloquean la IP del VPS y costes).
 | D-79 | 2026-12-07 | Correcciones antes del lanzamiento: caducidad en el ticket, buscador en Inventario, Entrar y Registro con el gorro y preferencias alimentarias (antes del paso 2 de la fase 26; amplía D-48, D-52, D-64 y D-75) | **Ticket:** "Caducidad (opcional)" al editar cada línea, con los atajos "+3 días", "+1 semana" y "+1 mes"; la IA no la adivina. **Inventario:** una lupa junto a los filtros abre "Buscar en el inventario"; filtra al escribir, sin red, por trozos del nombre sin tildes, productos y tuppers, en las dos vistas, sumado a los filtros; va en la URL (`?buscar=`) pero no se recuerda. **Entrar y Registro:** el formulario en una tarjeta retro y el gorro asomando por detrás, por la esquina de arriba a la izquierda, con las manos en el borde (imagen nueva de Gemini, `gorro-asoma.webp`). **Preferencias por persona** en Perfil › Alimentación: vegetariana, vegana, sin gluten y sin lactosa, y, aparte, "Lo que no encaje": marcarlo al final u ocultarlo (migración `016`, columnas en `usuarios`; la confirmación del email de la fase 26 pasa a la `017`). Lo que no encaja en Productos de temporada y el Recetario típico sale al final, atenuado y con su motivo, u oculto con una línea que lo dice; tu recetario no se toca. Qué rompe cada dieta, en una tabla a mano (`compartido/dietas.js`), y ante la duda, no encaja. El Ayudante las recibe en el bloque de cada mensaje (`bloqueFecha()`), no en las instrucciones (D-51). | El autor las echó en falta usando la app (2026-12-07). Las preferencias son de cada persona porque en una casa se come distinto; marcar en vez de ocultar enseña lo que hay sin esconderlo, y ocultar queda para quien lo prefiera. Una tabla a mano, como la temporada, se puede probar y no gasta IA; ante la duda, mejor dejar fuera algo apto que proponer gluten a una persona celíaca. Las maquetas de Entrar (gorro de pie, bocadillo, olla) no convencieron al autor: pidió el gorro asomando y apoyado, y generó la imagen en Gemini. |
 | D-80 | 2026-12-09 | Servidor propio con IP exclusiva (dentro de la fase 26; sustituye a D-07 en el alojamiento y amplía D-78) | **Un VPS en clouding.io** (Ubuntu 24.04, España) con la app como servicio de systemd detrás de **Caddy** (HTTPS automático, HTTP/3, HSTS, streaming del chat). Todo como código en `infra/` (provisionado, DNS y comprobación, idempotentes); despliegue con **GitHub Actions** a `releases/<sha>` y enlace `current`, con rollback que no cruza migraciones; DNS de Cloudflare en "solo DNS" con CAA para Let's Encrypt. Neon, Resend y Anthropic no cambian. Secretos solo en Bitwarden, `/etc/stockpot/env` y los secretos de GitHub. Se hace junto con el dominio para cambiar de origen una vez. Quedan 4 preguntas para el paso 1 (§10) | Durante los partidos, las operadoras españolas bloquean IPs de Cloudflare por orden de LaLiga, y Render sale por Cloudflare (comprobado el 2026-12-09): la app no carga. Un dominio en Render no lo evita. Plan traído por el autor (pensado para una web estática) y ajustado por Claude a una app Node con base de datos externa, avisos y cron. |
 | D-81 | 2026-12-11 | Dominio y DNS sin Cloudflare (cambia D-78 en el dominio y `hola@`, y el paso 5 de D-80) | **`stockpot.es`** (`stockpot.app` es de otra persona) en un **registrador español con su propio DNS**: los registros (A/AAAA a `187.33.147.73`, `www`, CAA para Let's Encrypt) a mano en su panel, sin `infra/dns.sh` ni token; `hola@stockpot.es` con la redirección de correo del registrador. `alvaroalme.dev` y `correo.alvaroalme.dev` (Resend) siguen en Cloudflare | Con Cloudflare solo como DNS, la web ya no pasa por su proxy, pero un bloqueo amplio de LaLiga podría pillar también sus servidores DNS. Sin Cloudflare desaparece ese riesgo y sobra un script (son 3 o 4 registros que no cambian). Cloudflare no vende `.es`. Elegido por el autor entre `stockpot.es` y `getstockpot.app`. |
+| D-82 | 2026-12-11 | Analítica con Google Analytics 4 (propia; amplía SEC-04 y P-18) | **GA4 con Consent Mode v2 básico:** no se carga nada de Google hasta "Aceptar"; **ventana con velo** (como D-57) con la cara del gorro, "Rechazar" igual de visible y "Más información"; la decisión, en el dispositivo (24 meses). Se cambia con un **interruptor arriba de `/privacidad`**. **También la landing.** `page_view` a mano en cada pantalla con el patrón de la ruta y el nombre fijo de la pantalla; eventos `sign_up`, `login`, `ticket_escaneado`, `mensaje_ayudante` y `receta_cocinada`, y `modo_app` (instalada o navegador). Sin `user_id`, Signals ni publicidad. **ID de medición en el código** (es público). **Solo en `stockpot.es`.** La CSP se abre solo a lo que pide GA sin publicidad, sin nada en línea | El autor quiere ver usuarios en tiempo real, el tiempo medio y las pantallas en las que más tiempo se pasa, y eligió GA4 frente a métricas propias y Umami porque saberlo usar le ayudará a encontrar trabajo (sesión de D-80). La AEPD trata las cookies de GA como no esenciales: sin consentimiento previo no se carga. Elegido por el autor viendo la maqueta (2026-12-11): la ventana con el gorro entre una tarjeta abajo y el gorro asomando. La landing da el embudo de quien llega a quien crea la cuenta. Medir por patrón de ruta y no por la URL no manda a Google ni ids ni lo que se busca. |
 
 ### 11.2 Propuestas (aceptadas el 2026-10-19 como D-16 a D-26; P-12 pasa a la fase B)
 

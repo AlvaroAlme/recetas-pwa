@@ -511,6 +511,7 @@ Lo dibuja **blobatar** 2.7.0 (`web/js/componentes/avatar.js`) desde la semilla d
 | `TarjetaReceta` | La receta que propone el ayudante: nombre, "Para 2 personas · Te falta 1 ingrediente" (con `VistaReceta` y el inventario recién pedido), `‹Ver ingredientes y pasos›` (un `<details>`), `[Guardar receta]` y `‹Descartar›`. Guardada: "✓ Guardada en Recetas" + `‹Ver receta›`; descartada: "Descartada", en tono tenue | `{ tarjeta, productos, tuppers, alGuardar, alDescartar }` → `<article>` |
 | `TarjetaHuecos` | Los huecos que propone: una casilla por hueco ("Lun 23 · Cena: Lentejas con chorizo · Legumbres"), marcadas de inicio; "Sustituye a «Pizza»" en tono aviso si el hueco ya tiene algo; un hueco que ahora es "fuera de casa" sale sin casilla ("Ya no se puede: fuera de casa"). `[Añadir 2 al cuadrante]` (cuenta las marcadas; deshabilitado con 0) y `‹Descartar›`. Guardada: "✓ Añadidos 2 huecos" + `‹Ver la semana›` | `{ tarjeta, alGuardar(elegidos), alDescartar }` → `<article>` |
 | `EquilibrioSemana` | Cuántas veces sale cada grupo frente a AESAN 2022 (`equilibrioSemana()`, D-50): "Legumbres · 2 de 4 o más" con su tono y su texto, nunca solo el color; los grupos sin objetivo, en una línea; y "Orientativo, no sustituye el consejo de un profesional." con la fuente | `{ huecos }` → `<section>` |
+| `AvisoAnalitica` | La ventana del consentimiento de Google Analytics (P-38, D-82): "Rechazar" y "Aceptar" igual de visibles | `{}` → `Promise<'aceptada' \| 'rechazada' \| null>` (`null` si se cierra sin decidir) |
 
 Igual que en Expo: **no llaman a la API**. Reciben datos y avisan con *callbacks*; quien llama a `api.js` es la pantalla.
 
@@ -1246,6 +1247,29 @@ Sin barra de pestañas (es una pantalla secundaria). El avatar grande es el **vi
 ```
 Las dietas, casillas nativas en un `<fieldset>` con su `<legend>` "Tu alimentación" (regla de diseño: casillas, no interruptores, porque se guarda con un botón). Qué hacer con lo que no encaja es otra decisión y va en otro `<fieldset>`, "Lo que no encaje", con dos radios: "Marcarlo al final" (por defecto) u "Ocultarlo"; así no parece una dieta más (lo pidió el autor tras probarlo, `app-v87`). Cada casilla lleva su ayuda debajo, dentro del `<label>` (`.casilla--con-ayuda`). Vegana marca y bloquea vegetariana ("La vegana ya lo incluye."); al desmarcarla, vegetariana vuelve a como estaba. `PATCH /api/yo/alimentacion`; al guardar sale "✓ Guardado." y te quedas (como en Datos personales). Debajo, siempre: "Sin gluten y sin lactosa: lo que dice la app es orientativo. Mira siempre la etiqueta de lo que compras." En Perfil, la fila resume "Vegana y sin gluten" (con " · ocultando lo demás" si ocultas) o "Sin preferencias".
 
+#### P-38 · Aviso de estadísticas — ventana sobre cualquier pantalla · pública (D-82)
+```
+┌──────────────────────────────┐
+│░░░░░░░░ velo ░░░░░░░░░░░░░░░░│
+│ ┌──────────────────────────┐ │
+│ │ (gorro) ¿Me dejas contar │ │
+│ │         las visitas?     │ │
+│ │ Uso Google Analytics para│ │
+│ │ saber cuánta gente usa   │ │
+│ │ Stockpot y qué pantallas │ │
+│ │ se usan más. No ve lo que│ │
+│ │ guardas, ni tus productos│ │
+│ │ ni tus recetas.          │ │
+│ │ Puedes cambiarlo cuando  │ │
+│ │ quieras en Perfil ›      │ │
+│ │ Privacidad.              │ │
+│ │ ‹Más información›        │ │
+│ │ [ Rechazar ] [ Aceptar ] │ │
+│ └──────────────────────────┘ │
+└──────────────────────────────┘
+```
+La misma ventana que los avisos de la IA (`.dialogo`, D-57; en el móvil, abajo como una hoja), con la cara del gorro (`gorro-cara.webp`, 52 px, decorativa: `alt=""`) a la izquierda del título. **"Rechazar" y "Aceptar", los dos `boton--secundario`**, del mismo tamaño y en la misma fila (AEPD: rechazar tan fácil como aceptar); el foco empieza en "Rechazar". "Más información" abre `/privacidad` (P-18) y cierra la ventana sin decidir. **Escape o "Más información" no deciden:** no se mide y la ventana vuelve a salir la próxima vez que se abra la app. Sale al abrir la app si no hay decisión (o tiene más de 24 meses), en cualquier pantalla, también la landing (P-36) y Entrar; en `/privacidad` no. Encima de una ventana de la IA no: si las dos tocan, primero esta. Maqueta aprobada por el autor el 2026-12-11.
+
 #### P-22 · Datos personales — `/perfil/datos` · E-2 (D-52)
 ```
 ┌──────────────────────────────┐
@@ -1718,6 +1742,7 @@ INVITAR                             UNIRSE
 
 #### P-18 · Privacidad — `/privacidad` · E-3
 Texto: qué datos se guardan y dónde (Neon y Render), que **las fotos de los tickets se envían a Anthropic** para leerlas y no se guardan, que **los mensajes del Ayudante** (y lo que lee de tu inventario, tus recetas y tu plan) también se envían a Anthropic y la conversación se guarda 30 días, solo la ve quien la escribe y se borra con "Nueva conversación" o al borrar la cuenta (D-51), que **los correos** (recuperar la contraseña, cambiar el email) se envían con **Resend**, que recibe tu email y el texto del correo (D-53), la cuota de IA, cómo borrar la cuenta y el contacto. Se puede abrir sin sesión. **Fase 20 (D-67):** si conectas un calendario, se guarda su dirección privada **cifrada** (nunca se enseña ni se escribe en los registros), el servidor la lee directamente de Google (como mucho cada 30 minutos, al abrir Semana) y solo se guardan los títulos de las citas que caen en la hora de la comida o de la cena, como nota de "Fuera de casa"; "Quitar el calendario" la borra.
+**D-82:** arriba del todo, antes del primer apartado, una tarjeta "Estadísticas de uso" con un interruptor (`<input type="checkbox" role="switch">`, se guarda al tocarlo, sin botón): "Contar mis visitas con Google Analytics", y debajo, tenue, "Ahora: sí" o "Ahora: no" (o "Aún no has contestado"). Al apagarlo se borran sus cookies y deja de medirse al momento. Más abajo, el apartado "Estadísticas de uso": qué se mide (las pantallas que se abren, cuánto tiempo, y si se crea la cuenta, se escanea un ticket, se escribe al Ayudante o se cocina una receta) y qué no (ni tus productos, ni tus recetas, ni lo que escribes), que Google está en EE. UU., cuánto se guarda y que solo se mide si aceptas. La frase "ni estadísticas de uso" se corrige.
 
 #### P-19 · No existe — cualquier ruta desconocida · E-1/E-3
 `EstadoVacio` centrado: "Esta pantalla no existe" + `[Ir al inventario]°`. Igual para los parámetros no válidos ("Día no válido", "Este producto ya no existe").
