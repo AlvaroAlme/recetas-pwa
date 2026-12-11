@@ -133,8 +133,10 @@ servida por el VPS (`www` y Render redirigen con 301; Render con
 `REDIRIGIR_A`), el cron va al VPS y sslip.io ya no responde.
 `bash infra/comprobar.sh stockpot.es` lo comprueba desde fuera.
 Paso 7 hecho (2026-12-11): Render sin Auto-Deploy, encendido solo para
-redirigir hasta el 2027-01-10. **Siguiente:** paso 8, el runbook
-`docs/servidor.md`.
+redirigir hasta el 2027-01-10. Paso 8 hecho (2026-12-11): el runbook
+`docs/servidor.md` (todo lo del servidor: desplegar, volver, rehacerlo,
+rotar claves). **Queda de D-80:** probar la app con datos móviles durante
+un partido y medir que `req.ip` es la IP real.
 
 **Correcciones antes del lanzamiento (D-79), aprobadas** el 2026-12-07
 (`app-v87`, migración 016):

@@ -3113,6 +3113,23 @@ bloquean la IP del VPS y costes).
   Render y devolverle el cron. El 2027-01-10 se borra el servicio (con
   permiso del autor), y con él la copia de los secretos de producción que
   guarda Render.
+- **Paso 8, hecho el 2026-12-11:** el runbook `docs/servidor.md` (lo
+  escribió Claude): qué hay y dónde, el día a día, cambiar la
+  configuración, volver atrás (con migraciones), rehacer el servidor en
+  menos de 30 minutos, rotar claves, qué hacer si bloquean la IP y costes
+  (los precios del VPS y del dominio, por apuntar). Criterios de abajo,
+  comprobados ese día: el provisionado, el despliegue y el rollback (pasos
+  2 y 4); el dominio, el certificado y los 301 y HTTP/2, HTTP/3,
+  compresión y cabeceras (`comprobar.sh`, paso 6); el chat y un aviso en
+  el iPhone (el autor, paso 6); la landing sin errores de consola salvo el
+  401 esperado de `/api/yo` sin sesión, y el SW activo en Chromium (en el
+  navegador de Claude no se registra: es cosa de ese navegador).
+  Lighthouse en móvil sobre la landing: rendimiento 75, accesibilidad 100,
+  buenas prácticas 96 y SEO 100; el servidor responde en unos 100 ms, pero
+  el LCP sale en 7,9 s con la red lenta simulada (es el contenido de la
+  landing, no el servidor). **Quedan:** que cargue con datos móviles
+  durante un partido (el próximo de LaLiga) y medir que `req.ip` es la IP
+  real.
 
 **Hecho cuando:**
 - el provisionado aguanta dos ejecuciones; se entra con el usuario nuevo y
