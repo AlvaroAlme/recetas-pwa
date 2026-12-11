@@ -127,7 +127,7 @@ guarda con `gh secret set CLAVE_DESPLIEGUE --body (Get-Clipboard -Raw)`
 español con su DNS (registros a mano, sin `dns.sh`) y `hola@` con su
 redirección de correo. Paso 5 hecho (2026-12-11): `stockpot.es` en
 DonDominio, `A` de `@` y `www` al VPS (TTL 10 min) y CAA solo para
-Let's Encrypt; `hola@` pendiente (plan Mini o nada). **Siguiente:** paso 6,
+Let's Encrypt; sin `hola@` en la beta (el Alojamiento Mini, al lanzar). **Siguiente:** paso 6,
 el cambio de origen (`APP_ORIGEN`, Caddy con `www` → 301, el 301 desde
 Render y el cron al VPS).
 

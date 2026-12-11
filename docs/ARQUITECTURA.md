@@ -2880,7 +2880,7 @@ Esta fase la deja lista para gente de fuera, sin funciones nuevas.
      variable nueva, se añade ANTES del push). Al llegar, el ticket y el
      Ayudante se paran con un aviso claro hasta el día siguiente y lo demás
      sigue. Las cuotas por persona (10 y 30) no cambian.
-  5. **Contacto: `hola@stockpot.app`** (con D-81, `hola@stockpot.es`), con el enrutamiento de correo de
+  5. **Contacto: `hola@stockpot.app`** (con D-81, `hola@stockpot.es`, con el Alojamiento Mini de DonDominio al lanzar; en la beta no hay `hola@`, decidido el 2026-12-11), con el enrutamiento de correo de
      Cloudflare hasta el buzón del autor. **Textos legales:** borrador de
      Claude con la forma de escribir del autor, revisado por él:
      `/privacidad` completa, condiciones de uso y aviso legal, y una
@@ -3073,9 +3073,13 @@ bloquean la IP del VPS y costes).
   10 min (el mínimo del panel) y `CAA 0 issue "letsencrypt.org"` en `@`
   (`www` la hereda). Se borraron el `ANAME` y el comodín del parking y los
   `CNAME` de `www`, `bbdd` y `ftp`. Sin `AAAA`: el VPS no tiene IPv6. Se
-  quedan el `TXT` de SPF y los `CNAME` de correo de DonDominio hasta decidir
-  `hola@` (su redirección necesita el plan de correo Mini; si no, se borran
-  y el SPF pasa a `v=spf1 -all`). Trampa: el panel lo dio por activo antes
+  `hola@` necesita el Alojamiento Mini (lo confirmó DonDominio, que también
+  confirmó la CAA en el plan gratis): el autor decidió el 2026-12-11 que en
+  la beta no hay `hola@` y se contrata al lanzar. Así que se borran los
+  `CNAME` de correo de DonDominio, el SPF pasa a `v=spf1 -all` y se añade
+  `_dmarc` con `v=DMARC1; p=reject` (nadie envía correo como
+  `stockpot.es`). Al contratar el Mini, mirar que `@` y `www` siguen en el
+  VPS. Trampa: el panel lo dio por activo antes
   de que Red.es publicara la delegación en `.es`, y hubo unas horas de
   "no existe". Comprobado: Google, Cloudflare y Quad9 dan la IP para los
   dos nombres y la CAA. `Resolve-DnsName` no pregunta CAA: se miró con
