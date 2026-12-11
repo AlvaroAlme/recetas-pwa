@@ -3084,6 +3084,25 @@ bloquean la IP del VPS y costes).
   "no existe". Comprobado: Google, Cloudflare y Quad9 dan la IP para los
   dos nombres y la CAA. `Resolve-DnsName` no pregunta CAA: se miró con
   `dns.Resolver.resolveCaa` de Node.
+- **Paso 6, hecho el 2026-12-11:** la app en `https://stockpot.es` (lo
+  escribió Claude). Preguntas contestadas por el autor: Render redirige
+  todo con 301 (la app instalada desde allí se borra y se instala de
+  nuevo), sslip.io deja de responder (solo era para probar) y "Escríbelo
+  tú". `REDIRIGIR_A`, opcional en `server/config.js` (solo `https://`) y
+  `middlewares/redireccion.js`: si está, el servidor no sirve nada y
+  manda cada petición a la misma ruta del origen nuevo (si la ruta no
+  empieza por `/`, a la portada); solo está en Render. `infra/Caddyfile`
+  con `www` → 301. `infra/comprobar.sh <dominio> [dirección vieja]`: solo
+  lee y vale desde Git Bash (el protocolo y el emisor del certificado los
+  mira `openssl`, porque el curl de Git Bash no sabe HTTP/2). Orden
+  seguido: push (sin efecto), `APP_ORIGEN` y `VAPID_SUJETO` a
+  `https://stockpot.es` con `sudoedit` e `instalar-app.sh stockpot.es`,
+  `comprobar.sh`, cron-job.org al VPS (Test run 200) y después
+  `REDIRIGIR_A` en Render, para que no hubiera dos crons a la vez ni un
+  rato sin avisos; luego Bitwarden y el iPhone. Comprobado: las 13
+  pruebas de `comprobar.sh` (con `vigia-despensa.onrender.com` → 301) y el
+  autor reinstaló la app en el iPhone, entró y los avisos y el chat van.
+  Sin medir todavía: Lighthouse en móvil y que `req.ip` sea la IP real.
 
 **Hecho cuando:**
 - el provisionado aguanta dos ejecuciones; se entra con el usuario nuevo y

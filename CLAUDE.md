@@ -127,9 +127,12 @@ guarda con `gh secret set CLAVE_DESPLIEGUE --body (Get-Clipboard -Raw)`
 español con su DNS (registros a mano, sin `dns.sh`) y `hola@` con su
 redirección de correo. Paso 5 hecho (2026-12-11): `stockpot.es` en
 DonDominio, `A` de `@` y `www` al VPS (TTL 10 min) y CAA solo para
-Let's Encrypt; sin `hola@` en la beta (el Alojamiento Mini, al lanzar). **Siguiente:** paso 6,
-el cambio de origen (`APP_ORIGEN`, Caddy con `www` → 301, el 301 desde
-Render y el cron al VPS).
+Let's Encrypt; sin `hola@` en la beta (el Alojamiento Mini, al lanzar).
+Paso 6 hecho (2026-12-11): **la app está en `https://stockpot.es`**,
+servida por el VPS (`www` y Render redirigen con 301; Render con
+`REDIRIGIR_A`), el cron va al VPS y sslip.io ya no responde.
+`bash infra/comprobar.sh stockpot.es` lo comprueba desde fuera.
+**Siguiente:** paso 7, Render suspendido y sin autodeploy.
 
 **Correcciones antes del lanzamiento (D-79), aprobadas** el 2026-12-07
 (`app-v87`, migración 016):
@@ -159,7 +162,8 @@ resumió al cerrar la fase 21 y otra vez el 2026-12-06.
   se prueba (pruebas, servidor, navegador a 375 px, claro y oscuro, axe) y
   se apunta en §10 y en este archivo. Commit solo con su permiso.
 - Ramas: se trabaja en `v2/plan`; para desplegar, `main` avanza a
-  `v2/plan` (`git push origin v2/plan:main v2/plan`) y Render despliega.
+  `v2/plan` (`git push origin v2/plan:main v2/plan`) y GitHub Actions
+  pasa las pruebas y publica en el VPS (D-80).
 - Al cerrar: ✅/🧪/⚠️ y esperar su "ok" tras probar en el iPhone.
 - Commits: si se lo pido, los hace Claude (con mi permiso en cada paso).
 - Mis reglas de diseño (skill reglas-diseno-web) en cada formulario; la
@@ -204,7 +208,8 @@ resumió al cerrar la fase 21 y otra vez el 2026-12-06.
 - Trazar un SVG: Safari no siempre respeta `pathLength`; medir con
   `getTotalLength()` (como `marcarVisto()` en `ilustraciones.js`).
 - Variables de entorno nuevas: `config.js` no arranca sin ellas, así que se
-  añaden en Render ANTES del push (y su copia en Bitwarden).
+  añaden en `/etc/stockpot/env` del VPS (con `sudoedit`) ANTES del push (y
+  su copia en Bitwarden).
 - Una migración ya aplicada en producción no se edita: se hace otra.
   `schema_migrations` guarda la `version`; para rehacer una en desarrollo,
   borrar por `version`.
@@ -241,8 +246,9 @@ resumió al cerrar la fase 21 y otra vez el 2026-12-06.
 - Calendario sin Google: `CALENDARIO_PRUEBAS_ORIGEN=http://127.0.0.1:8765`
   en `.env` (solo en desarrollo; quitarla al acabar) y "calendario-prueba"
   en `.claude/launch.json`, que sirve un `.ics` del scratchpad.
-- Comprobar un despliegue: `VERSION` de `https://vigia-despensa.onrender.com/sw.js`
-  y `/api/salud`; en los Logs de Render, "Migraciones aplicadas: …".
+- Comprobar un despliegue: el job `publicar` de Actions ("Publicada …"),
+  `VERSION` de `https://stockpot.es/sw.js` y `bash infra/comprobar.sh
+  stockpot.es`; los logs, con `journalctl -u stockpot` en el servidor.
 - Al acabar de probar, dejar a Ana como estaba (borrar lo creado).
 
 **Secretos y cuentas**
