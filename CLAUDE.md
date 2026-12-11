@@ -123,7 +123,13 @@ forzada del usuario `despliegue`, clave en el secreto `CLAVE_DESPLIEGUE`);
 "volver" a mano en Actions › Desplegar › Run workflow. El secreto se
 guarda con `gh secret set CLAVE_DESPLIEGUE --body (Get-Clipboard -Raw)`
 (la web pierde los saltos y la tubería de PowerShell 5.1 mete una BOM).
-**Siguiente:** elegir dominio para el paso 5 (DNS).
+**D-81 (2026-12-11):** sin Cloudflare: `stockpot.es` en un registrador
+español con su DNS (registros a mano, sin `dns.sh`) y `hola@` con su
+redirección de correo. Paso 5 hecho (2026-12-11): `stockpot.es` en
+DonDominio, `A` de `@` y `www` al VPS (TTL 10 min) y CAA solo para
+Let's Encrypt; `hola@` pendiente (plan Mini o nada). **Siguiente:** paso 6,
+el cambio de origen (`APP_ORIGEN`, Caddy con `www` → 301, el 301 desde
+Render y el cron al VPS).
 
 **Correcciones antes del lanzamiento (D-79), aprobadas** el 2026-12-07
 (`app-v87`, migración 016):

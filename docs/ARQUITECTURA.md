@@ -2863,7 +2863,7 @@ Esta fase la deja lista para gente de fuera, sin funciones nuevas.
 - **Beta cerrada** con unas pocas personas de confianza (iPhone y algún
   Android) y un sitio donde contar fallos, antes de enseñarla.
 - Preguntas para el paso 1: contestadas por el autor el 2026-12-06 (D-78):
-  1. **Dominio comprado: `stockpot.app`**, en Cloudflare (a precio de coste
+  1. **Dominio comprado: `stockpot.app`** (cambiado por D-81: `stockpot.es`, sin Cloudflare), en Cloudflare (a precio de coste
      y con el DNS junto a `alvaroalme.dev`; si estuviera cogido, se decide
      otro en el paso 2). `.app` obliga a HTTPS. La dirección de Render
      lleva al dominio nuevo (301).
@@ -2880,7 +2880,7 @@ Esta fase la deja lista para gente de fuera, sin funciones nuevas.
      variable nueva, se añade ANTES del push). Al llegar, el ticket y el
      Ayudante se paran con un aviso claro hasta el día siguiente y lo demás
      sigue. Las cuotas por persona (10 y 30) no cambian.
-  5. **Contacto: `hola@stockpot.app`**, con el enrutamiento de correo de
+  5. **Contacto: `hola@stockpot.app`** (con D-81, `hola@stockpot.es`), con el enrutamiento de correo de
      Cloudflare hasta el buzón del autor. **Textos legales:** borrador de
      Claude con la forma de escribir del autor, revisado por él:
      `/privacidad` completa, condiciones de uso y aviso legal, y una
@@ -2960,10 +2960,12 @@ y nadie tiene que reinstalar la app ni reactivar los avisos dos veces.
 - **Cron:** cron-job.org sigue llamando a `POST /api/tareas/avisos`, ahora
   en el VPS (o un timer de systemd; ver las preguntas). Nunca dos
   servidores con el cron a la vez: los avisos saldrían repetidos.
-- **DNS:** el dominio comprado en Cloudflare obliga a usar sus
-  nameservers; vale, con los registros en "solo DNS" (sin proxy), así que
-  la IP que se ve es la del VPS. El SSL universal de Cloudflare se apaga
-  (si no, añade sus CAA) y los registros del correo (`hola@`) no se tocan.
+- **DNS (cambiado por D-81, 2026-12-11):** sin Cloudflare. `stockpot.es`
+  en un registrador español con su propio DNS: A (y AAAA si hay IPv6) al
+  VPS para `@` y `www`, y CAA solo para `letsencrypt.org`, puestos a mano
+  en su panel; `hola@` con la redirección de correo del registrador.
+  ~~El dominio comprado en Cloudflare obliga a usar sus nameservers; vale,
+  con los registros en "solo DNS".~~
 - **Sin dominio todavía:** `<ip>.sslip.io` da HTTPS de verdad y con él
   funcionan el SW y los avisos. Sirve para probar el servidor, no para la
   gente: cada cambio de origen obliga a reinstalar.
@@ -2997,10 +2999,10 @@ falta); 2 `infra/provisionar.sh` (usuario administrador con sudo y solo
 clave, usuario de despliegue limitado, SSH sin root ni contraseñas,
 cortafuegos con 22, 80, 443/tcp y 443/udp, parches automáticos, swap si
 hay poca RAM y NTP); 3 Node, el servicio, el `env` y Caddy, probado con
-`<ip>.sslip.io`; 4 el workflow de despliegue y el rollback; 5
-`infra/dns.sh` con un token de Cloudflare limitado al DNS de la zona (enseña
-el diff antes de aplicar y nunca borra sin preguntar: A con TTL bajo, AAAA
-si hay IPv6, CAA solo para `letsencrypt.org`); 6 el cambio de origen de la
+`<ip>.sslip.io`; 4 el workflow de despliegue y el rollback; 5 el dominio
+y su DNS (con D-81: el autor compra `stockpot.es` y pone a mano, con guía,
+A con TTL bajo, AAAA si hay IPv6 y CAA solo para `letsencrypt.org`; sin
+`infra/dns.sh` ni token); 6 el cambio de origen de la
 fase 26 (`APP_ORIGEN`, el 301 desde Render, el cron al VPS), la
 verificación (`infra/comprobar.sh` reutilizable) e iPhone; 7 Render
 suspendido, sin autodeploy, y borrado más tarde con permiso; 8 el runbook
@@ -3065,12 +3067,25 @@ bloquean la IP del VPS y costes).
   (salud 200), `volver` a `a1bfdf420879` y otro `volver` de vuelta, y
   `ssh despliegue@… bash` no da terminal. Render sigue desplegando de
   `main` a la vez hasta el paso 6.
+- **Paso 5, hecho el 2026-12-11:** el autor compró `stockpot.es` en
+  DonDominio (con su plan gratis "Redirección y Parking", que trae la zona
+  DNS) y puso a mano: `A` en `@` y en `www` a `187.33.147.73` con TTL de
+  10 min (el mínimo del panel) y `CAA 0 issue "letsencrypt.org"` en `@`
+  (`www` la hereda). Se borraron el `ANAME` y el comodín del parking y los
+  `CNAME` de `www`, `bbdd` y `ftp`. Sin `AAAA`: el VPS no tiene IPv6. Se
+  quedan el `TXT` de SPF y los `CNAME` de correo de DonDominio hasta decidir
+  `hola@` (su redirección necesita el plan de correo Mini; si no, se borran
+  y el SPF pasa a `v=spf1 -all`). Trampa: el panel lo dio por activo antes
+  de que Red.es publicara la delegación en `.es`, y hubo unas horas de
+  "no existe". Comprobado: Google, Cloudflare y Quad9 dan la IP para los
+  dos nombres y la CAA. `Resolve-DnsName` no pregunta CAA: se miró con
+  `dns.Resolver.resolveCaa` de Node.
 
 **Hecho cuando:**
 - el provisionado aguanta dos ejecuciones; se entra con el usuario nuevo y
   root y las contraseñas quedan rechazados;
 - un push a `main` publica en minutos, y el rollback va y vuelve;
-- `stockpot.app` resuelve a la IP del VPS, con el certificado de Let's
+- `stockpot.es` (D-81) resuelve a la IP del VPS, con el certificado de Let's
   Encrypt, y las direcciones viejas responden 200 o 301;
 - HTTP/2, HTTP/3, compresión y cabeceras correctas; Lighthouse en móvil;
   un recorrido sin errores de consola; el chat llega en streaming y un
@@ -3163,6 +3178,7 @@ bloquean la IP del VPS y costes).
 | D-78 | 2026-12-06 | Lanzamiento: abrir Stockpot a más gente (fase 26; amplía D-01, D-53 y SEC-04) | **Dominio `stockpot.app`** comprado en Cloudflare; `onrender.com` lleva a él (301). **Beta solo con el enlace** (registro abierto, 5 a 10 personas, sin anunciarla). **El email se confirma antes de entrar** (enlace de Resend; las cuentas de antes quedan confirmadas). **Tope diario global de IA de 200 usos** (tickets + mensajes) en `TOPE_IA_DIARIO`; al llegar, la IA se para con un aviso y lo demás sigue. **Contacto `hola@stockpot.app`** (enrutamiento de Cloudflare). **Textos legales**: borrador de Claude revisado por el autor (privacidad completa, condiciones de uso, aviso legal) y una casilla al registrarse (condiciones, privacidad y 14 años o más). **Copias: las de Neon** | Elección del autor (2026-12-06). El dominio va antes que la gente porque la instalación, la sesión y los avisos van atados al origen. Sin confirmar el email, cualquiera podía crear cuentas y gastar su cuota de IA hasta el límite de Anthropic, que la pararía para todos; el tope propio falla antes y con un mensaje claro, y en una variable se ajusta sin desplegar. Al ser abierta, el autor es responsable del tratamiento (RGPD): la privacidad tiene que decir quién es, cómo contactar y los derechos. Una beta pequeña deja arreglar fallos antes de enseñarla |
 | D-79 | 2026-12-07 | Correcciones antes del lanzamiento: caducidad en el ticket, buscador en Inventario, Entrar y Registro con el gorro y preferencias alimentarias (antes del paso 2 de la fase 26; amplía D-48, D-52, D-64 y D-75) | **Ticket:** "Caducidad (opcional)" al editar cada línea, con los atajos "+3 días", "+1 semana" y "+1 mes"; la IA no la adivina. **Inventario:** una lupa junto a los filtros abre "Buscar en el inventario"; filtra al escribir, sin red, por trozos del nombre sin tildes, productos y tuppers, en las dos vistas, sumado a los filtros; va en la URL (`?buscar=`) pero no se recuerda. **Entrar y Registro:** el formulario en una tarjeta retro y el gorro asomando por detrás, por la esquina de arriba a la izquierda, con las manos en el borde (imagen nueva de Gemini, `gorro-asoma.webp`). **Preferencias por persona** en Perfil › Alimentación: vegetariana, vegana, sin gluten y sin lactosa, y, aparte, "Lo que no encaje": marcarlo al final u ocultarlo (migración `016`, columnas en `usuarios`; la confirmación del email de la fase 26 pasa a la `017`). Lo que no encaja en Productos de temporada y el Recetario típico sale al final, atenuado y con su motivo, u oculto con una línea que lo dice; tu recetario no se toca. Qué rompe cada dieta, en una tabla a mano (`compartido/dietas.js`), y ante la duda, no encaja. El Ayudante las recibe en el bloque de cada mensaje (`bloqueFecha()`), no en las instrucciones (D-51). | El autor las echó en falta usando la app (2026-12-07). Las preferencias son de cada persona porque en una casa se come distinto; marcar en vez de ocultar enseña lo que hay sin esconderlo, y ocultar queda para quien lo prefiera. Una tabla a mano, como la temporada, se puede probar y no gasta IA; ante la duda, mejor dejar fuera algo apto que proponer gluten a una persona celíaca. Las maquetas de Entrar (gorro de pie, bocadillo, olla) no convencieron al autor: pidió el gorro asomando y apoyado, y generó la imagen en Gemini. |
 | D-80 | 2026-12-09 | Servidor propio con IP exclusiva (dentro de la fase 26; sustituye a D-07 en el alojamiento y amplía D-78) | **Un VPS en clouding.io** (Ubuntu 24.04, España) con la app como servicio de systemd detrás de **Caddy** (HTTPS automático, HTTP/3, HSTS, streaming del chat). Todo como código en `infra/` (provisionado, DNS y comprobación, idempotentes); despliegue con **GitHub Actions** a `releases/<sha>` y enlace `current`, con rollback que no cruza migraciones; DNS de Cloudflare en "solo DNS" con CAA para Let's Encrypt. Neon, Resend y Anthropic no cambian. Secretos solo en Bitwarden, `/etc/stockpot/env` y los secretos de GitHub. Se hace junto con el dominio para cambiar de origen una vez. Quedan 4 preguntas para el paso 1 (§10) | Durante los partidos, las operadoras españolas bloquean IPs de Cloudflare por orden de LaLiga, y Render sale por Cloudflare (comprobado el 2026-12-09): la app no carga. Un dominio en Render no lo evita. Plan traído por el autor (pensado para una web estática) y ajustado por Claude a una app Node con base de datos externa, avisos y cron. |
+| D-81 | 2026-12-11 | Dominio y DNS sin Cloudflare (cambia D-78 en el dominio y `hola@`, y el paso 5 de D-80) | **`stockpot.es`** (`stockpot.app` es de otra persona) en un **registrador español con su propio DNS**: los registros (A/AAAA a `187.33.147.73`, `www`, CAA para Let's Encrypt) a mano en su panel, sin `infra/dns.sh` ni token; `hola@stockpot.es` con la redirección de correo del registrador. `alvaroalme.dev` y `correo.alvaroalme.dev` (Resend) siguen en Cloudflare | Con Cloudflare solo como DNS, la web ya no pasa por su proxy, pero un bloqueo amplio de LaLiga podría pillar también sus servidores DNS. Sin Cloudflare desaparece ese riesgo y sobra un script (son 3 o 4 registros que no cambian). Cloudflare no vende `.es`. Elegido por el autor entre `stockpot.es` y `getstockpot.app`. |
 
 ### 11.2 Propuestas (aceptadas el 2026-10-19 como D-16 a D-26; P-12 pasa a la fase B)
 
