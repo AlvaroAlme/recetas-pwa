@@ -2988,7 +2988,8 @@ detrás del proxy.
    falla, y así también vigila que el servidor esté vivo).
 3. **"Escríbelo tú y explícamelo"**: Claude escribe `infra/` y lo explica
    línea a línea; el autor lo revisa y lo lanza en el servidor.
-4. **5 releases**, y Render **30 días** suspendido antes de borrarlo.
+4. **5 releases**, y Render **30 días** suspendido antes de borrarlo
+   (cambiado en el paso 7: encendido y redirigiendo, no suspendido).
 5. Mientras se elige el dominio, **se empieza con `<ip>.sslip.io`**: los
    pasos 1 a 4 no lo necesitan, y el DNS y el cambio de origen se hacen de
    una vez cuando esté (2026-12-09).
@@ -3103,6 +3104,15 @@ bloquean la IP del VPS y costes).
   pruebas de `comprobar.sh` (con `vigia-despensa.onrender.com` → 301) y el
   autor reinstaló la app en el iPhone, entró y los avisos y el chat van.
   Sin medir todavía: Lighthouse en móvil y que `req.ip` sea la IP real.
+- **Paso 7, hecho el 2026-12-11:** Render sin Auto-Deploy (se queda en
+  `b1a8aa2`) y, en vez de suspendido, **encendido y redirigiendo hasta el
+  2027-01-10** (lo eligió el autor): suspendido no respondería y
+  `onrender.com` dejaría de llevar a `stockpot.es`. Es el plan gratis, así
+  que no cuesta nada; sin el cron se duerme y la primera visita tarda en
+  dar el 301. Volver atrás si fallara el VPS: quitar `REDIRIGIR_A` en
+  Render y devolverle el cron. El 2027-01-10 se borra el servicio (con
+  permiso del autor), y con él la copia de los secretos de producción que
+  guarda Render.
 
 **Hecho cuando:**
 - el provisionado aguanta dos ejecuciones; se entra con el usuario nuevo y

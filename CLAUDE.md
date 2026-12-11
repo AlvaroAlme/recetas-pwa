@@ -132,7 +132,9 @@ Paso 6 hecho (2026-12-11): **la app está en `https://stockpot.es`**,
 servida por el VPS (`www` y Render redirigen con 301; Render con
 `REDIRIGIR_A`), el cron va al VPS y sslip.io ya no responde.
 `bash infra/comprobar.sh stockpot.es` lo comprueba desde fuera.
-**Siguiente:** paso 7, Render suspendido y sin autodeploy.
+Paso 7 hecho (2026-12-11): Render sin Auto-Deploy, encendido solo para
+redirigir hasta el 2027-01-10. **Siguiente:** paso 8, el runbook
+`docs/servidor.md`.
 
 **Correcciones antes del lanzamiento (D-79), aprobadas** el 2026-12-07
 (`app-v87`, migración 016):
@@ -146,7 +148,8 @@ servida por el VPS (`www` y Render redirigen con 301; Render con
   La tabla en `compartido/dietas.js` ("ante la duda, no encaja"),
   `componentes/alimentacion.js` en la temporada y las dietas en
   `bloqueFecha()` para el Ayudante.
-**Pendiente fuera del código:** subir DMARC a `p=quarantine` en Cloudflare
+**Pendiente fuera del código:** borrar el servicio de Render el 2027-01-10
+(con permiso; D-80, paso 7); subir DMARC a `p=quarantine` en Cloudflare
 a partir del 2026-12-09 (D-53) y borrar la regla amplia del firewall del PC
 (SEC-01).
 
