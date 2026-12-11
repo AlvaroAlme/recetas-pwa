@@ -1,6 +1,6 @@
-# Caddy delante de Stockpot (D-80, paso 3). instalar-app.sh cambia el
-# marcador de la línea de abajo por el dominio de verdad y lo deja en
-# /etc/caddy/Caddyfile.
+# Caddy delante de Stockpot (D-80, pasos 3 y 6). instalar-app.sh cambia el
+# marcador (el del primer bloque y los del último) por el dominio de verdad
+# y lo deja en /etc/caddy/Caddyfile.
 #
 # Con solo poner el dominio, Caddy pide y renueva el certificado de Let's
 # Encrypt, redirige http a https y habla HTTP/2 y HTTP/3. HSTS y el resto de
@@ -36,4 +36,10 @@ __DOMINIO__ {
 			roll_keep 5
 		}
 	}
+}
+
+# La variante con www (paso 6) va a la de sin www, con la misma ruta. Caddy
+# también le saca su certificado.
+www.__DOMINIO__ {
+	redir https://__DOMINIO__{uri} permanent
 }

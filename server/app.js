@@ -16,6 +16,7 @@ import { exigirSesion } from './middlewares/exigirSesion.js';
 import { idPeticion } from './middlewares/idPeticion.js';
 import { limiteGeneral } from './middlewares/limite.js';
 import { manejarErrores, rutaNoEncontrada } from './middlewares/errores.js';
+import { crearRedireccion } from './middlewares/redireccion.js';
 import { sesion } from './middlewares/sesion.js';
 import { rutasAuth } from './rutas/auth.js';
 import { rutasChat } from './rutas/chat.js';
@@ -39,6 +40,10 @@ app.disable('x-powered-by');
 // Lo primero: así todas las peticiones tienen su id, también las que fallan
 // antes de llegar a las rutas (SEC-09).
 app.use(idPeticion);
+
+// Si la app se ha mudado (REDIRIGIR_A, D-80 paso 6), aquí ya no sirvo nada:
+// cada petición va a la misma ruta en la dirección nueva.
+if (config.redirigirA) app.use(crearRedireccion(config.redirigirA));
 
 // En Render hay un proxy delante: sin esto, req.ip sería siempre la del
 // proxy y el límite contaría a todo el mundo como una sola IP (§9.5). En mi

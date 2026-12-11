@@ -86,6 +86,20 @@ try {
 }
 
 /**
+ * Solo en el servidor viejo cuando la app se muda (D-80, paso 6; en Render,
+ * `https://stockpot.es`). Si viene, este servidor no sirve la app: lo
+ * redirige todo allí. Es opcional: si no viene, todo como siempre.
+ * @type {string | null}
+ */
+let redirigirA = null;
+if (process.env.REDIRIGIR_A?.trim()) {
+  // URL.parse() da null en vez de fallar si no es una URL.
+  const url = URL.parse(process.env.REDIRIGIR_A.trim());
+  if (url?.protocol !== 'https:') throw new Error('REDIRIGIR_A tiene que ser una URL https:// (ej. https://stockpot.es).');
+  redirigirA = url.origin;
+}
+
+/**
  * Cadena de conexión a PostgreSQL (Neon). Es un SECRETO: lleva el usuario y
  * la contraseña, así que nunca la imprimo ni la pongo en un mensaje de error.
  * Solo compruebo que tiene pinta de ser una conexión de PostgreSQL.
@@ -205,6 +219,7 @@ if (entorno !== 'production' && process.env.CALENDARIO_PRUEBAS_ORIGEN?.trim()) {
  *   puerto: number,
  *   host: string,
  *   appOrigen: string,
+ *   redirigirA: string | null,
  *   baseDatos: string,
  *   vapid: Readonly<{ publica: string, privada: string, sujeto: string }>,
  *   cronSecreto: string,
@@ -221,6 +236,7 @@ export const config = Object.freeze({
   puerto,
   host,
   appOrigen,
+  redirigirA,
   baseDatos,
   vapid: Object.freeze({ publica: vapidPublica, privada: vapidPrivada, sujeto: vapidSujeto }),
   cronSecreto,

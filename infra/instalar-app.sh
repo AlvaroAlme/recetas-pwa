@@ -10,7 +10,7 @@
 # - stockpot-desplegar, la regla de sudo y la clave de despliegue (paso 4).
 #
 # Es idempotente. Se lanza como gestor con sudo, con el dominio:
-#   sudo bash ~/infra/instalar-app.sh 187-33-147-73.sslip.io
+#   sudo bash ~/infra/instalar-app.sh stockpot.es
 # La primera vez para antes de arrancar la app: falta pegar el .env de
 # producción con sudoedit. Luego se vuelve a lanzar igual.
 set -euo pipefail
@@ -54,7 +54,7 @@ instalar_clave() {
 # ---------------------------------------------------------------------------
 paso 'Compruebo dónde estoy'
 [[ $EUID -eq 0 ]] || fallo 'Hay que lanzarlo con sudo.'
-[[ "$DOMINIO" =~ ^[a-z0-9.-]+\.[a-z]+$ ]] || fallo 'Falta el dominio. Ejemplo: sudo bash ~/infra/instalar-app.sh 187-33-147-73.sslip.io'
+[[ "$DOMINIO" =~ ^[a-z0-9.-]+\.[a-z]+$ ]] || fallo 'Falta el dominio. Ejemplo: sudo bash ~/infra/instalar-app.sh stockpot.es'
 id -u "$USUARIO_DESPLIEGUE" >/dev/null 2>&1 || fallo 'No existe el usuario de despliegue: lanza antes provisionar.sh.'
 # Los "sudo -u" de abajo no pueden leer /root ni /home/gestor: me voy a /.
 cd /
