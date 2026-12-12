@@ -3142,7 +3142,7 @@ bloquean la IP del VPS y costes).
   aviso push llega al iPhone;
 - la app carga en el iPhone con datos móviles durante un partido.
 
-### Analítica con Google Analytics 4 (D-82)
+### Analítica con Google Analytics 4 (D-82) — hecha el 2026-12-12
 
 **Por qué.** El autor quiere ver cuánta gente hay en la app en tiempo real,
 cuánto tiempo pasa de media y en qué pantallas. En la sesión de D-80 se
@@ -3252,7 +3252,10 @@ AEPD).
   `region1.google-analytics.com`, sin avisos de la CSP, así que se quita
   `https://*.google.com` de `connect-src`; `*.google-analytics.com` sigue
   con comodín porque la región la elige Google, y `img-src` con los dos
-  porque es el plan B si el navegador no puede usar `fetch`).
+  porque es el plan B si el navegador no puede usar `fetch`). **Cerrada
+  el 2026-12-12:** Tiempo real de GA4 muestra las visitas (el PC y el
+  iPhone del autor) y el autor lo aprueba en el iPhone (los dos avisos en
+  orden, `modo_app` y el interruptor).
 
 **Hecho cuando:**
 - con "Aceptar", el informe de Tiempo real de GA4 muestra la visita y los
