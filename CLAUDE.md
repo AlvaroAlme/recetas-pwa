@@ -38,7 +38,7 @@ Proyecto de portfolio de un estudiante de DAW.
 - `npm run dev`: servidor con recarga en http://localhost:3000
 - `npm start`: servidor sin recarga
 - `npm run migrar`: aplica las migraciones (`npm run dev` también migra al arrancar)
-- `npm test`: las pruebas de `node:test` (369 el 2026-12-07)
+- `npm test`: las pruebas de `node:test` (375 el 2026-12-12)
 - `npm run fotos`: pasa `fotos-originales/*.jpg` a WebP en `web/img/temporada/` (sharp)
 - Primera vez en un equipo: `npm install` y copiar `.env.ejemplo` a `.env`
 
@@ -145,6 +145,17 @@ portada del móvil de 1536 px (`srcset`, `sizes="105vw"`). De 8,4 s a 2,4 s
 medidos con un proxy HTTP/2. Desplegado el 2026-12-12 (`fdb9dce`):
 Lighthouse móvil en `stockpot.es` da 2,6 s (antes 7,9 s; rendimiento 97)
 y el autor acepta los 0,08 s de más. **Siguiente:** probarlo en el iPhone.
+
+**Analítica con GA4 (D-82): escrita el 2026-12-12, sin aprobar** (`app-v89`).
+GA4 `G-YYJY0SYER6` con Consent Mode v2 básico: no se carga nada de Google
+hasta "Aceptar" en la ventana P-38 (`avisoAnalitica.js`; la de la IA espera
+a que se cierre) y solo en `stockpot.es`. La decisión, 24 meses en
+`localStorage` (`compartido/analitica.js`), y su interruptor en `/privacidad`.
+`page_view` a mano en `pintar()` (el patrón de la ruta, sin parámetros ni
+`?`) y cinco eventos con `contarEvento()` (`web/js/analitica.js`). La CSP,
+abierta a `googletagmanager.com`, `*.google-analytics.com` y `*.google.com`.
+**Siguiente:** recortar la CSP con la pestaña Red, ver Tiempo real de GA4 y
+probarlo en el iPhone.
 
 **Correcciones antes del lanzamiento (D-79), aprobadas** el 2026-12-07
 (`app-v87`, migración 016):
