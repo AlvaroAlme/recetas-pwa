@@ -7,7 +7,7 @@
  * el navegador ve que este archivo es distinto, instala el nuevo y borra la
  * caché vieja.
  */
-const VERSION = 'app-v87';
+const VERSION = 'app-v89';
 
 /** La copia de las respuestas de la API. Mismo nombre que en api.js. */
 const CACHE_API = 'api-v1';
@@ -27,6 +27,7 @@ const ARCHIVOS = [
   '/css/componentes.css',
   '/css/landing.css',
   '/js/app.js',
+  '/js/analitica.js',
   '/js/api.js',
   '/js/archivoTicket.js',
   '/js/avisos.js',
@@ -53,6 +54,7 @@ const ARCHIVOS = [
   '/js/componentes/mensajeChat.js',
   '/js/componentes/panelAvisos.js',
   '/js/componentes/ruleta.js',
+  '/js/componentes/avisoAnalitica.js',
   '/js/componentes/avisoPrivacidad.js',
   '/js/componentes/tickGuardado.js',
   '/js/componentes/seccionCalendario.js',
@@ -103,6 +105,7 @@ const ARCHIVOS = [
   '/js/pantallas/ticket.js',
   '/js/pantallas/tupper.js',
   '/js/pantallas/unirse.js',
+  '/compartido/analitica.js',
   '/compartido/categorias.js',
   '/compartido/cocina.js',
   '/compartido/constantes.js',
