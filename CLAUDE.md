@@ -142,8 +142,9 @@ un partido y medir que `req.ip` es la IP real.
 (`app-v88`): las capas de la cocina después de la portada (`data-src`),
 las pantallas con `import()` al abrirlas (`perezosa()` en `app.js`) y la
 portada del móvil de 1536 px (`srcset`, `sizes="105vw"`). De 8,4 s a 2,4 s
-medidos con un proxy HTTP/2. **Siguiente:** desplegar, Lighthouse en
-`stockpot.es` y probarlo en el iPhone.
+medidos con un proxy HTTP/2. Desplegado el 2026-12-12 (`fdb9dce`):
+Lighthouse móvil en `stockpot.es` da 2,6 s (antes 7,9 s; rendimiento 97)
+y el autor acepta los 0,08 s de más. **Siguiente:** probarlo en el iPhone.
 
 **Correcciones antes del lanzamiento (D-79), aprobadas** el 2026-12-07
 (`app-v87`, migración 016):

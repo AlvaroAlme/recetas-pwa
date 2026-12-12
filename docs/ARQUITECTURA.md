@@ -3174,6 +3174,11 @@ Medido: 2,4 s con el proxy HTTP/2 (rendimiento 97; el LCP ya es la
 portada), 371 pruebas en verde y todas las pestañas abren. En local
 (HTTP/1.1, sin compresión) sale más alto y no se compara.
 
+En producción (`app-v88`, 2026-12-12): LCP de 2,6 s en tres pasadas de
+Lighthouse móvil (antes 7,9 s), rendimiento 97, FCP 0,9 s y Speed Index
+1,4 s. Se queda 0,08 s por encima de 2,5 s y el autor lo acepta: bajarlo
+pedía la portada a calidad 75 (unos 110 ms menos), y eso ya se nota.
+
 **Hecho cuando:** Lighthouse en móvil en `https://stockpot.es` da el LCP
 por debajo de 2,5 s (o el autor acepta el motivo), y el autor lo aprueba
 en el iPhone.
