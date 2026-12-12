@@ -10,44 +10,58 @@ import { iniciarGestoAtras } from './gestoAtras.js';
 import { logError } from './log.js';
 import { iniciarRouter } from './router.js';
 import { ponerUsuario, usuarioSabido } from './yo.js';
-import { pantallaAyudante } from './pantallas/ayudante.js';
-import { pantallaBienvenida } from './pantallas/bienvenida.js';
-import { pantallaBorrarCuenta } from './pantallas/borrarCuenta.js';
-import { pantallaCocinando } from './pantallas/cocinando.js';
-import { pantallaCocinar } from './pantallas/cocinar.js';
-import { pantallaConfirmarEmail } from './pantallas/confirmarEmail.js';
-import { pantallaEditarReceta } from './pantallas/editarReceta.js';
-import { pantallaEntrar } from './pantallas/entrar.js';
-import { pantallaInicio } from './pantallas/inicio.js';
-import { pantallaInventario } from './pantallas/inventario.js';
-import { pantallaLanding } from './pantallas/landing.js';
-import { pantallaInvitar } from './pantallas/invitar.js';
-import { pantallaLista } from './pantallas/lista.js';
-import { pantallaNoExiste } from './pantallas/noExiste.js';
-import { pantallaPerfil } from './pantallas/perfil.js';
-import { pantallaPerfilAvisos } from './pantallas/perfilAvisos.js';
-import { pantallaPerfilDatos } from './pantallas/perfilDatos.js';
-import { pantallaPerfilHogar } from './pantallas/perfilHogar.js';
-import { pantallaPerfilAlimentacion } from './pantallas/perfilAlimentacion.js';
-import { pantallaPerfilIa } from './pantallas/perfilIa.js';
-import { pantallaPerfilSeguridad } from './pantallas/perfilSeguridad.js';
-import { pantallaPlanDia } from './pantallas/planDia.js';
-import { pantallaPlanificarHueco } from './pantallas/planificarHueco.js';
-import { pantallaPrivacidad } from './pantallas/privacidad.js';
-import { pantallaProducto } from './pantallas/producto.js';
-import { pantallaProductosTemporada } from './pantallas/productosTemporada.js';
-import { pantallaReceta } from './pantallas/receta.js';
-import { pantallaRecetaTipica } from './pantallas/recetaTipica.js';
-import { pantallaRecetarioTipico } from './pantallas/recetarioTipico.js';
-import { pantallaRecetas } from './pantallas/recetas.js';
-import { pantallaRecuperar } from './pantallas/recuperar.js';
-import { pantallaRegistro } from './pantallas/registro.js';
-import { pantallaRestablecer } from './pantallas/restablecer.js';
-import { pantallaSemana } from './pantallas/semana.js';
-import { pantallaTemporada } from './pantallas/temporada.js';
-import { pantallaTicket } from './pantallas/ticket.js';
-import { pantallaTupper } from './pantallas/tupper.js';
-import { pantallaUnirse } from './pantallas/unirse.js';
+
+/**
+ * Una pantalla que se descarga la primera vez que se abre (D-83). Antes
+ * importaba aquí las 38 y la landing esperaba a unos 95 archivos de JS para
+ * pintar nada. El Service Worker las sigue guardando todas (ARCHIVOS), así
+ * que sin red abren igual.
+ * @param {() => Promise<Record<string, Function>>} cargar El import() de su archivo.
+ * @param {string} nombre La función de la pantalla que exporta ese archivo.
+ * @returns {(datos?: object) => Promise<import('./router.js').Vista>}
+ */
+function perezosa(cargar, nombre) {
+  return async (datos) => (await cargar())[nombre](datos);
+}
+
+const pantallaAyudante = perezosa(() => import('./pantallas/ayudante.js'), 'pantallaAyudante');
+const pantallaBienvenida = perezosa(() => import('./pantallas/bienvenida.js'), 'pantallaBienvenida');
+const pantallaBorrarCuenta = perezosa(() => import('./pantallas/borrarCuenta.js'), 'pantallaBorrarCuenta');
+const pantallaCocinando = perezosa(() => import('./pantallas/cocinando.js'), 'pantallaCocinando');
+const pantallaCocinar = perezosa(() => import('./pantallas/cocinar.js'), 'pantallaCocinar');
+const pantallaConfirmarEmail = perezosa(() => import('./pantallas/confirmarEmail.js'), 'pantallaConfirmarEmail');
+const pantallaEditarReceta = perezosa(() => import('./pantallas/editarReceta.js'), 'pantallaEditarReceta');
+const pantallaEntrar = perezosa(() => import('./pantallas/entrar.js'), 'pantallaEntrar');
+const pantallaInicio = perezosa(() => import('./pantallas/inicio.js'), 'pantallaInicio');
+const pantallaInventario = perezosa(() => import('./pantallas/inventario.js'), 'pantallaInventario');
+const pantallaLanding = perezosa(() => import('./pantallas/landing.js'), 'pantallaLanding');
+const pantallaInvitar = perezosa(() => import('./pantallas/invitar.js'), 'pantallaInvitar');
+const pantallaLista = perezosa(() => import('./pantallas/lista.js'), 'pantallaLista');
+const pantallaNoExiste = perezosa(() => import('./pantallas/noExiste.js'), 'pantallaNoExiste');
+const pantallaPerfil = perezosa(() => import('./pantallas/perfil.js'), 'pantallaPerfil');
+const pantallaPerfilAvisos = perezosa(() => import('./pantallas/perfilAvisos.js'), 'pantallaPerfilAvisos');
+const pantallaPerfilDatos = perezosa(() => import('./pantallas/perfilDatos.js'), 'pantallaPerfilDatos');
+const pantallaPerfilHogar = perezosa(() => import('./pantallas/perfilHogar.js'), 'pantallaPerfilHogar');
+const pantallaPerfilAlimentacion = perezosa(() => import('./pantallas/perfilAlimentacion.js'), 'pantallaPerfilAlimentacion');
+const pantallaPerfilIa = perezosa(() => import('./pantallas/perfilIa.js'), 'pantallaPerfilIa');
+const pantallaPerfilSeguridad = perezosa(() => import('./pantallas/perfilSeguridad.js'), 'pantallaPerfilSeguridad');
+const pantallaPlanDia = perezosa(() => import('./pantallas/planDia.js'), 'pantallaPlanDia');
+const pantallaPlanificarHueco = perezosa(() => import('./pantallas/planificarHueco.js'), 'pantallaPlanificarHueco');
+const pantallaPrivacidad = perezosa(() => import('./pantallas/privacidad.js'), 'pantallaPrivacidad');
+const pantallaProducto = perezosa(() => import('./pantallas/producto.js'), 'pantallaProducto');
+const pantallaProductosTemporada = perezosa(() => import('./pantallas/productosTemporada.js'), 'pantallaProductosTemporada');
+const pantallaReceta = perezosa(() => import('./pantallas/receta.js'), 'pantallaReceta');
+const pantallaRecetaTipica = perezosa(() => import('./pantallas/recetaTipica.js'), 'pantallaRecetaTipica');
+const pantallaRecetarioTipico = perezosa(() => import('./pantallas/recetarioTipico.js'), 'pantallaRecetarioTipico');
+const pantallaRecetas = perezosa(() => import('./pantallas/recetas.js'), 'pantallaRecetas');
+const pantallaRecuperar = perezosa(() => import('./pantallas/recuperar.js'), 'pantallaRecuperar');
+const pantallaRegistro = perezosa(() => import('./pantallas/registro.js'), 'pantallaRegistro');
+const pantallaRestablecer = perezosa(() => import('./pantallas/restablecer.js'), 'pantallaRestablecer');
+const pantallaSemana = perezosa(() => import('./pantallas/semana.js'), 'pantallaSemana');
+const pantallaTemporada = perezosa(() => import('./pantallas/temporada.js'), 'pantallaTemporada');
+const pantallaTicket = perezosa(() => import('./pantallas/ticket.js'), 'pantallaTicket');
+const pantallaTupper = perezosa(() => import('./pantallas/tupper.js'), 'pantallaTupper');
+const pantallaUnirse = perezosa(() => import('./pantallas/unirse.js'), 'pantallaUnirse');
 
 /** Un id de la URL tiene que ser un entero positivo, como en el servidor. */
 const ES_ID = /^[1-9]\d*$/;

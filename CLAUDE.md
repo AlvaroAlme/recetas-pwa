@@ -138,6 +138,13 @@ redirigir hasta el 2027-01-10. Paso 8 hecho (2026-12-11): el runbook
 rotar claves). **Queda de D-80:** probar la app con datos móviles durante
 un partido y medir que `req.ip` es la IP real.
 
+**LCP de la landing (D-83): escrito el 2026-12-12, sin aprobar**
+(`app-v88`): las capas de la cocina después de la portada (`data-src`),
+las pantallas con `import()` al abrirlas (`perezosa()` en `app.js`) y la
+portada del móvil de 1536 px (`srcset`, `sizes="105vw"`). De 8,4 s a 2,4 s
+medidos con un proxy HTTP/2. **Siguiente:** desplegar, Lighthouse en
+`stockpot.es` y probarlo en el iPhone.
+
 **Correcciones antes del lanzamiento (D-79), aprobadas** el 2026-12-07
 (`app-v87`, migración 016):
 - Caducidad en el ticket con atajos (`lineaTicket.js`) y buscador con

@@ -3142,6 +3142,42 @@ bloquean la IP del VPS y costes).
   aviso push llega al iPhone;
 - la app carga en el iPhone con datos móviles durante un partido.
 
+### LCP de la landing (D-83) — escrito el 2026-12-12, sin aprobar todavía
+
+Al cerrar D-80, Lighthouse en móvil daba a la landing un LCP de 8,4 s
+(rendimiento 75). El LCP era la cocina (`cocina.webp`, debajo de la
+portada) y lo retrasaban dos cosas: las 8 capas de la cocina (unos 1,2 MB,
+2048 px a calidad 90) se pedían a la vez y se repartían la red lenta, y no
+se pintaba nada hasta cargar los unos 95 módulos que `app.js` importaba de
+golpe (5 o 6 niveles seguidos) y después `/api/yo`. Medido con un proxy
+HTTP/2 que da lo mismo que producción (8,3 s), y probado por separado: un
+`preload` de la imagen no ayuda (llega antes, pero el `<img>` lo crea el JS).
+Lo escribe Claude ("Escríbelo tú y explícamelo"); la landing se ve igual.
+
+- **A. Las capas, después de la portada** (`landing.js`): `crearImagen()`
+  deja la dirección en `data-src` y `pedirCapas()` la pone cuando la
+  portada ya está decodificada y pintada (dos fotogramas) o ha fallado.
+  Debajo de la portada no se ven.
+- **B. Pantallas al abrirlas** (`app.js`): las 38 pantallas pasan de
+  `import` a `perezosa(() => import(…), 'pantallaX')`; la landing baja 21
+  archivos de JS (unos 77 KB) en vez de 95 (265 KB). El Service Worker las
+  sigue precacheando todas (`ARCHIVOS`), así que sin red abren igual.
+- **C. Portada del móvil de 1536 px a calidad 80** (`cocina-portada-1536.webp`,
+  183 KB frente a 360): `srcset` con la de 2048 y `sizes="105vw"`. En el
+  iPhone se ve a unos 1140 px; en el ordenador sigue la de 2048. Con
+  "100vw", Chrome la contaba como ampliada (la cocina sale un poco más
+  ancha que la pantalla) y el LCP volvía a la cocina de debajo. Sale de
+  `ilustraciones-originales/preparar.py` (una línea más, la del autor) y
+  va en `ILUSTRACIONES` de `sw.js`.
+
+Medido: 2,4 s con el proxy HTTP/2 (rendimiento 97; el LCP ya es la
+portada), 371 pruebas en verde y todas las pestañas abren. En local
+(HTTP/1.1, sin compresión) sale más alto y no se compara.
+
+**Hecho cuando:** Lighthouse en móvil en `https://stockpot.es` da el LCP
+por debajo de 2,5 s (o el autor acepta el motivo), y el autor lo aprueba
+en el iPhone.
+
 ---
 
 ## 11. Registro de decisiones
@@ -3229,6 +3265,7 @@ bloquean la IP del VPS y costes).
 | D-79 | 2026-12-07 | Correcciones antes del lanzamiento: caducidad en el ticket, buscador en Inventario, Entrar y Registro con el gorro y preferencias alimentarias (antes del paso 2 de la fase 26; amplía D-48, D-52, D-64 y D-75) | **Ticket:** "Caducidad (opcional)" al editar cada línea, con los atajos "+3 días", "+1 semana" y "+1 mes"; la IA no la adivina. **Inventario:** una lupa junto a los filtros abre "Buscar en el inventario"; filtra al escribir, sin red, por trozos del nombre sin tildes, productos y tuppers, en las dos vistas, sumado a los filtros; va en la URL (`?buscar=`) pero no se recuerda. **Entrar y Registro:** el formulario en una tarjeta retro y el gorro asomando por detrás, por la esquina de arriba a la izquierda, con las manos en el borde (imagen nueva de Gemini, `gorro-asoma.webp`). **Preferencias por persona** en Perfil › Alimentación: vegetariana, vegana, sin gluten y sin lactosa, y, aparte, "Lo que no encaje": marcarlo al final u ocultarlo (migración `016`, columnas en `usuarios`; la confirmación del email de la fase 26 pasa a la `017`). Lo que no encaja en Productos de temporada y el Recetario típico sale al final, atenuado y con su motivo, u oculto con una línea que lo dice; tu recetario no se toca. Qué rompe cada dieta, en una tabla a mano (`compartido/dietas.js`), y ante la duda, no encaja. El Ayudante las recibe en el bloque de cada mensaje (`bloqueFecha()`), no en las instrucciones (D-51). | El autor las echó en falta usando la app (2026-12-07). Las preferencias son de cada persona porque en una casa se come distinto; marcar en vez de ocultar enseña lo que hay sin esconderlo, y ocultar queda para quien lo prefiera. Una tabla a mano, como la temporada, se puede probar y no gasta IA; ante la duda, mejor dejar fuera algo apto que proponer gluten a una persona celíaca. Las maquetas de Entrar (gorro de pie, bocadillo, olla) no convencieron al autor: pidió el gorro asomando y apoyado, y generó la imagen en Gemini. |
 | D-80 | 2026-12-09 | Servidor propio con IP exclusiva (dentro de la fase 26; sustituye a D-07 en el alojamiento y amplía D-78) | **Un VPS en clouding.io** (Ubuntu 24.04, España) con la app como servicio de systemd detrás de **Caddy** (HTTPS automático, HTTP/3, HSTS, streaming del chat). Todo como código en `infra/` (provisionado, DNS y comprobación, idempotentes); despliegue con **GitHub Actions** a `releases/<sha>` y enlace `current`, con rollback que no cruza migraciones; DNS de Cloudflare en "solo DNS" con CAA para Let's Encrypt. Neon, Resend y Anthropic no cambian. Secretos solo en Bitwarden, `/etc/stockpot/env` y los secretos de GitHub. Se hace junto con el dominio para cambiar de origen una vez. Quedan 4 preguntas para el paso 1 (§10) | Durante los partidos, las operadoras españolas bloquean IPs de Cloudflare por orden de LaLiga, y Render sale por Cloudflare (comprobado el 2026-12-09): la app no carga. Un dominio en Render no lo evita. Plan traído por el autor (pensado para una web estática) y ajustado por Claude a una app Node con base de datos externa, avisos y cron. |
 | D-81 | 2026-12-11 | Dominio y DNS sin Cloudflare (cambia D-78 en el dominio y `hola@`, y el paso 5 de D-80) | **`stockpot.es`** (`stockpot.app` es de otra persona) en un **registrador español con su propio DNS**: los registros (A/AAAA a `187.33.147.73`, `www`, CAA para Let's Encrypt) a mano en su panel, sin `infra/dns.sh` ni token; `hola@stockpot.es` con la redirección de correo del registrador. `alvaroalme.dev` y `correo.alvaroalme.dev` (Resend) siguen en Cloudflare | Con Cloudflare solo como DNS, la web ya no pasa por su proxy, pero un bloqueo amplio de LaLiga podría pillar también sus servidores DNS. Sin Cloudflare desaparece ese riesgo y sobra un script (son 3 o 4 registros que no cambian). Cloudflare no vende `.es`. Elegido por el autor entre `stockpot.es` y `getstockpot.app`. |
+| D-83 | 2026-12-12 | LCP de la landing por debajo de 2,5 s sin cambiar cómo se ve (§10, "LCP de la landing") | **A.** Las capas de la cocina se piden cuando la portada ya está pintada (`data-src` y `pedirCapas()` en `landing.js`). **B.** Las 38 pantallas se descargan al abrirlas (`perezosa()` e `import()` en `app.js`); el SW las sigue precacheando todas. **C.** Portada del móvil de 1536 px a calidad 80 (`srcset` con la de 2048 y `sizes="105vw"`) | El LCP era de 8,4 s: 1,2 MB de imágenes pedidas a la vez y unos 95 módulos de JS antes de pintar nada. Con las tres, 2,4 s medidos (solo A, 4,2 s; A y B, 3,3 s). Un `preload` no servía: el `<img>` lo crea el JS. Sin bundler (D-52): `import()` es del navegador. "105vw" porque la cocina sale algo más ancha que la pantalla y con "100vw" Chrome tomaba la portada por ampliada y el LCP pasaba a la capa de debajo |
 
 ### 11.2 Propuestas (aceptadas el 2026-10-19 como D-16 a D-26; P-12 pasa a la fase B)
 

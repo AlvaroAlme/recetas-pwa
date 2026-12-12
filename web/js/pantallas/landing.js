@@ -174,7 +174,9 @@ function enCamino(a, b, via, t) {
 // ---------- Las piezas de la página ----------
 
 /**
- * Una imagen de la cocina (decorativa: alt vacío).
+ * Una imagen de la cocina (decorativa: alt vacío), todavía sin src: la
+ * dirección se queda en data-src y la pide pedirCapas() cuando ya ha llegado
+ * la portada (D-83).
  * @param {string} nombre 'cocina', 'gorro-saluda'… (sin .webp)
  * @param {string} clase
  * @param {number} ancho
@@ -182,7 +184,31 @@ function enCamino(a, b, via, t) {
  * @returns {HTMLImageElement}
  */
 function crearImagen(nombre, clase, ancho, alto) {
-  return el('img', { class: clase, src: `${IMAGENES}${nombre}.webp`, alt: '', width: ancho, height: alto, decoding: 'async' });
+  return el('img', { class: clase, 'data-src': `${IMAGENES}${nombre}.webp`, alt: '', width: ancho, height: alto, decoding: 'async' });
+}
+
+/**
+ * La portada: lo primero que se ve y lo más grande (el LCP). Se pide ya y
+ * con prioridad, y en el móvil la de 1536 px, que pesa la mitad: allí se ve
+ * a unos 1250 px como mucho; en el ordenador sigue bajando la de 2048 (D-83).
+ * sizes es "105vw" y no "100vw" porque en el móvil la cocina sale un poco más
+ * ancha que la pantalla (380 px en una de 375). Con 100vw, Chrome la contaba
+ * como ampliada, le restaba tamaño y el LCP pasaba a la cocina de debajo,
+ * que llega después.
+ * @returns {HTMLImageElement}
+ */
+function crearPortada() {
+  return el('img', {
+    class: 'landing__capa landing__portada',
+    src: `${IMAGENES}cocina-portada.webp`,
+    srcset: `${IMAGENES}cocina-portada-1536.webp 1536w, ${IMAGENES}cocina-portada.webp 2048w`,
+    sizes: '105vw',
+    alt: '',
+    width: LADO,
+    height: LADO,
+    decoding: 'async',
+    fetchpriority: 'high',
+  });
 }
 
 /**
@@ -316,7 +342,7 @@ export function pantallaLanding() {
   const imagenesGorro = nombresPosturas.map((postura) => crearImagen(`gorro-${postura}`, 'landing__postura', POSTURAS[postura], 563));
   const gorro = el('div', { class: 'landing__gorro' }, imagenesGorro);
   const olla = el('div', { class: 'landing__olla-personaje' }, crearImagen('olla-personaje', '', 473, 683));
-  const portada = crearImagen('cocina-portada', 'landing__capa landing__portada', LADO, LADO);
+  const portada = crearPortada();
   const camara = el(
     'div',
     { class: 'landing__camara' },
@@ -326,6 +352,21 @@ export function pantallaLanding() {
     crearImagen('cocina-mesa', 'landing__mesa', 270, 257),
     portada
   );
+  // Las demás capas, cuando la portada ya se ha pintado (o ha fallado): debajo
+  // de ella no se ven, y pedidas a la vez se repartían la red con ella (D-83).
+  // Espero a que esté decodificada y a dos fotogramas: si la cocina de debajo
+  // se pintara en el mismo, Chrome la tomaría a ella como LCP. Quito el
+  // data-src para no pedirlas dos veces.
+  const pedirCapas = () => {
+    for (const imagen of camara.querySelectorAll('img[data-src]')) {
+      imagen.src = imagen.dataset.src;
+      imagen.removeAttribute('data-src');
+    }
+  };
+  const trasPintarse = () => requestAnimationFrame(() => requestAnimationFrame(pedirCapas));
+  portada.addEventListener('load', () => portada.decode().then(trasPintarse, trasPintarse), { once: true });
+  portada.addEventListener('error', pedirCapas, { once: true });
+
   // El bocadillo y el círculo van fuera de la cámara: así el texto se lee
   // igual de grande con cualquier zoom.
   const bocadillo = el('p', { class: 'landing__bocadillo' });
