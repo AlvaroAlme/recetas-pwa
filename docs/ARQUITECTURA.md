@@ -2988,7 +2988,8 @@ detrás del proxy.
    falla, y así también vigila que el servidor esté vivo).
 3. **"Escríbelo tú y explícamelo"**: Claude escribe `infra/` y lo explica
    línea a línea; el autor lo revisa y lo lanza en el servidor.
-4. **5 releases**, y Render **30 días** suspendido antes de borrarlo.
+4. **5 releases**, y Render **30 días** suspendido antes de borrarlo
+   (cambiado en el paso 7: encendido y redirigiendo, no suspendido).
 5. Mientras se elige el dominio, **se empieza con `<ip>.sslip.io`**: los
    pasos 1 a 4 no lo necesitan, y el DNS y el cambio de origen se hacen de
    una vez cuando esté (2026-12-09).
@@ -3103,6 +3104,32 @@ bloquean la IP del VPS y costes).
   pruebas de `comprobar.sh` (con `vigia-despensa.onrender.com` → 301) y el
   autor reinstaló la app en el iPhone, entró y los avisos y el chat van.
   Sin medir todavía: Lighthouse en móvil y que `req.ip` sea la IP real.
+- **Paso 7, hecho el 2026-12-11:** Render sin Auto-Deploy (se queda en
+  `b1a8aa2`) y, en vez de suspendido, **encendido y redirigiendo hasta el
+  2027-01-10** (lo eligió el autor): suspendido no respondería y
+  `onrender.com` dejaría de llevar a `stockpot.es`. Es el plan gratis, así
+  que no cuesta nada; sin el cron se duerme y la primera visita tarda en
+  dar el 301. Volver atrás si fallara el VPS: quitar `REDIRIGIR_A` en
+  Render y devolverle el cron. El 2027-01-10 se borra el servicio (con
+  permiso del autor), y con él la copia de los secretos de producción que
+  guarda Render.
+- **Paso 8, hecho el 2026-12-11:** el runbook `docs/servidor.md` (lo
+  escribió Claude): qué hay y dónde, el día a día, cambiar la
+  configuración, volver atrás (con migraciones), rehacer el servidor en
+  menos de 30 minutos, rotar claves, qué hacer si bloquean la IP y costes
+  (los precios del VPS y del dominio, por apuntar). Criterios de abajo,
+  comprobados ese día: el provisionado, el despliegue y el rollback (pasos
+  2 y 4); el dominio, el certificado y los 301 y HTTP/2, HTTP/3,
+  compresión y cabeceras (`comprobar.sh`, paso 6); el chat y un aviso en
+  el iPhone (el autor, paso 6); la landing sin errores de consola salvo el
+  401 esperado de `/api/yo` sin sesión, y el SW activo en Chromium (en el
+  navegador de Claude no se registra: es cosa de ese navegador).
+  Lighthouse en móvil sobre la landing: rendimiento 75, accesibilidad 100,
+  buenas prácticas 96 y SEO 100; el servidor responde en unos 100 ms, pero
+  el LCP sale en 7,9 s con la red lenta simulada (es el contenido de la
+  landing, no el servidor). **Quedan:** que cargue con datos móviles
+  durante un partido (el próximo de LaLiga) y medir que `req.ip` es la IP
+  real.
 
 **Hecho cuando:**
 - el provisionado aguanta dos ejecuciones; se entra con el usuario nuevo y
@@ -3230,6 +3257,47 @@ AEPD).
 - `npm test` en verde, axe 0 y la ventana a 375 px en claro y oscuro;
 - el autor lo aprueba en el iPhone (`https://stockpot.es`).
 
+### LCP de la landing (D-83) — escrito el 2026-12-12, sin aprobar todavía
+
+Al cerrar D-80, Lighthouse en móvil daba a la landing un LCP de 8,4 s
+(rendimiento 75). El LCP era la cocina (`cocina.webp`, debajo de la
+portada) y lo retrasaban dos cosas: las 8 capas de la cocina (unos 1,2 MB,
+2048 px a calidad 90) se pedían a la vez y se repartían la red lenta, y no
+se pintaba nada hasta cargar los unos 95 módulos que `app.js` importaba de
+golpe (5 o 6 niveles seguidos) y después `/api/yo`. Medido con un proxy
+HTTP/2 que da lo mismo que producción (8,3 s), y probado por separado: un
+`preload` de la imagen no ayuda (llega antes, pero el `<img>` lo crea el JS).
+Lo escribe Claude ("Escríbelo tú y explícamelo"); la landing se ve igual.
+
+- **A. Las capas, después de la portada** (`landing.js`): `crearImagen()`
+  deja la dirección en `data-src` y `pedirCapas()` la pone cuando la
+  portada ya está decodificada y pintada (dos fotogramas) o ha fallado.
+  Debajo de la portada no se ven.
+- **B. Pantallas al abrirlas** (`app.js`): las 38 pantallas pasan de
+  `import` a `perezosa(() => import(…), 'pantallaX')`; la landing baja 21
+  archivos de JS (unos 77 KB) en vez de 95 (265 KB). El Service Worker las
+  sigue precacheando todas (`ARCHIVOS`), así que sin red abren igual.
+- **C. Portada del móvil de 1536 px a calidad 80** (`cocina-portada-1536.webp`,
+  183 KB frente a 360): `srcset` con la de 2048 y `sizes="105vw"`. En el
+  iPhone se ve a unos 1140 px; en el ordenador sigue la de 2048. Con
+  "100vw", Chrome la contaba como ampliada (la cocina sale un poco más
+  ancha que la pantalla) y el LCP volvía a la cocina de debajo. Sale de
+  `ilustraciones-originales/preparar.py` (una línea más, la del autor) y
+  va en `ILUSTRACIONES` de `sw.js`.
+
+Medido: 2,4 s con el proxy HTTP/2 (rendimiento 97; el LCP ya es la
+portada), 371 pruebas en verde y todas las pestañas abren. En local
+(HTTP/1.1, sin compresión) sale más alto y no se compara.
+
+En producción (`app-v88`, 2026-12-12): LCP de 2,6 s en tres pasadas de
+Lighthouse móvil (antes 7,9 s), rendimiento 97, FCP 0,9 s y Speed Index
+1,4 s. Se queda 0,08 s por encima de 2,5 s y el autor lo acepta: bajarlo
+pedía la portada a calidad 75 (unos 110 ms menos), y eso ya se nota.
+
+**Hecho cuando:** Lighthouse en móvil en `https://stockpot.es` da el LCP
+por debajo de 2,5 s (o el autor acepta el motivo), y el autor lo aprueba
+en el iPhone.
+
 ---
 
 ## 11. Registro de decisiones
@@ -3318,6 +3386,7 @@ AEPD).
 | D-80 | 2026-12-09 | Servidor propio con IP exclusiva (dentro de la fase 26; sustituye a D-07 en el alojamiento y amplía D-78) | **Un VPS en clouding.io** (Ubuntu 24.04, España) con la app como servicio de systemd detrás de **Caddy** (HTTPS automático, HTTP/3, HSTS, streaming del chat). Todo como código en `infra/` (provisionado, DNS y comprobación, idempotentes); despliegue con **GitHub Actions** a `releases/<sha>` y enlace `current`, con rollback que no cruza migraciones; DNS de Cloudflare en "solo DNS" con CAA para Let's Encrypt. Neon, Resend y Anthropic no cambian. Secretos solo en Bitwarden, `/etc/stockpot/env` y los secretos de GitHub. Se hace junto con el dominio para cambiar de origen una vez. Quedan 4 preguntas para el paso 1 (§10) | Durante los partidos, las operadoras españolas bloquean IPs de Cloudflare por orden de LaLiga, y Render sale por Cloudflare (comprobado el 2026-12-09): la app no carga. Un dominio en Render no lo evita. Plan traído por el autor (pensado para una web estática) y ajustado por Claude a una app Node con base de datos externa, avisos y cron. |
 | D-81 | 2026-12-11 | Dominio y DNS sin Cloudflare (cambia D-78 en el dominio y `hola@`, y el paso 5 de D-80) | **`stockpot.es`** (`stockpot.app` es de otra persona) en un **registrador español con su propio DNS**: los registros (A/AAAA a `187.33.147.73`, `www`, CAA para Let's Encrypt) a mano en su panel, sin `infra/dns.sh` ni token; `hola@stockpot.es` con la redirección de correo del registrador. `alvaroalme.dev` y `correo.alvaroalme.dev` (Resend) siguen en Cloudflare | Con Cloudflare solo como DNS, la web ya no pasa por su proxy, pero un bloqueo amplio de LaLiga podría pillar también sus servidores DNS. Sin Cloudflare desaparece ese riesgo y sobra un script (son 3 o 4 registros que no cambian). Cloudflare no vende `.es`. Elegido por el autor entre `stockpot.es` y `getstockpot.app`. |
 | D-82 | 2026-12-11 | Analítica con Google Analytics 4 (propia; amplía SEC-04 y P-18) | **GA4 con Consent Mode v2 básico:** no se carga nada de Google hasta "Aceptar"; **ventana con velo** (como D-57) con la cara del gorro, "Rechazar" igual de visible y "Más información"; la decisión, en el dispositivo (24 meses). Se cambia con un **interruptor arriba de `/privacidad`**. **También la landing.** `page_view` a mano en cada pantalla con el patrón de la ruta y el nombre fijo de la pantalla; eventos `sign_up`, `login`, `ticket_escaneado`, `mensaje_ayudante` y `receta_cocinada`, y `modo_app` (instalada o navegador). Sin `user_id`, Signals ni publicidad. **ID de medición en el código** (es público). **Solo en `stockpot.es`.** La CSP se abre solo a lo que pide GA sin publicidad, sin nada en línea | El autor quiere ver usuarios en tiempo real, el tiempo medio y las pantallas en las que más tiempo se pasa, y eligió GA4 frente a métricas propias y Umami porque saberlo usar le ayudará a encontrar trabajo (sesión de D-80). La AEPD trata las cookies de GA como no esenciales: sin consentimiento previo no se carga. Elegido por el autor viendo la maqueta (2026-12-11): la ventana con el gorro entre una tarjeta abajo y el gorro asomando. La landing da el embudo de quien llega a quien crea la cuenta. Medir por patrón de ruta y no por la URL no manda a Google ni ids ni lo que se busca. |
+| D-83 | 2026-12-12 | LCP de la landing por debajo de 2,5 s sin cambiar cómo se ve (§10, "LCP de la landing") | **A.** Las capas de la cocina se piden cuando la portada ya está pintada (`data-src` y `pedirCapas()` en `landing.js`). **B.** Las 38 pantallas se descargan al abrirlas (`perezosa()` e `import()` en `app.js`); el SW las sigue precacheando todas. **C.** Portada del móvil de 1536 px a calidad 80 (`srcset` con la de 2048 y `sizes="105vw"`) | El LCP era de 8,4 s: 1,2 MB de imágenes pedidas a la vez y unos 95 módulos de JS antes de pintar nada. Con las tres, 2,4 s medidos (solo A, 4,2 s; A y B, 3,3 s). Un `preload` no servía: el `<img>` lo crea el JS. Sin bundler (D-52): `import()` es del navegador. "105vw" porque la cocina sale algo más ancha que la pantalla y con "100vw" Chrome tomaba la portada por ampliada y el LCP pasaba a la capa de debajo |
 
 ### 11.2 Propuestas (aceptadas el 2026-10-19 como D-16 a D-26; P-12 pasa a la fase B)
 

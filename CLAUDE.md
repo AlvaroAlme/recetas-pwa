@@ -132,7 +132,19 @@ Paso 6 hecho (2026-12-11): **la app está en `https://stockpot.es`**,
 servida por el VPS (`www` y Render redirigen con 301; Render con
 `REDIRIGIR_A`), el cron va al VPS y sslip.io ya no responde.
 `bash infra/comprobar.sh stockpot.es` lo comprueba desde fuera.
-**Siguiente:** paso 7, Render suspendido y sin autodeploy.
+Paso 7 hecho (2026-12-11): Render sin Auto-Deploy, encendido solo para
+redirigir hasta el 2027-01-10. Paso 8 hecho (2026-12-11): el runbook
+`docs/servidor.md` (todo lo del servidor: desplegar, volver, rehacerlo,
+rotar claves). **Queda de D-80:** probar la app con datos móviles durante
+un partido y medir que `req.ip` es la IP real.
+
+**LCP de la landing (D-83): escrito el 2026-12-12, sin aprobar**
+(`app-v88`): las capas de la cocina después de la portada (`data-src`),
+las pantallas con `import()` al abrirlas (`perezosa()` en `app.js`) y la
+portada del móvil de 1536 px (`srcset`, `sizes="105vw"`). De 8,4 s a 2,4 s
+medidos con un proxy HTTP/2. Desplegado el 2026-12-12 (`fdb9dce`):
+Lighthouse móvil en `stockpot.es` da 2,6 s (antes 7,9 s; rendimiento 97)
+y el autor acepta los 0,08 s de más. **Siguiente:** probarlo en el iPhone.
 
 **Correcciones antes del lanzamiento (D-79), aprobadas** el 2026-12-07
 (`app-v87`, migración 016):
@@ -146,7 +158,8 @@ servida por el VPS (`www` y Render redirigen con 301; Render con
   La tabla en `compartido/dietas.js` ("ante la duda, no encaja"),
   `componentes/alimentacion.js` en la temporada y las dietas en
   `bloqueFecha()` para el Ayudante.
-**Pendiente fuera del código:** subir DMARC a `p=quarantine` en Cloudflare
+**Pendiente fuera del código:** borrar el servicio de Render el 2027-01-10
+(con permiso; D-80, paso 7); subir DMARC a `p=quarantine` en Cloudflare
 a partir del 2026-12-09 (D-53) y borrar la regla amplia del firewall del PC
 (SEC-01).
 

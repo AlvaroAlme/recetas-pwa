@@ -139,7 +139,7 @@ const ARCHIVOS = [
     (clave) => [`/img/temporada/${clave}-600.webp`, `/img/temporada/${clave}-1200.webp`]
   ),
   // Fase 24 (D-71, D-73 y D-74): los dibujos de "Instálala" (unos 15 KB),
-  // porque app.js importa landing.js y el JS tiene que estar entero sin red.
+  // porque landing.js va en ARCHIVOS y el JS tiene que estar entero sin red.
   // Las capturas (unos 900 KB) no: la landing es para quien aún no tiene la
   // app, y eso pasa con red; sin red, el <img> se queda vacío y no rompe
   // nada. Las ilustraciones de la cocina, tampoco: se guardan al verse
@@ -158,13 +158,22 @@ const ARCHIVOS = [
 const FOTOS_TEMPORADA = '/img/temporada/';
 
 /**
- * Las ilustraciones de la cocina de la landing (D-74, unos 490 KB): se
+ * Las ilustraciones de la cocina de la landing (D-74, unos 1,2 MB): se
  * guardan la primera vez que se ven, como las fotos. Quien tiene la app
- * instalada no ve la landing, así que no las descarga para nada.
+ * instalada no ve la landing, así que no las descarga para nada. La portada
+ * va en dos medidas: la de 1536 px es la del móvil (D-83).
  */
-const ILUSTRACIONES = ['cocina', 'cocina-portada', 'cocina-mesa', 'gorro-saluda', 'gorro-anda1', 'gorro-anda2', 'gorro-espinacas', 'olla-personaje'].map(
-  (nombre) => `/img/landing/${nombre}.webp`
-);
+const ILUSTRACIONES = [
+  'cocina',
+  'cocina-portada',
+  'cocina-portada-1536',
+  'cocina-mesa',
+  'gorro-saluda',
+  'gorro-anda1',
+  'gorro-anda2',
+  'gorro-espinacas',
+  'olla-personaje',
+].map((nombre) => `/img/landing/${nombre}.webp`);
 
 self.addEventListener('install', (evento) => {
   evento.waitUntil(precachear());
