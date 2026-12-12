@@ -3,6 +3,7 @@
  * También registro el Service Worker (sw.js), que guarda la app para abrirla sin red.
  */
 import { RECETAS_TIPICAS } from '/compartido/recetasTipicas.js';
+import { iniciarAnalitica } from './analitica.js';
 import { api, ErrorApi } from './api.js';
 import { escucharInstalacion, estaInstalada } from './avisos.js';
 import { iniciarConexion } from './conexion.js';
@@ -73,6 +74,8 @@ async function pantallaPortada() {
   return pantallaInicio();
 }
 
+// Antes que el router: Google queda denegado por defecto antes de la primera visita (D-82).
+iniciarAnalitica();
 iniciarConexion();
 // Antes que el router: "beforeinstallprompt" puede llegar nada más cargar.
 escucharInstalacion();

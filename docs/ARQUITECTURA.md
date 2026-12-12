@@ -3166,8 +3166,15 @@ AEPD).
   (`pintar()`: cubre `navegar()`, Atrás y la primera carga; repintar al
   volver la conexión no cuenta). Como dirección va **el patrón de la ruta**
   (`/producto/:id`, sin `?buscar=` ni otros parámetros) y como título **el
-  nombre fijo de la pantalla**, nunca el de una receta o un producto. La
-  landing se distingue de Inicio por el título (las dos son `/`).
+  nombre fijo de la pantalla**, nunca el de una receta o un producto: si
+  la ruta tiene parámetros (`/receta/:id`, `/plan/:fecha`), el título es
+  también el patrón; la que no existe va como `/no-existe`. La landing se
+  distingue de Inicio por el título (las dos son `/`). Con `set`, esa
+  dirección y ese título valen también para lo que GA envía solo
+  (`user_engagement`). Si acepta en mitad de una pantalla, esa cuenta.
+  La decisión vive en `compartido/analitica.js` (`decisionVigente()`,
+  probada con `node:test`) y se guarda en `localStorage` como
+  `vigia:analitica`.
 - **Cómo se carga:** un archivo propio (`web/js/analitica.js`) crea
   `dataLayer` y `gtag()`, pone el consentimiento por defecto denegado
   (`ad_storage`, `ad_user_data`, `ad_personalization` y
@@ -3191,13 +3198,18 @@ AEPD).
   Privacidad de Datos UE-EE. UU.), cuánto se guardan los datos y cómo
   cambiarlo; y se corrige "Uso una sola cookie… ni estadísticas de uso".
   Entra también en los textos legales de la fase 26 (paso 4).
-- **La propiedad de GA4** (paso 2, con guía): flujo web de `stockpot.es`,
-  Google Signals y datos compartidos desactivados, la retención más corta
-  (2 meses; propuesta, se confirma al crearla) y la dimensión
-  personalizada `modo_app`.
+- **La propiedad de GA4** (paso 2, hecho el 2026-12-12): ID de medición
+  **`G-YYJY0SYER6`**, flujo web de `stockpot.es` con la medición mejorada
+  apagada (las páginas las mando yo), Google Signals y datos compartidos
+  desactivados, conservación de datos de eventos de **2 meses** y la
+  dimensión personalizada "Modo de la app" (ámbito Evento, parámetro
+  `modo_app`). La adenda de tratamiento de datos no hace falta: Google la
+  da por incluida en las cuentas del EEE. El contenedor `GTM-…` que creó
+  el asistente no se usa (Tag Manager pide código en línea).
 - Pasos: 1 documentación (D-82; hecho el 2026-12-11); 2 el autor crea la
-  cuenta y la propiedad (guía) y saca el ID; 3 `analitica.js`, la decisión
-  guardada con su caducidad (con pruebas) y `page_view` en `pintar()`; 4
+  cuenta y la propiedad (guía) y saca el ID (hecho el 2026-12-12); 3 `analitica.js`, la decisión
+  guardada con su caducidad (con pruebas) y `page_view` en `pintar()` (hecho el
+  2026-12-12); 4
   la ventana del aviso (`componentes/avisoAnalitica.js`) y el interruptor
   y el apartado en `/privacidad`; 5 la CSP y los eventos; 6 `sw.js`
   (`VERSION` y `ARCHIVOS`), `npm test`, axe, 375 px en claro y oscuro,

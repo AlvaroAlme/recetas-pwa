@@ -9,6 +9,7 @@
  * Una pantalla es una función que recibe { parametros, consulta } y devuelve
  * (o promete) lo que va en el esqueleto de index.html: una Vista.
  */
+import { contarPantalla } from './analitica.js';
 import { crearAvatarVivo } from './componentes/avatar.js';
 import { crearIcono } from './componentes/iconos.js';
 import { el } from './dom.js';
@@ -279,9 +280,10 @@ function conTransicion(sentido, cambiar) {
 
 /**
  * Pinta la pantalla de la URL actual en el esqueleto de index.html.
- * @param {{ esPrimera?: boolean, volviendo?: boolean, sentido?: Sentido }} [opciones]
+ * @param {{ esPrimera?: boolean, volviendo?: boolean, sentido?: Sentido, contar?: boolean }} [opciones]
+ *   contar: false si es la misma pantalla otra vez (repintar): no es una visita nueva (D-82).
  */
-async function pintar({ esPrimera = false, volviendo = false, sentido = null } = {}) {
+async function pintar({ esPrimera = false, volviendo = false, sentido = null, contar = true } = {}) {
   const miTurno = ++turno;
   let { ruta, parametros } = buscar(location.pathname);
   if (ruta.redirigir) {
@@ -316,6 +318,7 @@ async function pintar({ esPrimera = false, volviendo = false, sentido = null } =
   caminoPintado = location.pathname;
   urlPintada = location.pathname + location.search;
   estadoPintado = history.state;
+  if (contar) contarPantalla(ruta.patron, vista.titulo);
   // Una pantalla que abre abajo (el Ayudante) entra sin View Transition:
   // Safari descoloca sus fotos si el scroll cambia dentro de ella y se ven
   // las dos pantallas superpuestas. En su lugar, la funde al aparecer.
@@ -448,7 +451,7 @@ export async function volver(porDefecto) {
  * primera vez, no muevo el foco; como al volver, no muevo el scroll.
  */
 export function repintar() {
-  pintar({ esPrimera: true, volviendo: true });
+  pintar({ esPrimera: true, volviendo: true, contar: false });
 }
 
 /**
