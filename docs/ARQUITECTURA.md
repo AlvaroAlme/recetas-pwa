@@ -3246,7 +3246,13 @@ AEPD).
   `stockpot.es`; `contarEvento()` en Registro, Entrar, Ticket, Ayudante y
   La he cocinado); 6 `sw.js`
   (`VERSION` y `ARCHIVOS`), `npm test`, axe, 375 px en claro y oscuro,
-  desplegar e iPhone.
+  desplegar e iPhone (desplegado el 2026-12-12 en `app-v89`; en
+  `stockpot.es`, "Rechazar" no pide nada fuera y "Aceptar" solo pide
+  `gtag/js` a `www.googletagmanager.com` y `g/collect` a
+  `region1.google-analytics.com`, sin avisos de la CSP, así que se quita
+  `https://*.google.com` de `connect-src`; `*.google-analytics.com` sigue
+  con comodín porque la región la elige Google, y `img-src` con los dos
+  porque es el plan B si el navegador no puede usar `fetch`).
 
 **Hecho cuando:**
 - con "Aceptar", el informe de Tiempo real de GA4 muestra la visita y los

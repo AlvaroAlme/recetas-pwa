@@ -56,11 +56,12 @@ if (config.esProduccion) app.set('trust proxy', 1);
 const SOLO_MIO = "'self'";
 const NINGUNO = "'none'";
 // Google Analytics (D-82), solo lo que pide sin publicidad según la guía de
-// Google ("Google Analytics without any Ads features"). El script solo se
-// carga si la persona acepta (web/js/analitica.js).
+// Google ("Google Analytics without any Ads features"), menos *.google.com:
+// es para Signals y anuncios, que tengo apagados, y en stockpot.es no se
+// pidió nunca (D-82, paso 6). El script solo se carga si la persona acepta
+// (web/js/analitica.js).
 const GTM = 'https://www.googletagmanager.com';
 const GA = 'https://*.google-analytics.com';
-const GOOGLE = 'https://*.google.com';
 
 // Cabeceras de seguridad (§9.7). La CSP le dice al navegador qué puede
 // cargar la página: solo cosas de mi propio origen y nada en línea. Si se
@@ -76,7 +77,7 @@ app.use(
         scriptSrc: [SOLO_MIO, GTM],
         styleSrc: [SOLO_MIO],
         imgSrc: [SOLO_MIO, 'data:', 'blob:', GTM, GA],
-        connectSrc: [SOLO_MIO, GTM, GA, GOOGLE],
+        connectSrc: [SOLO_MIO, GTM, GA],
         objectSrc: [NINGUNO],
         baseUri: [SOLO_MIO],
         frameAncestors: [NINGUNO],
