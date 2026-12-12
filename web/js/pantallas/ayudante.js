@@ -20,6 +20,7 @@ import {
 } from '/compartido/constantes.js';
 import { diasHasta } from '/compartido/fechas.js';
 import { avisoCaducidad } from '/compartido/formato.js';
+import { contarEvento } from '../analitica.js';
 import { api, mensajeDeError } from '../api.js';
 import { pedirAvisoPrivacidad } from '../componentes/avisoPrivacidad.js';
 import { crearIcono } from '../componentes/iconos.js';
@@ -489,6 +490,7 @@ export function pantallaAyudante() {
       });
       suyo.terminar();
       anuncio.textContent = 'Respuesta lista';
+      contarEvento('mensaje_ayudante');
     } catch (error) {
       suyo.terminar();
       respondiendo = false;

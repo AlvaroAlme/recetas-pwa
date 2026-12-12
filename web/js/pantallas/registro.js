@@ -8,6 +8,7 @@ import { api, mensajeDeError } from '../api.js';
 import { crearTarjetaAcceso } from '../componentes/tarjetaAcceso.js';
 import { crearAviso, crearCampo, leerCampo, ponerCargando, ponerErrorCampo } from '../componentes/ui/index.js';
 import { el } from '../dom.js';
+import { contarEvento } from '../analitica.js';
 import { navegar } from '../router.js';
 import { destinoSeguro } from './entrar.js';
 
@@ -74,6 +75,7 @@ export function pantallaRegistro({ consulta }) {
     ponerCargando(boton, true, 'Creando cuenta…');
     try {
       const { hogar } = await api.post('/auth/registro', resultado.datos);
+      contarEvento('sign_up', { method: 'email' });
       // Si venías de un enlace (?volver=/hogar/unirse…), te llevo allí; si
       // no, a la Bienvenida, que ya saluda y enseña tu casa (§7.6). Ojo:
       // "Créala" en Entrar siempre pone ?volver=/ (el inventario): eso NO

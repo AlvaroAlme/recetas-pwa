@@ -5,6 +5,7 @@
  * (corregir, eliminar o confirmar) y guardarlo todo con /api/productos/lote.
  */
 import { thinking } from '/vendor/blobatar/expression.js';
+import { contarEvento } from '../analitica.js';
 import { api, mensajeDeError } from '../api.js';
 import { ErrorArchivo, prepararArchivoTicket } from '../archivoTicket.js';
 import { crearAvatarVivo, ponerExpresion } from '../componentes/avatar.js';
@@ -174,6 +175,7 @@ export function pantallaTicket() {
     zona.replaceChildren(crearCargaTicket(), el('p', { class: 'tono--tenue' }, 'Puede tardar unos segundos.'));
     try {
       const { productos } = await api.post('/ia/ticket', { archivo });
+      contarEvento('ticket_escaneado');
       ponerCargando(elegir, false);
       mostrarRevision(productos);
     } catch (error) {

@@ -138,6 +138,18 @@ export function contarPantalla(patron, titulo) {
 }
 
 /**
+ * Cuento que ha pasado algo (D-82): sign_up, login, ticket_escaneado,
+ * mensaje_ayudante o receta_cocinada. Solo el nombre (y method en los de
+ * la cuenta): nunca el texto, los productos ni la receta. modo_app ya va en
+ * todos (lo puse con "set" al empezar).
+ * @param {string} nombre
+ * @param {Record<string, string>} [parametros]
+ */
+export function contarEvento(nombre, parametros = {}) {
+  if (midiendo) gtag('event', nombre, parametros);
+}
+
+/**
  * Mando la visita. Con "set" la dirección y el título valen también para lo
  * que envía Google solo (user_engagement): si no, ahí iría la URL de verdad.
  * @param {{ page_location: string, page_title: string }} pantalla

@@ -55,6 +55,12 @@ if (config.esProduccion) app.set('trust proxy', 1);
 // comillas dobles. Es la única excepción a D-35, para no escapar.
 const SOLO_MIO = "'self'";
 const NINGUNO = "'none'";
+// Google Analytics (D-82), solo lo que pide sin publicidad según la guía de
+// Google ("Google Analytics without any Ads features"). El script solo se
+// carga si la persona acepta (web/js/analitica.js).
+const GTM = 'https://www.googletagmanager.com';
+const GA = 'https://*.google-analytics.com';
+const GOOGLE = 'https://*.google.com';
 
 // Cabeceras de seguridad (§9.7). La CSP le dice al navegador qué puede
 // cargar la página: solo cosas de mi propio origen y nada en línea. Si se
@@ -67,10 +73,10 @@ app.use(
       useDefaults: false,
       directives: {
         defaultSrc: [SOLO_MIO],
-        scriptSrc: [SOLO_MIO],
+        scriptSrc: [SOLO_MIO, GTM],
         styleSrc: [SOLO_MIO],
-        imgSrc: [SOLO_MIO, 'data:', 'blob:'],
-        connectSrc: [SOLO_MIO],
+        imgSrc: [SOLO_MIO, 'data:', 'blob:', GTM, GA],
+        connectSrc: [SOLO_MIO, GTM, GA, GOOGLE],
         objectSrc: [NINGUNO],
         baseUri: [SOLO_MIO],
         frameAncestors: [NINGUNO],

@@ -10,6 +10,7 @@ import { api, mensajeDeError } from '../api.js';
 import { crearTarjetaAcceso } from '../componentes/tarjetaAcceso.js';
 import { crearAviso, crearCampo, leerCampo, ponerCargando, ponerErrorCampo } from '../componentes/ui/index.js';
 import { el } from '../dom.js';
+import { contarEvento } from '../analitica.js';
 import { navegar, tomarMensaje } from '../router.js';
 import { emailRecordadoActual, recordarEmail } from './recuperar.js';
 
@@ -74,6 +75,7 @@ export function pantallaEntrar({ consulta }) {
     ponerCargando(boton, true, 'Entrando…');
     try {
       await api.post('/auth/login', resultado.datos);
+      contarEvento('login', { method: 'email' });
       navegar(volver, { reemplazar: true });
     } catch (error) {
       enviando = false;

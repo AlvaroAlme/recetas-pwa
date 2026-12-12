@@ -3214,7 +3214,10 @@ AEPD).
   y el apartado en `/privacidad` (hecho el 2026-12-12: el aviso de la IA espera
   a que se cierre este con `avisoAnaliticaCerrado()`; el interruptor es
   una casilla con `role="switch"` y el atributo `switch`, que Safari
-  pinta como los de iOS); 5 la CSP y los eventos; 6 `sw.js`
+  pinta como los de iOS); 5 la CSP y los eventos (hecho el 2026-12-12: la CSP con la lista de la guía,
+  pendiente de recortarla en el paso 6 mirando la pestaña Red en
+  `stockpot.es`; `contarEvento()` en Registro, Entrar, Ticket, Ayudante y
+  La he cocinado); 6 `sw.js`
   (`VERSION` y `ARCHIVOS`), `npm test`, axe, 375 px en claro y oscuro,
   desplegar e iPhone.
 

@@ -7,6 +7,7 @@
  */
 import { escalarIngredientes } from '/compartido/cocina.js';
 import { MAX_RACIONES, MIN_RACIONES } from '/compartido/constantes.js';
+import { contarEvento } from '../analitica.js';
 import { api, mensajeDeError } from '../api.js';
 import { crearEstadoFila, crearFilaCocinar, descuentoDeFila, problemaFila } from '../componentes/filaCocinar.js';
 import { crearAviso, crearCarga, crearSinConexion, crearVacio, ponerCargando } from '../componentes/ui/index.js';
@@ -110,6 +111,7 @@ export function pantallaCocinar({ consulta }) {
     ponerCargando(boton, true, 'Actualizando…');
     try {
       const { agotados } = await api.post('/cocinar', { clave, descuentos, tuppersConsumidos });
+      contarEvento('receta_cocinada');
       const mensaje =
         agotados.length > 0
           ? `¡Que aproveche! Inventario actualizado. Se han agotado: ${agotados.join(', ')}.`
