@@ -3,9 +3,10 @@
  * También registro el Service Worker (sw.js), que guarda la app para abrirla sin red.
  */
 import { RECETAS_TIPICAS } from '/compartido/recetasTipicas.js';
-import { iniciarAnalitica } from './analitica.js';
+import { decisionAnalitica, guardarDecisionAnalitica, iniciarAnalitica } from './analitica.js';
 import { api, ErrorApi } from './api.js';
 import { escucharInstalacion, estaInstalada } from './avisos.js';
+import { pedirAvisoAnalitica } from './componentes/avisoAnalitica.js';
 import { iniciarConexion } from './conexion.js';
 import { iniciarGestoAtras } from './gestoAtras.js';
 import { logError } from './log.js';
@@ -143,6 +144,15 @@ iniciarRouter({
   ],
   noExiste: pantallaNoExiste,
 });
+
+// Si no ha contestado (o hace más de 24 meses), pregunto por las estadísticas
+// al abrir la app, en cualquier pantalla menos en /privacidad, que tiene su
+// interruptor (P-38, D-82). Cerrar sin decidir no guarda nada: sale otra vez.
+if (decisionAnalitica() === null && location.pathname !== '/privacidad') {
+  pedirAvisoAnalitica().then((decision) => {
+    if (decision) guardarDecisionAnalitica(decision);
+  });
+}
 
 // Los navegadores antiguos no tienen Service Worker: la app funciona igual, pero sin red no abre.
 if ('serviceWorker' in navigator) {

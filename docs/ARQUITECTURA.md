@@ -3211,7 +3211,10 @@ AEPD).
   guardada con su caducidad (con pruebas) y `page_view` en `pintar()` (hecho el
   2026-12-12); 4
   la ventana del aviso (`componentes/avisoAnalitica.js`) y el interruptor
-  y el apartado en `/privacidad`; 5 la CSP y los eventos; 6 `sw.js`
+  y el apartado en `/privacidad` (hecho el 2026-12-12: el aviso de la IA espera
+  a que se cierre este con `avisoAnaliticaCerrado()`; el interruptor es
+  una casilla con `role="switch"` y el atributo `switch`, que Safari
+  pinta como los de iOS); 5 la CSP y los eventos; 6 `sw.js`
   (`VERSION` y `ARCHIVOS`), `npm test`, axe, 375 px en claro y oscuro,
   desplegar e iPhone.
 

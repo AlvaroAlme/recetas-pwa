@@ -1311,6 +1311,19 @@ input:focus-visible + .chip {
 .aviso-privacidad p + div:not(:empty) {
   margin-top: var(--espacio-s);
 }
+/* El aviso de las estadísticas (P-38, D-82): la cara del gorro junto al título. */
+.aviso-analitica__cabeza {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-s);
+  margin-bottom: var(--espacio-s);
+}
+.aviso-analitica__cabeza img {
+  flex: none;
+}
+.aviso-analitica__cabeza .dialogo__titulo {
+  margin-bottom: 0;
+}
 /* En el móvil, abajo, como una hoja de iOS (DISENO_UI §6.2). */
 @media (max-width: 47.99em) {
   .dialogo {

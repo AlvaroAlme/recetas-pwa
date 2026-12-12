@@ -13,6 +13,7 @@
  */
 import { mensajeDeError } from '../api.js';
 import { el } from '../dom.js';
+import { avisoAnaliticaCerrado } from './avisoAnalitica.js';
 import { crearAviso, ponerCargando } from './ui/index.js';
 
 /**
@@ -23,7 +24,9 @@ import { crearAviso, ponerCargando } from './ui/index.js';
  * }} opciones `aceptar` hace el POST de "aviso aceptado".
  * @returns {Promise<boolean>} true si lo he aceptado.
  */
-export function pedirAvisoPrivacidad({ titulo, parrafos, aceptar }) {
+export async function pedirAvisoPrivacidad({ titulo, parrafos, aceptar }) {
+  // Si está abierto el aviso de las estadísticas (P-38), primero ese.
+  await avisoAnaliticaCerrado();
   const zonaError = el('div');
   const botonAceptar = el('button', { class: 'boton boton--primario', type: 'button', 'data-escribe': true }, 'Aceptar');
   const botonAhoraNo = el('button', { class: 'boton boton--secundario', type: 'button' }, 'Ahora no');

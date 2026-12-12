@@ -3,8 +3,12 @@
  * qué, que las fotos de los tickets y los mensajes del Ayudante van a
  * Anthropic, la cuota de IA y cómo borrarlo todo. Es pública (se abre sin
  * sesión) y no llama a la API.
+ *
+ * Arriba del todo, el interruptor de las estadísticas (D-82): es lo único
+ * que se cambia aquí, y se guarda en el dispositivo al tocarlo.
  */
 import { CUOTA_CHAT_DIARIA, CUOTA_IA_DIARIA, DIAS_CONVERSACION, MINUTOS_ENTRE_SINCRONIZACIONES } from '/compartido/constantes.js';
+import { decisionAnalitica, guardarDecisionAnalitica } from '../analitica.js';
 import { el } from '../dom.js';
 
 // Donde me pueden escribir (P-18).
@@ -20,6 +24,44 @@ function apartado(titulo, ...contenido) {
   return el('section', { class: 'privacidad__apartado' }, el('h2', {}, titulo), ...contenido);
 }
 
+/** Lo que pone debajo del interruptor, según lo que haya contestado. */
+const TEXTO_DECISION = { aceptada: 'Ahora: sí', rechazada: 'Ahora: no' };
+
+/**
+ * La tarjeta con el interruptor "Contar mis visitas" (D-82). Es una casilla
+ * con role="switch" (el lector dice "interruptor, activado") y el atributo
+ * switch, que en Safari 17.4 o más la pinta como los interruptores de iOS;
+ * los demás navegadores enseñan una casilla normal.
+ * @returns {HTMLElement}
+ */
+function crearInterruptorEstadisticas() {
+  const decision = decisionAnalitica();
+  const estado = el('span', { class: 'casilla__ayuda tono--tenue', 'aria-live': 'polite' }, TEXTO_DECISION[decision] ?? 'Aún no has contestado');
+  const entrada = el('input', {
+    class: 'casilla__entrada',
+    type: 'checkbox',
+    role: 'switch',
+    switch: true,
+    checked: decision === 'aceptada',
+    onchange: () => {
+      const nueva = entrada.checked ? 'aceptada' : 'rechazada';
+      guardarDecisionAnalitica(nueva);
+      estado.textContent = TEXTO_DECISION[nueva];
+    },
+  });
+  return el(
+    'section',
+    { class: 'tarjeta', 'aria-labelledby': 'estadisticas-titulo' },
+    el('h2', { class: 'titulo-seccion', id: 'estadisticas-titulo' }, 'Estadísticas de uso'),
+    el(
+      'label',
+      { class: 'casilla casilla--con-ayuda' },
+      entrada,
+      el('span', { class: 'casilla__textos' }, el('span', {}, 'Contar mis visitas con Google Analytics'), estado)
+    )
+  );
+}
+
 /** @returns {import('../router.js').Vista} */
 export function pantallaPrivacidad() {
   return {
@@ -28,8 +70,9 @@ export function pantallaPrivacidad() {
     contenido: el(
       'article',
       { class: 'privacidad' },
+      crearInterruptorEstadisticas(),
       el('p', {}, 'Stockpot es un proyecto personal. Aquí te cuento qué datos guarda, dónde y para qué.'),
-      el('p', { class: 'tono--tenue' }, 'Última actualización: 2 de diciembre de 2026.'),
+      el('p', { class: 'tono--tenue' }, 'Última actualización: 12 de diciembre de 2026.'),
 
       apartado(
         'Qué datos guardo',
@@ -42,7 +85,7 @@ export function pantallaPrivacidad() {
           el('li', {}, 'Tu conversación con el Ayudante, mientras no la borres (más abajo te cuento cuánto dura).'),
           el('li', {}, 'Cuántas veces usas la IA cada día y cuándo aceptaste cada aviso de privacidad.')
         ),
-        el('p', {}, 'Uso una sola cookie, «sesion», para saber que eres tú durante 30 días. No hay cookies de publicidad ni de seguimiento, ni estadísticas de uso.'),
+        el('p', {}, 'Uso una cookie propia, «sesion», para saber que eres tú durante 30 días. No hay cookies de publicidad; las de las estadísticas de uso solo se ponen si las aceptas (más abajo).'),
         el('p', {}, 'Para que la app funcione sin conexión, tu móvil guarda una copia de lo último que has visto. Se borra al cerrar sesión.')
       ),
 
@@ -88,6 +131,20 @@ export function pantallaPrivacidad() {
         el('p', {}, 'Si conectas el calendario de Google de tu casa (Perfil › Hogar), guardo su dirección privada cifrada: nunca te la vuelvo a enseñar, no la apunto en ningún registro y sin la clave del servidor no se puede leer.'),
         el('p', {}, `Mi servidor lee el calendario directamente de Google al abrir la Semana (como mucho cada ${MINUTOS_ENTRE_SINCRONIZACIONES} minutos) y solo guarda el título de las citas que caen a la hora de comer o de cenar, como nota de «Fuera de casa». Lo ve todo el que viva en tu casa.`),
         el('p', {}, '«Quitar el calendario» borra la dirección y esas citas de hoy en adelante. En Google puedes cambiar la dirección secreta cuando quieras: la antigua deja de funcionar.')
+      ),
+
+      apartado(
+        'Estadísticas de uso',
+        el('p', {}, 'Si aceptas, uso Google Analytics para saber cuánta gente usa Stockpot, cuánto tiempo y qué pantallas se abren más. También cuento, sin ningún detalle, cuándo alguien crea su cuenta, escanea un ticket, le escribe al Ayudante o cocina una receta, y si usa la app instalada o en el navegador.'),
+        el('p', {}, 'No le llega lo que guardas: ni tus productos, ni tus recetas, ni lo que escribes, ni tu email. De cada pantalla solo va de qué tipo es (por ejemplo, «una receta»), nunca cuál.'),
+        el(
+          'p',
+          {},
+          'Google pone dos cookies («_ga» y «_ga_…») para distinguir una visita de otra y guarda los datos 2 meses. Google está en Estados Unidos, dentro del Marco de Privacidad de Datos entre la UE y EE. UU., y los trata según su ',
+          el('a', { href: 'https://policies.google.com/privacy', target: '_blank', rel: 'noopener' }, 'política de privacidad'),
+          '.'
+        ),
+        el('p', {}, 'Si no aceptas, no se carga nada de Google. Lo cambias cuando quieras arriba del todo; al quitarlo, borro sus cookies. Lo que contestes se guarda en este dispositivo y te lo vuelvo a preguntar a los 24 meses.')
       ),
 
       apartado(
