@@ -7,7 +7,7 @@
  * el navegador ve que este archivo es distinto, instala el nuevo y borra la
  * caché vieja.
  */
-const VERSION = 'app-v89';
+const VERSION = 'app-v90';
 
 /** La copia de las respuestas de la API. Mismo nombre que en api.js. */
 const CACHE_API = 'api-v1';
@@ -91,6 +91,7 @@ const ARCHIVOS = [
   '/js/pantallas/planDia.js',
   '/js/pantallas/planificarHueco.js',
   '/js/pantallas/privacidad.js',
+  '/js/pantallas/condiciones.js',
   '/js/pantallas/producto.js',
   '/js/pantallas/productosTemporada.js',
   '/js/pantallas/receta.js',

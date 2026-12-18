@@ -154,7 +154,7 @@ const LISTA = ['Patatas', 'Pan', 'Plátanos', 'Café'];
 async function crearCuenta(contrasena) {
   if (!contrasena) throw new Error('Falta la contraseña: node herramientas/capturasLanding.js cuenta "<contraseña>"');
   try {
-    await llamar('POST', '/api/auth/registro', { email: 'demo@prueba.test', nombre: 'Lucía', contrasena });
+    await llamar('POST', '/api/auth/registro', { email: 'demo@prueba.test', nombre: 'Lucía', contrasena, acepta: true });
   } catch (error) {
     // 409: ya existe. Entro con ella y sigo.
     if (!String(error).includes(': 409 ')) throw error;

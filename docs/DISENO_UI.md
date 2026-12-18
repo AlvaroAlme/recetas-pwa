@@ -588,6 +588,7 @@ Leyenda: `[ Botón ]` primario · `[ Botón ]°` secundario · `‹texto›` fan
 ```
 
 - **D-79:** la misma tarjeta y el mismo gorro que Entrar, con el título "¡Hola! Crea tu cuenta". Recuperar (P-27) y Contraseña nueva (P-28) usan la tarjeta sin el gorro.
+- **D-84:** la frase "Al crearla aceptas la ‹política de privacidad›" se cambia por una **casilla obligatoria** antes de "Crear cuenta": "Acepto las ‹condiciones› y la ‹privacidad›, y tengo 14 años o más" (los dos enlaces abren P-39 y P-18). Sin marcar, el error sale debajo de la casilla como los de los campos: "Marca la casilla para crear la cuenta." Maqueta y textos de P-18 y P-39 aprobados por el autor el 2026-12-18.
 
 #### P-03 · Bienvenida (primer uso) — `/bienvenida` · E-2 · ver flujo §7.6
 Desde D-56 (fase 11), **4 pasos**; el primero es "Este eres tú":
@@ -1744,6 +1745,11 @@ INVITAR                             UNIRSE
 Texto: qué datos se guardan y dónde (Neon y Render), que **las fotos de los tickets se envían a Anthropic** para leerlas y no se guardan, que **los mensajes del Ayudante** (y lo que lee de tu inventario, tus recetas y tu plan) también se envían a Anthropic y la conversación se guarda 30 días, solo la ve quien la escribe y se borra con "Nueva conversación" o al borrar la cuenta (D-51), que **los correos** (recuperar la contraseña, cambiar el email) se envían con **Resend**, que recibe tu email y el texto del correo (D-53), la cuota de IA, cómo borrar la cuenta y el contacto. Se puede abrir sin sesión. **Fase 20 (D-67):** si conectas un calendario, se guarda su dirección privada **cifrada** (nunca se enseña ni se escribe en los registros), el servidor la lee directamente de Google (como mucho cada 30 minutos, al abrir Semana) y solo se guardan los títulos de las citas que caen en la hora de la comida o de la cena, como nota de "Fuera de casa"; "Quitar el calendario" la borra.
 **D-82:** arriba del todo, antes del primer apartado, una tarjeta "Estadísticas de uso" con un interruptor (`<input type="checkbox" role="switch">`, se guarda al tocarlo, sin botón): "Contar mis visitas con Google Analytics", y debajo, tenue, "Ahora: sí" o "Ahora: no" (o "Aún no has contestado"). Al apagarlo se borran sus cookies y deja de medirse al momento. Más abajo, el apartado "Estadísticas de uso": qué se mide (las pantallas que se abren, cuánto tiempo, y si se crea la cuenta, se escanea un ticket, se escribe al Ayudante o se cocina una receta) y qué no (ni tus productos, ni tus recetas, ni lo que escribes), que Google está en EE. UU., cuánto se guarda y que solo se mide si aceptas. La frase "ni estadísticas de uso" se corrige.
 
+**D-84:** el texto completo del RGPD: quién es el responsable (Alvaro Almecija) y su contacto (`hola@stockpot.es`, en vez del perfil de GitHub), la base legal de cada uso, cuánto se guarda cada cosa, los derechos y cómo pedirlos, la reclamación ante la AEPD, las transferencias a EE. UU. (Anthropic, Resend, Google) y la edad mínima (14 años). "Dónde están" pasa del servidor de Render al de clouding.io en España. Enlace a P-39 al final.
+
+#### P-39 · Condiciones — `/condiciones` · E-3 (D-84)
+Pública y sin llamadas a la API, como P-18. Arriba, el **aviso legal**: quién está detrás (Alvaro Almecija, proyecto personal y gratuito) y cómo contactar (`hola@stockpot.es`). Luego las **condiciones de uso**: qué es Stockpot, que es gratis y puede cambiar o cerrar, el uso razonable (cuotas de la IA), que las caducidades y las recetas de la IA son orientativas y **no tienen en cuenta alergias ni intolerancias**, la cuenta y la casa compartida, y la ley española. Enlace a P-18 al final. Se llega desde la casilla de P-02 y desde Perfil.
+
 #### P-19 · No existe — cualquier ruta desconocida · E-1/E-3
 `EstadoVacio` centrado: "Esta pantalla no existe" + `[Ir al inventario]°`. Igual para los parámetros no válidos ("Día no válido", "Este producto ya no existe").
 
@@ -1795,6 +1801,7 @@ Express devuelve `index.html` para cualquier ruta que no sea `/api/*` ni un arch
 | `/hogar/invitar`, `/hogar/unirse` | P-17 | — | `?codigo` opcional, formato del código | `/perfil/hogar` |
 | `/cuenta/borrar` | Borrar cuenta (fase 2): aviso de lo que se borra + contraseña | — | — | `/perfil/seguridad` |
 | `/privacidad` | P-18 | — | — | página anterior o `/` |
+| `/condiciones` | P-39 | — | — | página anterior o `/` |
 | `/recuperar` | P-27 | — (pública) | — | `/entrar` |
 | `/restablecer#t=…` | P-28 | — (pública) | el token (`#t=`): 43 caracteres base64url; si no, "Este enlace ya no sirve" | `/entrar` |
 | `/confirmar-email#t=…` | P-29 | — (pública) | igual que `/restablecer` | `/` |

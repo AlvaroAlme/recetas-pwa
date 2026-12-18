@@ -79,7 +79,7 @@ describe('validarProducto', () => {
 });
 
 describe('validarRegistro()', () => {
-  const buena = { email: '  Ana@Correo.COM ', nombre: ' Ana ', contrasena: 'diez letras' };
+  const buena = { email: '  Ana@Correo.COM ', nombre: ' Ana ', contrasena: 'diez letras', acepta: true };
 
   it('limpia el email (minúsculas y sin espacios) y el nombre', () => {
     assert.deepEqual(validarRegistro(buena), {
@@ -91,7 +91,14 @@ describe('validarRegistro()', () => {
   it('marca cada campo con su error', () => {
     const resultado = validarRegistro({ email: 'ana@correo', nombre: '   ', contrasena: 'corta' });
     assert.equal(resultado.ok, false);
-    assert.deepEqual(Object.keys(resultado.errores).sort(), ['contrasena', 'email', 'nombre']);
+    assert.deepEqual(Object.keys(resultado.errores).sort(), ['acepta', 'contrasena', 'email', 'nombre']);
+  });
+
+  it('sin la casilla de las condiciones no se crea (D-84): solo vale true', () => {
+    for (const acepta of [undefined, false, 'true', 1]) {
+      const resultado = validarRegistro({ ...buena, acepta });
+      assert.deepEqual(resultado, { ok: false, errores: { acepta: 'Marca la casilla para crear la cuenta.' } });
+    }
   });
 
   it('la contraseña: de 10 a 128 caracteres', () => {

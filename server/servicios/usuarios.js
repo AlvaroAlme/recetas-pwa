@@ -26,7 +26,8 @@ const HASH_FALSO = hashearContrasena(randomBytes(16).toString('hex'));
 
 /**
  * Crea la cuenta, su hogar ("Casa de Ana"), la deja como propietaria y abre
- * la sesión. Todo en UNA transacción: o se crea todo, o nada.
+ * la sesión. Todo en UNA transacción: o se crea todo, o nada. Ya ha
+ * aceptado las condiciones (la validación lo exige): guardo cuándo (D-84).
  * @param {import('../../compartido/validacion.js').DatosRegistro} datos Ya validados.
  * @returns {Promise<Entrada | null>} null si ya hay una cuenta con ese email.
  */
@@ -42,7 +43,7 @@ export async function registrar({ email, nombre, contrasena }) {
       const {
         rows: [usuario],
       } = await cliente.query(
-        'INSERT INTO usuarios (email, nombre, hash_contrasena) VALUES ($1, $2, $3) RETURNING id, email, nombre, avatar_semilla',
+        'INSERT INTO usuarios (email, nombre, hash_contrasena, condiciones_aceptadas_en) VALUES ($1, $2, $3, now()) RETURNING id, email, nombre, avatar_semilla',
         [email, nombre, hash]
       );
       const {

@@ -269,7 +269,9 @@ function errorDeEmail(email) {
  */
 
 /**
- * Comprueba el formulario de "Crear cuenta" (P-02).
+ * Comprueba el formulario de "Crear cuenta" (P-02). Desde D-84 también la
+ * casilla de las condiciones: `acepta` tiene que ser `true` (no vale "sí"
+ * ni 1). No va en los datos: si ha pasado, es que se ha aceptado.
  * @param {unknown} entrada
  * @returns {{ ok: true, datos: DatosRegistro } | { ok: false, errores: Record<string, string> }}
  */
@@ -297,6 +299,8 @@ export function validarRegistro(entrada) {
   } else if (contrasena.length > MAX_LONGITUD_CONTRASENA) {
     errores.contrasena = `La contraseña puede tener como mucho ${MAX_LONGITUD_CONTRASENA} caracteres.`;
   }
+
+  if (entrada.acepta !== true) errores.acepta = 'Marca la casilla para crear la cuenta.';
 
   if (Object.keys(errores).length > 0) return { ok: false, errores };
   return { ok: true, datos: { email, nombre, contrasena } };

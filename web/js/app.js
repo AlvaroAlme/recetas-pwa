@@ -50,6 +50,7 @@ const pantallaPerfilSeguridad = perezosa(() => import('./pantallas/perfilSegurid
 const pantallaPlanDia = perezosa(() => import('./pantallas/planDia.js'), 'pantallaPlanDia');
 const pantallaPlanificarHueco = perezosa(() => import('./pantallas/planificarHueco.js'), 'pantallaPlanificarHueco');
 const pantallaPrivacidad = perezosa(() => import('./pantallas/privacidad.js'), 'pantallaPrivacidad');
+const pantallaCondiciones = perezosa(() => import('./pantallas/condiciones.js'), 'pantallaCondiciones');
 const pantallaProducto = perezosa(() => import('./pantallas/producto.js'), 'pantallaProducto');
 const pantallaProductosTemporada = perezosa(() => import('./pantallas/productosTemporada.js'), 'pantallaProductosTemporada');
 const pantallaReceta = perezosa(() => import('./pantallas/receta.js'), 'pantallaReceta');
@@ -100,6 +101,7 @@ iniciarRouter({
     { patron: '/entrar', publica: true, pantalla: pantallaEntrar },
     { patron: '/registro', publica: true, pantalla: pantallaRegistro },
     { patron: '/privacidad', publica: true, pantalla: pantallaPrivacidad },
+    { patron: '/condiciones', publica: true, pantalla: pantallaCondiciones },
     // "¿Has olvidado la contraseña?" (D-53). /restablecer la abre el enlace del correo.
     { patron: '/recuperar', publica: true, pantalla: pantallaRecuperar },
     { patron: '/restablecer', publica: true, pantalla: pantallaRestablecer },

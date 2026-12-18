@@ -59,7 +59,8 @@ export function pantallaPerfil() {
           titulo: 'Inteligencia artificial',
           tono: null, subtitulo: `Te quedan ${quedan(cuotaIa)} tickets y ${quedan(cuotaChat)} mensajes hoy`,
         }),
-        crearFila({ href: '/privacidad', titulo: 'Privacidad', tono: null, subtitulo: 'Qué datos guardamos y dónde' })
+        crearFila({ href: '/privacidad', titulo: 'Privacidad', tono: null, subtitulo: 'Qué datos guardamos y dónde' }),
+        crearFila({ href: '/condiciones', titulo: 'Condiciones', tono: null, subtitulo: 'Lo que aceptaste al crear la cuenta' })
       );
       const todo = el('div', { class: 'perfil' }, cabecera, apartados, crearVersion());
       mirarAlToque(avatar, todo);

@@ -2893,11 +2893,44 @@ Esta fase la deja lista para gente de fuera, sin funciones nuevas.
   remitente de los correos se decide aquí); 3 el dominio en el código
   (`APP_ORIGEN`, la redirección desde `onrender.com` y lo que nombra la
   dirección vieja); con D-80, los pasos 2 y 3 llevan además el servidor
-  propio (ver su bloque); 4 textos legales y la casilla del registro; 5
-  confirmar el email y el tope de IA (`017_…`, con pruebas; la `016` es de
-  las dietas, D-79); 6 alertas de
+  propio (ver su bloque); 4 textos legales y la casilla del registro
+  (D-84, con la migración `017`); 5
+  confirmar el email y el tope de IA (`018_…`, con pruebas; la `016` es de
+  las dietas, D-79, y la `017` de la casilla, D-84); 6 alertas de
   cron-job.org, la ventana de Neon, `npm audit` y repaso de seguridad; 7
   `sw.js`, desplegar, iPhone y axe; 8 la beta.
+
+- **Paso 4, preguntas contestadas por el autor el 2026-12-18 (D-84):**
+  1. **Contacto: `hola@stockpot.es` ya, en la beta** (cambia lo decidido el
+     2026-12-11): el autor contrata ahora el Alojamiento Mini de DonDominio
+     y crea el alias hacia su buzón, con guía. Hacen falta los `MX` de
+     DonDominio; el SPF `-all` y el DMARC `reject` se quedan (`hola@` solo
+     recibe; se contesta desde el buzón del autor).
+  2. **Responsable: Alvaro Almecija**, como persona, con `hola@stockpot.es`.
+  3. **La casilla, obligatoria y con fecha:** "Acepto las condiciones y la
+     privacidad, y tengo 14 años o más"; el servidor rechaza el registro
+     sin ella y guarda cuándo se aceptó (`condiciones_aceptadas_en`,
+     migración `017`; la de confirmar el email pasa a `018`). Las cuentas
+     que ya existen cuentan como aceptadas en la migración.
+  4. **Dos páginas:** `/privacidad` (completa) y `/condiciones` (las
+     condiciones de uso, con el aviso legal arriba: quién es el
+     responsable y cómo contactarle), enlazadas entre sí, desde el
+     registro y desde Perfil.
+- **Paso 4, escrito por Claude el 2026-12-18 (`app-v90`), sin desplegar:**
+  la maqueta y los textos, aprobados por el autor el mismo día. La
+  migración `017_condiciones.sql` (la columna, `now()` para las cuentas
+  que ya había y luego `NOT NULL`); `validarRegistro()` exige
+  `acepta === true` (error en `campos.acepta`) y `registrar()` guarda
+  `now()`. La casilla en `registro.js` es un `.campo` más:
+  `ponerErrorCampo()` ahora también encuentra `.casilla__entrada`. P-39
+  en `pantallas/condiciones.js`, que reutiliza `apartado()` y el correo
+  de `privacidad.js`; la fila "Condiciones" en Perfil. Probado: 376
+  pruebas, la migración en desarrollo (las 5 cuentas con fecha), el 400
+  sin casilla, el alta con ella (y la cuenta de prueba borrada) y axe 0 en
+  `/registro`, `/condiciones` y `/privacidad` a 375 px, en claro y oscuro.
+  **Falta:** que el autor cree `hola@` (Alojamiento Mini y la redirección)
+  antes de desplegar, porque las páginas ya lo nombran, y probarlo en el
+  iPhone.
 
 **Hecho cuando:**
 - la app se abre en el dominio nuevo y la dirección vieja lleva a él;
@@ -3395,6 +3428,7 @@ en el iPhone.
 | D-80 | 2026-12-09 | Servidor propio con IP exclusiva (dentro de la fase 26; sustituye a D-07 en el alojamiento y amplía D-78) | **Un VPS en clouding.io** (Ubuntu 24.04, España) con la app como servicio de systemd detrás de **Caddy** (HTTPS automático, HTTP/3, HSTS, streaming del chat). Todo como código en `infra/` (provisionado, DNS y comprobación, idempotentes); despliegue con **GitHub Actions** a `releases/<sha>` y enlace `current`, con rollback que no cruza migraciones; DNS de Cloudflare en "solo DNS" con CAA para Let's Encrypt. Neon, Resend y Anthropic no cambian. Secretos solo en Bitwarden, `/etc/stockpot/env` y los secretos de GitHub. Se hace junto con el dominio para cambiar de origen una vez. Quedan 4 preguntas para el paso 1 (§10) | Durante los partidos, las operadoras españolas bloquean IPs de Cloudflare por orden de LaLiga, y Render sale por Cloudflare (comprobado el 2026-12-09): la app no carga. Un dominio en Render no lo evita. Plan traído por el autor (pensado para una web estática) y ajustado por Claude a una app Node con base de datos externa, avisos y cron. |
 | D-81 | 2026-12-11 | Dominio y DNS sin Cloudflare (cambia D-78 en el dominio y `hola@`, y el paso 5 de D-80) | **`stockpot.es`** (`stockpot.app` es de otra persona) en un **registrador español con su propio DNS**: los registros (A/AAAA a `187.33.147.73`, `www`, CAA para Let's Encrypt) a mano en su panel, sin `infra/dns.sh` ni token; `hola@stockpot.es` con la redirección de correo del registrador. `alvaroalme.dev` y `correo.alvaroalme.dev` (Resend) siguen en Cloudflare | Con Cloudflare solo como DNS, la web ya no pasa por su proxy, pero un bloqueo amplio de LaLiga podría pillar también sus servidores DNS. Sin Cloudflare desaparece ese riesgo y sobra un script (son 3 o 4 registros que no cambian). Cloudflare no vende `.es`. Elegido por el autor entre `stockpot.es` y `getstockpot.app`. |
 | D-82 | 2026-12-11 | Analítica con Google Analytics 4 (propia; amplía SEC-04 y P-18) | **GA4 con Consent Mode v2 básico:** no se carga nada de Google hasta "Aceptar"; **ventana con velo** (como D-57) con la cara del gorro, "Rechazar" igual de visible y "Más información"; la decisión, en el dispositivo (24 meses). Se cambia con un **interruptor arriba de `/privacidad`**. **También la landing.** `page_view` a mano en cada pantalla con el patrón de la ruta y el nombre fijo de la pantalla; eventos `sign_up`, `login`, `ticket_escaneado`, `mensaje_ayudante` y `receta_cocinada`, y `modo_app` (instalada o navegador). Sin `user_id`, Signals ni publicidad. **ID de medición en el código** (es público). **Solo en `stockpot.es`.** La CSP se abre solo a lo que pide GA sin publicidad, sin nada en línea | El autor quiere ver usuarios en tiempo real, el tiempo medio y las pantallas en las que más tiempo se pasa, y eligió GA4 frente a métricas propias y Umami porque saberlo usar le ayudará a encontrar trabajo (sesión de D-80). La AEPD trata las cookies de GA como no esenciales: sin consentimiento previo no se carga. Elegido por el autor viendo la maqueta (2026-12-11): la ventana con el gorro entre una tarjeta abajo y el gorro asomando. La landing da el embudo de quien llega a quien crea la cuenta. Medir por patrón de ruta y no por la URL no manda a Google ni ids ni lo que se busca. |
+| D-84 | 2026-12-18 | Textos legales y la casilla del registro (fase 26, paso 4; amplía D-78 y cambia lo decidido el 2026-12-11 sobre `hola@`) | **`hola@stockpot.es` desde la beta** (Alojamiento Mini de DonDominio, alias al buzón del autor; con sus `MX`, el SPF `-all` y el DMARC `reject` se quedan). **Responsable: Alvaro Almecija.** **Dos páginas:** `/privacidad` completa (responsable y contacto, base legal de cada uso, cuánto se guarda, derechos y reclamación ante la AEPD, transferencias a EE. UU., 14 años) y `/condiciones` (aviso legal arriba y condiciones de uso: sin garantías, caducidades y recetas de la IA orientativas y sin tener en cuenta alergias). **Casilla obligatoria** al crear la cuenta, comprobada en el servidor y con su fecha en `condiciones_aceptadas_en` (migración `017`); las cuentas de antes, aceptadas | Elección del autor (2026-12-18). Un perfil de GitHub no vale como canal para ejercer los derechos: hace falta un email. Guardar la fecha prueba que se aceptó y deja volver a preguntar si cambian los textos. El aviso legal es corto (quién y cómo contactar) y cabe arriba de las condiciones. |
 | D-83 | 2026-12-12 | LCP de la landing por debajo de 2,5 s sin cambiar cómo se ve (§10, "LCP de la landing") | **A.** Las capas de la cocina se piden cuando la portada ya está pintada (`data-src` y `pedirCapas()` en `landing.js`). **B.** Las 38 pantallas se descargan al abrirlas (`perezosa()` e `import()` en `app.js`); el SW las sigue precacheando todas. **C.** Portada del móvil de 1536 px a calidad 80 (`srcset` con la de 2048 y `sizes="105vw"`) | El LCP era de 8,4 s: 1,2 MB de imágenes pedidas a la vez y unos 95 módulos de JS antes de pintar nada. Con las tres, 2,4 s medidos (solo A, 4,2 s; A y B, 3,3 s). Un `preload` no servía: el `<img>` lo crea el JS. Sin bundler (D-52): `import()` es del navegador. "105vw" porque la cocina sale algo más ancha que la pantalla y con "100vw" Chrome tomaba la portada por ampliada y el LCP pasaba a la capa de debajo |
 
 ### 11.2 Propuestas (aceptadas el 2026-10-19 como D-16 a D-26; P-12 pasa a la fase B)

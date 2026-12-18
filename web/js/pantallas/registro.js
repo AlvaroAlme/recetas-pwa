@@ -36,11 +36,30 @@ export function pantallaRegistro({ consulta }) {
     // new-password: el llavero de iCloud (o Bitwarden) ofrece una contraseña segura.
     atributos: { type: 'password', autocomplete: 'new-password' },
   });
+  // La casilla de las condiciones (D-84). Va en un .campo con su
+  // .campo__error para que ponerErrorCampo() le ponga el error como a los demás.
+  const casillaAcepta = el('input', { class: 'casilla__entrada', type: 'checkbox', name: 'acepta' });
+  const acepta = el(
+    'div',
+    { class: 'campo' },
+    el(
+      'label',
+      { class: 'casilla' },
+      casillaAcepta,
+      el(
+        'span',
+        { class: 'casilla__textos' },
+        el('span', {}, 'Acepto las ', el('a', { href: '/condiciones' }, 'condiciones'), ' y la ', el('a', { href: '/privacidad' }, 'privacidad'), ', y tengo 14 años o más')
+      )
+    ),
+    el('p', { class: 'campo__error', id: 'acepta-error', hidden: true })
+  );
   const boton = el('button', { class: 'boton boton--primario', type: 'submit', 'data-escribe': true }, 'Crear cuenta');
   const CAMPOS = [
     ['nombre', nombre],
     ['email', email],
     ['contrasena', contrasena],
+    ['acepta', acepta],
   ];
   let enviando = false;
 
@@ -54,7 +73,7 @@ export function pantallaRegistro({ consulta }) {
       ponerErrorCampo(campo, errores[clave]);
       if (errores[clave] && !primero) primero = campo;
     }
-    primero?.querySelector('.campo__entrada').focus();
+    primero?.querySelector('input').focus();
   }
 
   /** @param {SubmitEvent} evento */
@@ -67,6 +86,7 @@ export function pantallaRegistro({ consulta }) {
       nombre: leerCampo(nombre),
       email: leerCampo(email),
       contrasena: leerCampo(contrasena),
+      acepta: casillaAcepta.checked,
     });
     mostrarErrores(resultado.ok ? {} : resultado.errores);
     if (!resultado.ok) return;
@@ -74,7 +94,7 @@ export function pantallaRegistro({ consulta }) {
     enviando = true;
     ponerCargando(boton, true, 'Creando cuenta…');
     try {
-      const { hogar } = await api.post('/auth/registro', resultado.datos);
+      const { hogar } = await api.post('/auth/registro', { ...resultado.datos, acepta: true });
       contarEvento('sign_up', { method: 'email' });
       // Si venías de un enlace (?volver=/hogar/unirse…), te llevo allí; si
       // no, a la Bienvenida, que ya saluda y enseña tu casa (§7.6). Ojo:
@@ -119,7 +139,7 @@ export function pantallaRegistro({ consulta }) {
             nombre,
             email,
             contrasena,
-            el('p', { class: 'tono--tenue' }, 'Al crearla aceptas la ', el('a', { href: '/privacidad' }, 'política de privacidad'), '.'),
+            acepta,
             boton
           ),
         ],

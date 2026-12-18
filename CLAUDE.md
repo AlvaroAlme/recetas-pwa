@@ -38,7 +38,7 @@ Proyecto de portfolio de un estudiante de DAW.
 - `npm run dev`: servidor con recarga en http://localhost:3000
 - `npm start`: servidor sin recarga
 - `npm run migrar`: aplica las migraciones (`npm run dev` también migra al arrancar)
-- `npm test`: las pruebas de `node:test` (375 el 2026-12-12)
+- `npm test`: las pruebas de `node:test` (376 el 2026-12-18)
 - `npm run fotos`: pasa `fotos-originales/*.jpg` a WebP en `web/img/temporada/` (sharp)
 - Primera vez en un equipo: `npm install` y copiar `.env.ejemplo` a `.env`
 
@@ -137,6 +137,14 @@ redirigir hasta el 2027-01-10. Paso 8 hecho (2026-12-11): el runbook
 `docs/servidor.md` (todo lo del servidor: desplegar, volver, rehacerlo,
 rotar claves). **Queda de D-80:** probar la app con datos móviles durante
 un partido y medir que `req.ip` es la IP real.
+
+**Textos legales (D-84, fase 26 paso 4): escrito el 2026-12-18, sin
+desplegar** (`app-v90`, migración 017): casilla obligatoria en el registro
+("Acepto las condiciones y la privacidad, y tengo 14 años o más", con
+`condiciones_aceptadas_en`), `/privacidad` completa (RGPD) y `/condiciones`
+(P-39, con el aviso legal), con `hola@stockpot.es`. **Antes de desplegar:**
+el autor contrata el Alojamiento Mini y crea `hola@`; luego, comprobar los
+`MX` y que A, CAA, SPF y DMARC siguen.
 
 **LCP de la landing (D-83): escrito el 2026-12-12, sin aprobar**
 (`app-v88`): las capas de la cocina después de la portada (`data-src`),

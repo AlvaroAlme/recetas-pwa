@@ -394,7 +394,8 @@ export function ponerErrorCampo(campo, mensaje) {
   error.replaceChildren(...(mensaje ? conMarca(`✗ ${mensaje}`) : []));
   error.hidden = !mensaje;
 
-  const entrada = campo.querySelector('.campo__entrada');
+  // La casilla de las condiciones (D-84) también es un campo, con su error.
+  const entrada = campo.querySelector('.campo__entrada, .casilla__entrada');
   if (!entrada) return; // los selectores ya apuntan siempre a su error
   const ayuda = campo.querySelector('.campo__ayuda');
   if (ayuda) ayuda.hidden = Boolean(mensaje);
