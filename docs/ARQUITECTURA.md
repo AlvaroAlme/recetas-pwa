@@ -2932,7 +2932,9 @@ Esta fase la deja lista para gente de fuera, sin funciones nuevas.
   redirección (sin buzón) al correo del autor; le llega el de prueba. `MX`
   a `mx01.dondominio.com`; A, `www`, CAA, SPF `-all` y DMARC `reject`
   siguen igual (se contesta desde el correo del autor, nunca como
-  `hola@`). **Falta:** desplegar y probarlo en el iPhone.
+  `hola@`). Desplegado el 2026-12-18 (`a0efbe6`, `app-v90`, migración
+  `017` aplicada al arrancar) y **aprobado por el autor en el iPhone** el
+  mismo día: paso 4 hecho.
 
 **Hecho cuando:**
 - la app se abre en el dominio nuevo y la dirección vieja lleva a él;

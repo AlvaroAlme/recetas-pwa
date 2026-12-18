@@ -138,15 +138,15 @@ redirigir hasta el 2027-01-10. Paso 8 hecho (2026-12-11): el runbook
 rotar claves). **Queda de D-80:** probar la app con datos móviles durante
 un partido y medir que `req.ip` es la IP real.
 
-**Textos legales (D-84, fase 26 paso 4): escrito el 2026-12-18, sin
-desplegar** (`app-v90`, migración 017): casilla obligatoria en el registro
+**Textos legales (D-84, fase 26 paso 4): aprobados** el 2026-12-18 en el
+iPhone (`app-v90`, `a0efbe6`, migración 017): casilla obligatoria en el registro
 ("Acepto las condiciones y la privacidad, y tengo 14 años o más", con
 `condiciones_aceptadas_en`), `/privacidad` completa (RGPD) y `/condiciones`
 (P-39, con el aviso legal), con `hola@stockpot.es`, que ya funciona
 (2026-12-18: Alojamiento Mini de DonDominio con una redirección al correo
 del autor; `MX` a `mx01.dondominio.com`; se contesta desde su correo, nunca
-como `hola@`, por el SPF `-all`). **Siguiente:** desplegar y probarlo en el
-iPhone.
+como `hola@`, por el SPF `-all`). **Siguiente:** el paso 5 de la fase 26
+(confirmar el email antes de entrar y el tope global de IA; migración `018`).
 
 **LCP de la landing (D-83): escrito el 2026-12-12, sin aprobar**
 (`app-v88`): las capas de la cocina después de la portada (`data-src`),
