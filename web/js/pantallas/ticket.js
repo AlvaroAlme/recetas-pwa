@@ -141,6 +141,8 @@ export function pantallaTicket() {
    * @param {Error} error Un ErrorArchivo (antes de enviar) o un ErrorApi (del servidor).
    */
   function crearAvisoError(error) {
+    // El tope de toda la app (D-85) no es un fallo de este ticket: aviso amarillo, sin "No se ha podido leer".
+    if (error.codigo === 'TOPE_IA') return crearAviso({ tipo: 'aviso', mensaje: error.message });
     const puedeReintentar = !(error instanceof ErrorArchivo) && error.reintentable && preparado;
     return crearAviso({
       mensaje: `No se ha podido leer el ticket. ${error.message}`,

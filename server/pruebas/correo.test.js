@@ -8,7 +8,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { validarCambioEmail, validarContrasenaNueva, validarEmail } from '../../compartido/validacion.js';
 import { crearToken, esFormatoToken, hashDeToken, MINUTOS_ENLACE, urlDeEnlace } from '../servicios/enlaces.js';
-import { correoAvisoCambioEmail, correoConfirmarEmail, correoRecuperar, escaparHtml } from '../servicios/mensajesCorreo.js';
+import { correoAvisoCambioEmail, correoConfirmarAlta, correoConfirmarEmail, correoRecuperar, escaparHtml } from '../servicios/mensajesCorreo.js';
 import { leerCambioEmail, leerOlvide, leerRestablecer, leerToken } from '../validacion/auth.js';
 import { cuerpoResend, enviarConResend, esDireccionDePrueba, URL_RESEND } from '../servicios/resend.js';
 
@@ -44,8 +44,8 @@ describe('enlaces: token, hash y URL', () => {
     assert.equal(url.hash, `#t=${token}`);
   });
 
-  it('recuperar caduca en 30 minutos y confirmar el email en 24 horas', () => {
-    assert.deepEqual(MINUTOS_ENLACE, { recuperar: 30, email: 1440 });
+  it('recuperar caduca en 30 minutos; confirmar el email (el nuevo y el del alta), en 24 horas', () => {
+    assert.deepEqual(MINUTOS_ENLACE, { recuperar: 30, email: 1440, confirmar: 1440 });
   });
 });
 
@@ -81,6 +81,15 @@ describe('textos de los correos', () => {
     assert.ok(aviso.texto.includes('nueva@prueba.test'));
     assert.ok(!aviso.html.includes('href='));
     assert.ok(!aviso.texto.includes('http'));
+  });
+
+  it('crear cuenta (D-85): el enlace a su email, en el texto y en el HTML, y ningún otro', () => {
+    const correo = correoConfirmarAlta({ nombre: 'Ana', email: 'ana@prueba.test', url });
+    assert.equal(correo.para, 'ana@prueba.test');
+    assert.ok(correo.texto.includes(url));
+    assert.ok(correo.texto.includes('24 horas'));
+    const enlaces = [...correo.html.matchAll(/href="([^"]*)"/g)].map(([, href]) => href);
+    assert.deepEqual(enlaces, [url]);
   });
 });
 

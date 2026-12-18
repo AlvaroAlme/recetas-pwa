@@ -7,6 +7,7 @@
  */
 import { validarLogin } from '/compartido/validacion.js';
 import { api, mensajeDeError } from '../api.js';
+import { crearBotonReenviar } from '../componentes/reenviarEnlace.js';
 import { crearTarjetaAcceso } from '../componentes/tarjetaAcceso.js';
 import { crearAviso, crearCampo, leerCampo, ponerCargando, ponerErrorCampo } from '../componentes/ui/index.js';
 import { el } from '../dom.js';
@@ -80,6 +81,18 @@ export function pantallaEntrar({ consulta }) {
     } catch (error) {
       enviando = false;
       ponerCargando(boton, false);
+      // D-85: la contraseña es buena, pero aún no ha confirmado el email.
+      if (error.codigo === 'EMAIL_SIN_CONFIRMAR') {
+        const correo = resultado.datos.email;
+        aviso.replaceChildren(
+          crearAviso({
+            tipo: 'aviso',
+            mensaje: `Aún no has confirmado tu email. Pulsa el enlace que te envié a ${correo} (mira también en Spam).`,
+            accion: crearBotonReenviar({ email: () => correo, zona: aviso, ajustado: true }),
+          })
+        );
+        return;
+      }
       // 401 ("Email o contraseña incorrectos.") y 429 ("Demasiados intentos…")
       // traen ya el mensaje para la persona.
       const mensaje =

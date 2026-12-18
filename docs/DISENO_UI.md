@@ -589,6 +589,7 @@ Leyenda: `[ Botón ]` primario · `[ Botón ]°` secundario · `‹texto›` fan
 
 - **D-79:** la misma tarjeta y el mismo gorro que Entrar, con el título "¡Hola! Crea tu cuenta". Recuperar (P-27) y Contraseña nueva (P-28) usan la tarjeta sin el gorro.
 - **D-84:** la frase "Al crearla aceptas la ‹política de privacidad›" se cambia por una **casilla obligatoria** antes de "Crear cuenta": "Acepto las ‹condiciones› y la ‹privacidad›, y tengo 14 años o más" (los dos enlaces abren P-39 y P-18). Sin marcar, el error sale debajo de la casilla como los de los campos: "Marca la casilla para crear la cuenta." Maqueta y textos de P-18 y P-39 aprobados por el autor el 2026-12-18.
+- **D-85:** crear la cuenta ya no entra: la misma tarjeta pasa a "Mira tu correo", con el email al que ha ido el enlace, "Reenviar el enlace" y "Entrar" (y "¿Te has equivocado de email? Crea la cuenta otra vez"). Entrar sin confirmar: aviso amarillo con "Reenviar el enlace". P-29 con el enlace del alta: "✓ Email confirmado. Ya puedes entrar." y `[Entrar]`. El tope global: aviso amarillo donde sale el de la cuota. Arreglo de paso: `.acceso a:not(.boton)` (los botones-enlace de las pantallas de acceso salían sin texto). Maqueta aprobada por el autor el 2026-12-18.
 
 #### P-03 · Bienvenida (primer uso) — `/bienvenida` · E-2 · ver flujo §7.6
 Desde D-56 (fase 11), **4 pasos**; el primero es "Este eres tú":

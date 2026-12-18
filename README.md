@@ -79,6 +79,7 @@ cp .env.ejemplo .env
 |---|---|
 | `DATABASE_URL` | La cadena de conexión de Neon. |
 | `APP_ORIGEN` | `http://localhost:3000` en desarrollo. |
+| `TOPE_IA_DIARIO` | Opcional: usos de IA (tickets y mensajes) al día para toda la app (D-85). Si no está, 200. |
 | `REDIRIGIR_A` | Opcional, solo en el servidor viejo (Render) tras la mudanza: el origen nuevo, al que lo redirige todo con un 301. |
 | `VAPID_PUBLICA`, `VAPID_PRIVADA` | Genera el par con `npx web-push generate-vapid-keys`. |
 | `VAPID_SUJETO` | Un contacto `https://` (la URL de la app) o `mailto:`. |

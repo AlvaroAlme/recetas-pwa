@@ -11,6 +11,7 @@ import * as lista from './lista.js';
 import * as operaciones from './operaciones.js';
 import * as plan from './plan.js';
 import * as recuperacion from './recuperacion.js';
+import * as usuarios from './usuarios.js';
 
 /** Días que guardo la cuota de cada día: luego no la mira nadie. */
 const DIAS_USO_IA = 30;
@@ -22,7 +23,8 @@ const DIAS_USO_IA = 30;
  * - los huecos del cuadrante de hace más de un año y los avisos del plan
  *   enviados hace más de 7 días (plan);
  * - las conversaciones del chat sin mensajes desde hace más de 30 días;
- * - la cuota de IA de hace más de 30 días;
+ * - la cuota de IA (la de cada persona y la de toda la app) de hace más de 30 días;
+ * - las cuentas sin confirmar de hace más de 7 días, con su casa (D-85);
  * - los enlaces por correo caducados hace más de 7 días (D-53);
  * - las líneas de la lista de la compra tachadas hace más de 7 días (D-54).
  */
@@ -31,6 +33,8 @@ export async function limpiar() {
   await plan.borrarAntiguos();
   await conversaciones.borrarAntiguas();
   await pool.query('DELETE FROM uso_ia WHERE fecha < current_date - $1::int', [DIAS_USO_IA]);
+  await pool.query('DELETE FROM uso_ia_global WHERE fecha < current_date - $1::int', [DIAS_USO_IA]);
+  await usuarios.borrarSinConfirmar();
   await recuperacion.borrarAntiguos();
   await lista.borrarAntiguas();
 }

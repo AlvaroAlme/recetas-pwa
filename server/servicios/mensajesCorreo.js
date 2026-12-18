@@ -86,6 +86,25 @@ export function correoConfirmarEmail({ nombre, emailNuevo, url }) {
 }
 
 /**
+ * Crear cuenta (D-85): el enlace para confirmar el email antes de entrar.
+ * @param {{ nombre: string, email: string, url: string }} datos
+ * @returns {Correo}
+ */
+export function correoConfirmarAlta({ nombre, email, url }) {
+  const intro = [`Hola, ${nombre}:`, 'Gracias por crear tu cuenta de Stockpot. Confirma tu email para poder entrar.'];
+  const despues = [
+    'Después, entra con tu email y tu contraseña. Si instalaste Stockpot en tu móvil, entra desde la app.',
+    'El enlace caduca en 24 horas y solo sirve una vez. Si no has sido tú, no hagas nada: la cuenta se borrará sola en unos días.',
+  ];
+  return {
+    para: email,
+    asunto: 'Confirma tu email de Stockpot',
+    texto: [...intro, `Abre este enlace:\n${url}`, ...despues, 'Stockpot'].join('\n\n'),
+    html: crearHtml(intro, { url, texto: 'Confirmar mi email' }, despues),
+  };
+}
+
+/**
  * "Cambiar email": el aviso al email ACTUAL. Sin enlaces: si alguien te ha
  * quitado la sesión, lo que tienes que hacer es entrar tú en la app.
  * @param {{ nombre: string, email: string, emailNuevo: string }} datos

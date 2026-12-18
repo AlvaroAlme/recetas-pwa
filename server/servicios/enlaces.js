@@ -9,8 +9,8 @@
  */
 import { createHash, randomBytes } from 'node:crypto';
 
-/** Cuánto vale cada tipo de enlace, en minutos (D-53). */
-export const MINUTOS_ENLACE = Object.freeze({ recuperar: 30, email: 24 * 60 });
+/** Cuánto vale cada tipo de enlace, en minutos (D-53; 'confirmar', el del alta, D-85). */
+export const MINUTOS_ENLACE = Object.freeze({ recuperar: 30, email: 24 * 60, confirmar: 24 * 60 });
 
 /** 32 bytes en base64url son siempre 43 caracteres de A-Z, a-z, 0-9, - y _. */
 const FORMATO_TOKEN = /^[A-Za-z0-9_-]{43}$/;

@@ -131,6 +131,20 @@ export const limiteOlvideEmail = crearLimite({
   mensaje: 'Has pedido demasiados enlaces. Espera un rato.',
 });
 
+/** "Reenviar el enlace" para confirmar el email (D-85): como Olvidé, con sus propios contadores. */
+export const limiteReenviarIp = crearLimite({
+  maximo: 5,
+  ventanaMs: UNA_HORA,
+  clave: porIp,
+  mensaje: 'Has pedido demasiados enlaces. Espera un rato.',
+});
+export const limiteReenviarEmail = crearLimite({
+  maximo: 3,
+  ventanaMs: UNA_HORA,
+  clave: emailDelLogin,
+  mensaje: 'Has pedido demasiados enlaces. Espera un rato.',
+});
+
 /** Usar un enlace del correo (restablecer, confirmar el email): 10 cada 15 minutos por IP. */
 export const limiteEnlaces = crearLimite({ maximo: 10, ventanaMs: QUINCE_MINUTOS, clave: porIp });
 

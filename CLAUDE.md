@@ -38,7 +38,7 @@ Proyecto de portfolio de un estudiante de DAW.
 - `npm run dev`: servidor con recarga en http://localhost:3000
 - `npm start`: servidor sin recarga
 - `npm run migrar`: aplica las migraciones (`npm run dev` también migra al arrancar)
-- `npm test`: las pruebas de `node:test` (376 el 2026-12-18)
+- `npm test`: las pruebas de `node:test` (377 el 2026-12-18)
 - `npm run fotos`: pasa `fotos-originales/*.jpg` a WebP en `web/img/temporada/` (sharp)
 - Primera vez en un equipo: `npm install` y copiar `.env.ejemplo` a `.env`
 
@@ -146,7 +146,11 @@ iPhone (`app-v90`, `a0efbe6`, migración 017): casilla obligatoria en el registr
 (2026-12-18: Alojamiento Mini de DonDominio con una redirección al correo
 del autor; `MX` a `mx01.dondominio.com`; se contesta desde su correo, nunca
 como `hola@`, por el SPF `-all`). **Siguiente:** el paso 5 de la fase 26
-(confirmar el email antes de entrar y el tope global de IA; migración `018`).
+(confirmar el email antes de entrar y el tope global de IA; migración `018`):
+escrito el 2026-12-18 (D-85, `app-v91`), sin desplegar. Crear la cuenta ya
+no entra ("Mira tu correo"); el enlace confirma y pide entrar; las cuentas
+sin confirmar se borran a los 7 días; `TOPE_IA_DIARIO` (200 si falta) con
+`uso_ia_global`. **Siguiente:** desplegarlo y probarlo en el iPhone.
 
 **LCP de la landing (D-83): escrito el 2026-12-12, sin aprobar**
 (`app-v88`): las capas de la cocina después de la portada (`data-src`),

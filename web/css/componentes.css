@@ -1407,7 +1407,9 @@ input:focus-visible + .chip {
   height: auto;
   pointer-events: none;
 }
-.acceso a {
+/* Los enlaces de texto; los que son botones llevan sus colores (sin el
+   :not, el botón principal salía con la letra del color de su fondo). */
+.acceso a:not(.boton) {
   color: var(--color-primario-texto);
   font-weight: var(--peso-fuerte);
   text-underline-offset: 0.2em;

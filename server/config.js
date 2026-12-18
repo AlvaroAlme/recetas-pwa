@@ -100,6 +100,17 @@ if (process.env.REDIRIGIR_A?.trim()) {
 }
 
 /**
+ * Cuántos usos de IA (tickets y mensajes del Ayudante juntos) caben en un día
+ * para toda la app (D-78 y D-85). Es opcional: si no viene, 200. Para
+ * cambiarlo, se pone en /etc/stockpot/env y se reinicia el servicio.
+ * @type {number}
+ */
+const topeIaDiario = Number(process.env.TOPE_IA_DIARIO?.trim() || 200);
+if (!Number.isInteger(topeIaDiario) || topeIaDiario < 1) {
+  throw new Error('TOPE_IA_DIARIO debe ser un número entero mayor que 0 (ej. 200).');
+}
+
+/**
  * Cadena de conexión a PostgreSQL (Neon). Es un SECRETO: lleva el usuario y
  * la contraseña, así que nunca la imprimo ni la pongo en un mensaje de error.
  * Solo compruebo que tiene pinta de ser una conexión de PostgreSQL.
@@ -220,6 +231,7 @@ if (entorno !== 'production' && process.env.CALENDARIO_PRUEBAS_ORIGEN?.trim()) {
  *   host: string,
  *   appOrigen: string,
  *   redirigirA: string | null,
+ *   topeIaDiario: number,
  *   baseDatos: string,
  *   vapid: Readonly<{ publica: string, privada: string, sujeto: string }>,
  *   cronSecreto: string,
@@ -237,6 +249,7 @@ export const config = Object.freeze({
   host,
   appOrigen,
   redirigirA,
+  topeIaDiario,
   baseDatos,
   vapid: Object.freeze({ publica: vapidPublica, privada: vapidPrivada, sujeto: vapidSujeto }),
   cronSecreto,

@@ -10,8 +10,8 @@ import { cerrarOtrasSesiones, crearSesion } from './sesiones.js';
 import { dejarHogar, nombreDeCasa } from './hogares.js';
 
 /**
- * Lo que devuelven el registro y el login: quién eres, tu hogar y la
- * sesión nueva (con el token para la cookie).
+ * Lo que devuelve el login: quién eres, tu hogar y la sesión nueva (con el
+ * token para la cookie). El registro ya no abre sesión (D-85).
  * @typedef {Object} Entrada
  * @property {{ id: number, email: string, nombre: string, rol: string, avatarSemilla: string }} usuario
  * @property {{ id: number, nombre: string }} hogar
@@ -25,11 +25,21 @@ import { dejarHogar, nombreDeCasa } from './hogares.js';
 const HASH_FALSO = hashearContrasena(randomBytes(16).toString('hex'));
 
 /**
- * Crea la cuenta, su hogar ("Casa de Ana"), la deja como propietaria y abre
- * la sesión. Todo en UNA transacción: o se crea todo, o nada. Ya ha
- * aceptado las condiciones (la validación lo exige): guardo cuándo (D-84).
+ * La cuenta recién creada, aún sin confirmar (D-85): a quién mandar el enlace.
+ * @typedef {{ id: number, nombre: string, email: string }} Alta
+ */
+
+/**
+ * Crea la cuenta, su hogar ("Casa de Ana") y la deja como propietaria. Todo
+ * en UNA transacción: o se crea todo, o nada. Ya ha aceptado las
+ * condiciones (la validación lo exige): guardo cuándo (D-84).
+ *
+ * No abre sesión (D-85): hasta que confirme el email no puede entrar. Si
+ * ya hay una cuenta con ese email SIN confirmar, la devuelvo tal cual (sin
+ * cambiarle nada, tampoco la contraseña) para reenviarle el enlace: si no,
+ * cualquiera podría cambiar la contraseña de una cuenta ajena pendiente.
  * @param {import('../../compartido/validacion.js').DatosRegistro} datos Ya validados.
- * @returns {Promise<Entrada | null>} null si ya hay una cuenta con ese email.
+ * @returns {Promise<Alta | null>} null si ya hay una cuenta CONFIRMADA con ese email.
  */
 export async function registrar({ email, nombre, contrasena }) {
   // El hash va FUERA de la transacción: tarda unos 300 ms y no quiero tener
@@ -54,36 +64,27 @@ export async function registrar({ email, nombre, contrasena }) {
         hogar.id,
         'propietario',
       ]);
-      const sesion = await crearSesion(cliente, usuario.id);
-
-      return {
-        usuario: {
-          id: Number(usuario.id),
-          email: usuario.email,
-          nombre: usuario.nombre,
-          rol: 'propietario',
-          avatarSemilla: usuario.avatar_semilla,
-        },
-        hogar: { id: Number(hogar.id), nombre: hogar.nombre },
-        sesion,
-      };
+      return { id: Number(usuario.id), nombre: usuario.nombre, email: usuario.email };
     });
   } catch (error) {
     // 23505 = se ha saltado un UNIQUE: ya existe una cuenta con ese email
     // (aunque dos personas se registren a la vez, solo entra una).
-    if (error.code === '23505') return null;
-    throw error;
+    if (error.code !== '23505') throw error;
+    const { rows } = await pool.query('SELECT id, nombre, email FROM usuarios WHERE email = $1 AND email_confirmado_en IS NULL', [email]);
+    return rows[0] ? { id: Number(rows[0].id), nombre: rows[0].nombre, email: rows[0].email } : null;
   }
 }
 
 /**
  * Comprueba el email y la contraseña y, si están bien, abre una sesión nueva.
+ * Si la cuenta aún no ha confirmado el email (D-85), no la abro; lo digo
+ * solo con la contraseña buena, para no contarle a nadie más si lo está.
  * @param {{ email: string, contrasena: string }} datos Ya validados (email en minúsculas).
- * @returns {Promise<Entrada | null>} null si el email no existe o la contraseña no coincide (sin decir cuál de las dos).
+ * @returns {Promise<Entrada | 'sin confirmar' | null>} null si el email no existe o la contraseña no coincide (sin decir cuál de las dos).
  */
 export async function iniciarSesion({ email, contrasena }) {
   const { rows } = await pool.query(
-    `SELECT u.id, u.email, u.nombre, u.avatar_semilla, u.hash_contrasena, m.rol, h.id AS hogar_id, h.nombre AS hogar_nombre
+    `SELECT u.id, u.email, u.nombre, u.avatar_semilla, u.hash_contrasena, u.email_confirmado_en, m.rol, h.id AS hogar_id, h.nombre AS hogar_nombre
        FROM usuarios u
        JOIN miembros m ON m.usuario_id = u.id
        JOIN hogares h ON h.id = m.hogar_id
@@ -95,6 +96,7 @@ export async function iniciarSesion({ email, contrasena }) {
   // Compruebo SIEMPRE, exista el email o no, para tardar lo mismo.
   const correcta = await comprobarContrasena(contrasena, fila?.hash_contrasena ?? (await HASH_FALSO));
   if (!fila || !correcta) return null;
+  if (!fila.email_confirmado_en) return 'sin confirmar';
 
   const sesion = await crearSesion(pool, Number(fila.id));
   return {
@@ -126,6 +128,23 @@ export async function borrarCuenta(usuarioId, hogarId, contrasena) {
     await cliente.query('DELETE FROM usuarios WHERE id = $1', [usuarioId]);
   });
   return true;
+}
+
+/**
+ * La limpieza diaria (D-85): borro las cuentas que llevan más de 7 días sin
+ * confirmar el email, con su casa. Nunca han entrado, así que su casa solo
+ * las tiene a ellas (nadie ha podido unirse). Al borrar la casa se van sus
+ * miembros (CASCADE); luego, la cuenta.
+ */
+export async function borrarSinConfirmar() {
+  await conTransaccion(async (cliente) => {
+    await cliente.query(
+      `DELETE FROM hogares WHERE id IN (
+         SELECT m.hogar_id FROM miembros m JOIN usuarios u ON u.id = m.usuario_id
+          WHERE u.email_confirmado_en IS NULL AND u.created_at < now() - interval '7 days')`
+    );
+    await cliente.query("DELETE FROM usuarios WHERE email_confirmado_en IS NULL AND created_at < now() - interval '7 days'");
+  });
 }
 
 // ============ Perfil (fase 9, D-52) ============

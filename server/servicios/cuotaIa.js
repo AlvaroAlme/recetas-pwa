@@ -3,10 +3,22 @@
  * (SEC-02). Hay dos cuotas en la misma fila de `uso_ia`: la del ticket
  * (`llamadas`, D-15) y la del chat (`mensajes_chat`, D-51). El "hoy" de la
  * cuota es el de la zona horaria del hogar.
+ *
+ * Encima de las dos, el tope de toda la app (D-85): `uso_ia_global`, una
+ * fila por día en hora de Madrid, con tickets y mensajes juntos.
  */
 import { CUOTA_CHAT_DIARIA, CUOTA_IA_DIARIA } from '../../compartido/constantes.js';
 import { pool } from '../bd/pool.js';
+import { conTransaccion } from '../bd/transaccion.js';
+import { config } from '../config.js';
 import { ErrorApi } from '../errores.js';
+
+/** Lo que se dice al llegar al tope de toda la app (D-85). */
+export const MENSAJE_TOPE_IA =
+  'La IA de Stockpot ha llegado hoy a su límite para toda la app. Mañana vuelve a funcionar; lo demás sigue igual.';
+
+// "Hoy" del tope de toda la app: el de Madrid, el mismo para todos.
+const HOY_EN_MADRID = "(now() AT TIME ZONE 'Europe/Madrid')::date";
 
 // Quién tiene ahora mismo una petición de IA en marcha (ticket O chat). En
 // memoria, como la agenda (D-14): en Render hay un solo proceso.
@@ -51,8 +63,10 @@ export async function usoDeHoy(usuarioId, hogarId) {
 /**
  * Hago una tarea de IA gastando una unidad de una cuota de hoy:
  * 1. Si la persona ya tiene una en marcha, 429 (y no la cuento).
- * 2. La cuento ANTES de llamar a Claude; si no queda, 429.
- * 3. Si la tarea falla con un error reintentable, la devuelvo (D-47).
+ * 2. La cuento ANTES de llamar a Claude, en su cuota y en el tope de toda
+ *    la app, en una transacción: si no queda en alguna de las dos, 429 y
+ *    no se cuenta en ninguna (el ROLLBACK deshace la otra).
+ * 3. Si la tarea falla con un error reintentable, la devuelvo a las dos (D-47).
  * @template T
  * @param {'ticket' | 'chat'} cual
  * @param {number} usuarioId
@@ -74,26 +88,39 @@ async function conCuota(cual, usuarioId, hogarId, tarea) {
       columna === 'llamadas'
         ? `(usuario_id, fecha, llamadas) VALUES ($1, ${HOY_DEL_HOGAR}, 1)`
         : `(usuario_id, fecha, llamadas, ${columna}) VALUES ($1, ${HOY_DEL_HOGAR}, 0, 1)`;
-    const { rows } = await pool.query(
-      `INSERT INTO uso_ia ${insertar}
-       ON CONFLICT (usuario_id, fecha) DO UPDATE SET ${columna} = uso_ia.${columna} + 1
-         WHERE uso_ia.${columna} < $3
-       RETURNING to_char(fecha, 'YYYY-MM-DD') AS fecha, ${columna} AS usadas`,
-      [usuarioId, hogarId, limite]
-    );
-    if (rows.length === 0) {
-      throw new ErrorApi(429, 'CUOTA_IA', agotada);
-    }
+    const contada = await conTransaccion(async (cliente) => {
+      const { rows } = await cliente.query(
+        `INSERT INTO uso_ia ${insertar}
+         ON CONFLICT (usuario_id, fecha) DO UPDATE SET ${columna} = uso_ia.${columna} + 1
+           WHERE uso_ia.${columna} < $3
+         RETURNING to_char(fecha, 'YYYY-MM-DD') AS fecha, ${columna} AS usadas`,
+        [usuarioId, hogarId, limite]
+      );
+      if (rows.length === 0) throw new ErrorApi(429, 'CUOTA_IA', agotada);
+
+      // El tope de toda la app, con el mismo truco: 0 filas = ya no queda.
+      const { rows: global } = await cliente.query(
+        `INSERT INTO uso_ia_global (fecha, usos) VALUES (${HOY_EN_MADRID}, 1)
+         ON CONFLICT (fecha) DO UPDATE SET usos = uso_ia_global.usos + 1
+           WHERE uso_ia_global.usos < $1
+         RETURNING to_char(fecha, 'YYYY-MM-DD') AS fecha`,
+        [config.topeIaDiario]
+      );
+      if (global.length === 0) throw new ErrorApi(429, 'TOPE_IA', MENSAJE_TOPE_IA);
+
+      return { fecha: rows[0].fecha, usadas: rows[0].usadas, fechaGlobal: global[0].fecha };
+    });
 
     try {
-      return await tarea(rows[0].usadas);
+      return await tarea(contada.usadas);
     } catch (error) {
       // La devuelvo al MISMO día que la conté (por si ha pasado la medianoche).
       if (error.reintentable) {
         await pool.query(
           `UPDATE uso_ia SET ${columna} = ${columna} - 1 WHERE usuario_id = $1 AND fecha = $2 AND ${columna} > 0`,
-          [usuarioId, rows[0].fecha]
+          [usuarioId, contada.fecha]
         );
+        await pool.query('UPDATE uso_ia_global SET usos = usos - 1 WHERE fecha = $1 AND usos > 0', [contada.fechaGlobal]);
       }
       throw error;
     }

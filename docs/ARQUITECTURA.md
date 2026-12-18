@@ -545,11 +545,12 @@ Leyenda: **TX** = transacción (o todo, o nada). 🔑 = exige sesión.
 
 | Método y ruta | Cuerpo | Respuesta | Errores | Validación / TX |
 |---|---|---|---|---|
-| `POST /api/auth/registro` | `{ email, nombre, contrasena }` | 201 `{ usuario, hogar }` + cookie | 400, 409 (email existente), 429 | Email en minúsculas, ≤ 254, con formato básico; nombre de 1 a 80; contraseña de 10 a 128 (P-02). **TX:** `usuarios` + `hogares` ("Casa de {nombre}") + `miembros` (propietario) + `sesiones` |
-| `POST /api/auth/login` | `{ email, contrasena }` | 200 `{ usuario, hogar }` + cookie | 400, **401 genérico** ("Email o contraseña incorrectos"), 429 | Se calcula el hash aunque el email no exista, para no revelar qué emails existen por el tiempo de respuesta. Límite: 10 intentos / 15 min por IP y 5 por email |
+| `POST /api/auth/registro` | `{ email, nombre, contrasena, acepta: true }` | 201 `{ email }`, **sin cookie** (D-85) | 400, 409 (email de una cuenta confirmada), 429, 502 `CORREO_NO_ENVIADO` | Email en minúsculas, ≤ 254, con formato básico; nombre de 1 a 80; contraseña de 10 a 128; `acepta` exactamente `true` (P-02, D-84). **TX:** `usuarios` + `hogares` ("Casa de {nombre}") + `miembros` (propietario); luego el correo con el enlace `confirmar` (24 h). Si ya hay una cuenta con ese email **sin confirmar**, no cambia nada y solo reenvía el enlace (201 igual) |
+| `POST /api/auth/reenviar-confirmacion` | `{ email }` | 202 `{ enviado: true }` (siempre) | 400, 429, 502 | D-85. Si hay una cuenta sin confirmar con ese email, nuevo enlace `confirmar` (el anterior deja de valer). Límite: 5 / hora por IP y 3 / hora por email |
+| `POST /api/auth/login` | `{ email, contrasena }` | 200 `{ usuario, hogar }` + cookie | 400, **401 genérico** ("Email o contraseña incorrectos"), **403 `EMAIL_SIN_CONFIRMAR`** (solo con la contraseña buena, D-85), 429 | Se calcula el hash aunque el email no exista, para no revelar qué emails existen por el tiempo de respuesta. Límite: 10 intentos / 15 min por IP y 5 por email |
 | `POST /api/auth/olvide` | `{ email }` | 202 `{ enviado: true }` | 400 (email sin formato), **404 `EMAIL_NO_REGISTRADO`** (con el campo `email`), 429, 502 `CORREO_NO_ENVIADO` | Fase 10 (D-53). Si la cuenta existe: borra sus enlaces `recuperar` pendientes, crea uno (30 min) y envía el correo. **Si no existe, lo dice** (decisión del autor, 2026-11-18). Límite: 5 / hora por IP y 3 / hora por email |
 | `POST /api/auth/restablecer` | `{ token, contrasena }` | 200 `{ email }` + cookie borrada | 400 `ENLACE_NO_VALIDO` (no existe, caducado o ya usado: el mismo mensaje), 400 VALIDACION, 429 | Fase 10. Contraseña de 10 a 128 (P-02). **TX** con `FOR UPDATE` sobre el enlace: hash nuevo, `usada_en` y **se borran todas las sesiones**. **No abre sesión:** hay que volver a entrar (decisión del autor); el email es para ponerlo en Entrar. Límite: 10 / 15 min por IP |
-| `POST /api/auth/confirmar-email` | `{ token }` | 200 `{ email }` | 400 `ENLACE_NO_VALIDO`, 409 `EMAIL_EN_USO`, 429 | Fase 10. No hace falta sesión (el enlace puede abrirse en otro dispositivo). **TX:** cambia el email y marca el enlace como usado; si entretanto otra cuenta ha cogido ese email, 409. Límite: 10 / 15 min por IP |
+| `POST /api/auth/confirmar-email` | `{ token }` | 200 `{ email, alta }` (`alta: true` si era el enlace de crear la cuenta, D-85: la confirma, sin abrir sesión) | 400 `ENLACE_NO_VALIDO`, 409 `EMAIL_EN_USO`, 429 | Fase 10. No hace falta sesión (el enlace puede abrirse en otro dispositivo). **TX:** cambia el email y marca el enlace como usado; si entretanto otra cuenta ha cogido ese email, 409. Límite: 10 / 15 min por IP |
 | `POST /api/auth/logout` 🔑 | — | 204 + cookie borrada | — | Borra la fila de `sesiones` |
 | `GET /api/yo` 🔑 | — | 200 `{ usuario, hogar, miembros, cuotaIa: { usadas, limite }, cuotaChat: { usadas, limite }, avisoIaAceptado }` | 401 | `usuario` y cada miembro llevan `avatarSemilla` (fase 9, D-52) |
 | `PATCH /api/yo` 🔑 | `{ nombre }` | 200 `{ usuario }` | 400 | Fase 9 (D-52). Nombre de 1 a 80, como en el registro. El email no se cambia aquí: `POST /api/yo/email` (fase 10, D-53) |
@@ -2935,6 +2936,43 @@ Esta fase la deja lista para gente de fuera, sin funciones nuevas.
   `hola@`). Desplegado el 2026-12-18 (`a0efbe6`, `app-v90`, migración
   `017` aplicada al arrancar) y **aprobado por el autor en el iPhone** el
   mismo día: paso 4 hecho.
+- **Paso 5, preguntas contestadas por el autor el 2026-12-18 (D-85):**
+  1. **El enlace confirma y pide entrar:** pulsarlo marca el email como
+     confirmado y enseña "Ya puedes entrar", sin abrir sesión (el correo
+     suele abrirse en Safari, que no comparte la sesión con la app
+     instalada). Crear la cuenta tampoco abre sesión: enseña "Mira tu
+     correo" con "Reenviar el enlace". Entrar sin haber confirmado da un
+     aviso con el mismo botón (solo con la contraseña buena).
+  2. **Las cuentas sin confirmar se borran a los 7 días** (limpieza
+     diaria). Mientras tanto, registrarse otra vez con ese email reenvía el
+     enlace sin cambiar nada de la cuenta, y restablecer la contraseña
+     también confirma el email (demuestra que el buzón es suyo).
+  3. **El tope global, con un contador propio:** una fila por día (hora de
+     Madrid) que se suma y se compara con el tope en la misma sentencia,
+     como las cuotas por persona. Cuenta tickets y mensajes juntos.
+  4. **`TOPE_IA_DIARIO` vale 200 si no está** (cambia D-78, que la pedía
+     obligatoria): no hace falta tocar `/etc/stockpot/env` antes del push;
+     se pone ahí solo para cambiarla.
+- **Paso 5, escrito por Claude el 2026-12-18 (`app-v91`), sin desplegar:**
+  maqueta aprobada el mismo día. Migración `018_confirmar_email.sql`
+  (`email_confirmado_en`, con `now()` para las cuentas de antes; el tipo de
+  enlace `confirmar`; la tabla `uso_ia_global`). `registrar()` ya no abre
+  sesión y devuelve la cuenta pendiente si el email está sin confirmar;
+  `iniciarSesion()` da `'sin confirmar'` (403); `confirmarEmail()` sirve
+  para los dos enlaces (`alta`); `restablecer()` también confirma;
+  `borrarSinConfirmar()` en la limpieza. El tope, en `conCuota()`: la cuota
+  de la persona y la de la app en una transacción (si falta en una, no se
+  cuenta en ninguna; 429 `TOPE_IA`, aviso amarillo en el ticket y el
+  Ayudante). Pantallas: "Mira tu correo" en `registro.js`, el aviso de
+  Entrar y `componentes/reenviarEnlace.js`; arreglo de `.acceso
+  a:not(.boton)`. Probado: 377 pruebas, la migración en desarrollo, el
+  flujo entero con el buzón de la terminal (registro sin sesión, repetir
+  el registro sin cambiar la contraseña, 401/403 al entrar, reenviar, el
+  enlace viejo no vale y el último sí, Entrar → Bienvenida), restablecer
+  confirma, el tope (429 sin gastar la cuota de la persona) y la limpieza
+  (se va la cuenta vieja con su casa); axe 0 a 375 px en claro y oscuro.
+  Cuentas de prueba borradas. **Falta:** desplegar y probarlo en el
+  iPhone (con Resend de verdad).
 
 **Hecho cuando:**
 - la app se abre en el dominio nuevo y la dirección vieja lleva a él;
@@ -3432,6 +3470,7 @@ en el iPhone.
 | D-80 | 2026-12-09 | Servidor propio con IP exclusiva (dentro de la fase 26; sustituye a D-07 en el alojamiento y amplía D-78) | **Un VPS en clouding.io** (Ubuntu 24.04, España) con la app como servicio de systemd detrás de **Caddy** (HTTPS automático, HTTP/3, HSTS, streaming del chat). Todo como código en `infra/` (provisionado, DNS y comprobación, idempotentes); despliegue con **GitHub Actions** a `releases/<sha>` y enlace `current`, con rollback que no cruza migraciones; DNS de Cloudflare en "solo DNS" con CAA para Let's Encrypt. Neon, Resend y Anthropic no cambian. Secretos solo en Bitwarden, `/etc/stockpot/env` y los secretos de GitHub. Se hace junto con el dominio para cambiar de origen una vez. Quedan 4 preguntas para el paso 1 (§10) | Durante los partidos, las operadoras españolas bloquean IPs de Cloudflare por orden de LaLiga, y Render sale por Cloudflare (comprobado el 2026-12-09): la app no carga. Un dominio en Render no lo evita. Plan traído por el autor (pensado para una web estática) y ajustado por Claude a una app Node con base de datos externa, avisos y cron. |
 | D-81 | 2026-12-11 | Dominio y DNS sin Cloudflare (cambia D-78 en el dominio y `hola@`, y el paso 5 de D-80) | **`stockpot.es`** (`stockpot.app` es de otra persona) en un **registrador español con su propio DNS**: los registros (A/AAAA a `187.33.147.73`, `www`, CAA para Let's Encrypt) a mano en su panel, sin `infra/dns.sh` ni token; `hola@stockpot.es` con la redirección de correo del registrador. `alvaroalme.dev` y `correo.alvaroalme.dev` (Resend) siguen en Cloudflare | Con Cloudflare solo como DNS, la web ya no pasa por su proxy, pero un bloqueo amplio de LaLiga podría pillar también sus servidores DNS. Sin Cloudflare desaparece ese riesgo y sobra un script (son 3 o 4 registros que no cambian). Cloudflare no vende `.es`. Elegido por el autor entre `stockpot.es` y `getstockpot.app`. |
 | D-82 | 2026-12-11 | Analítica con Google Analytics 4 (propia; amplía SEC-04 y P-18) | **GA4 con Consent Mode v2 básico:** no se carga nada de Google hasta "Aceptar"; **ventana con velo** (como D-57) con la cara del gorro, "Rechazar" igual de visible y "Más información"; la decisión, en el dispositivo (24 meses). Se cambia con un **interruptor arriba de `/privacidad`**. **También la landing.** `page_view` a mano en cada pantalla con el patrón de la ruta y el nombre fijo de la pantalla; eventos `sign_up`, `login`, `ticket_escaneado`, `mensaje_ayudante` y `receta_cocinada`, y `modo_app` (instalada o navegador). Sin `user_id`, Signals ni publicidad. **ID de medición en el código** (es público). **Solo en `stockpot.es`.** La CSP se abre solo a lo que pide GA sin publicidad, sin nada en línea | El autor quiere ver usuarios en tiempo real, el tiempo medio y las pantallas en las que más tiempo se pasa, y eligió GA4 frente a métricas propias y Umami porque saberlo usar le ayudará a encontrar trabajo (sesión de D-80). La AEPD trata las cookies de GA como no esenciales: sin consentimiento previo no se carga. Elegido por el autor viendo la maqueta (2026-12-11): la ventana con el gorro entre una tarjeta abajo y el gorro asomando. La landing da el embudo de quien llega a quien crea la cuenta. Medir por patrón de ruta y no por la URL no manda a Google ni ids ni lo que se busca. |
+| D-85 | 2026-12-18 | Confirmar el email y el tope global de IA (fase 26, paso 5; concreta D-78) | **Crear la cuenta no abre sesión**: "Mira tu correo" con "Reenviar el enlace"; **el enlace confirma y pide entrar** (no abre sesión); entrar sin confirmar da un aviso con "Reenviar el enlace". **Las cuentas sin confirmar se borran a los 7 días**; registrarse otra vez con ese email solo reenvía el enlace, y restablecer la contraseña también confirma. **Tope global con un contador propio** (una fila por día, hora de Madrid, tickets y mensajes juntos). **`TOPE_IA_DIARIO` vale 200 si falta** | Elección del autor (2026-12-18). El correo se abre a menudo en Safari, que no comparte la sesión con la app instalada: abrir sesión ahí la dejaría en el sitio equivocado. Sin borrar las cuentas sin confirmar, cualquiera podría dejar ocupado el email de otra persona; reenviar sin cambiar nada evita que alguien cambie la contraseña de una cuenta ajena pendiente. El contador propio no se pasa del tope con dos peticiones a la vez y no depende de la zona horaria de cada hogar. El valor por defecto evita tener que tocar el servidor antes del push |
 | D-84 | 2026-12-18 | Textos legales y la casilla del registro (fase 26, paso 4; amplía D-78 y cambia lo decidido el 2026-12-11 sobre `hola@`) | **`hola@stockpot.es` desde la beta** (Alojamiento Mini de DonDominio, alias al buzón del autor; con sus `MX`, el SPF `-all` y el DMARC `reject` se quedan). **Responsable: Alvaro Almecija.** **Dos páginas:** `/privacidad` completa (responsable y contacto, base legal de cada uso, cuánto se guarda, derechos y reclamación ante la AEPD, transferencias a EE. UU., 14 años) y `/condiciones` (aviso legal arriba y condiciones de uso: sin garantías, caducidades y recetas de la IA orientativas y sin tener en cuenta alergias). **Casilla obligatoria** al crear la cuenta, comprobada en el servidor y con su fecha en `condiciones_aceptadas_en` (migración `017`); las cuentas de antes, aceptadas | Elección del autor (2026-12-18). Un perfil de GitHub no vale como canal para ejercer los derechos: hace falta un email. Guardar la fecha prueba que se aceptó y deja volver a preguntar si cambian los textos. El aviso legal es corto (quién y cómo contactar) y cabe arriba de las condiciones. |
 | D-83 | 2026-12-12 | LCP de la landing por debajo de 2,5 s sin cambiar cómo se ve (§10, "LCP de la landing") | **A.** Las capas de la cocina se piden cuando la portada ya está pintada (`data-src` y `pedirCapas()` en `landing.js`). **B.** Las 38 pantallas se descargan al abrirlas (`perezosa()` e `import()` en `app.js`); el SW las sigue precacheando todas. **C.** Portada del móvil de 1536 px a calidad 80 (`srcset` con la de 2048 y `sizes="105vw"`) | El LCP era de 8,4 s: 1,2 MB de imágenes pedidas a la vez y unos 95 módulos de JS antes de pintar nada. Con las tres, 2,4 s medidos (solo A, 4,2 s; A y B, 3,3 s). Un `preload` no servía: el `<img>` lo crea el JS. Sin bundler (D-52): `import()` es del navegador. "105vw" porque la cocina sale algo más ancha que la pantalla y con "100vw" Chrome tomaba la portada por ampliada y el LCP pasaba a la capa de debajo |
 

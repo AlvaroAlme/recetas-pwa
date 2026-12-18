@@ -1,7 +1,9 @@
 /**
  * @file Confirmar email (P-29, D-53). Pública: la abre el enlace del correo,
  * /confirmar-email#t=TOKEN, quizá en otro dispositivo o sin sesión. Al
- * cargar, mando el token y el email nuevo pasa a ser el de la cuenta.
+ * cargar, mando el token y el email nuevo pasa a ser el de la cuenta. Si el
+ * enlace es el de crear la cuenta (D-85), queda confirmada y pido entrar:
+ * no abro sesión aquí, que suele ser Safari y no la app instalada.
  * Como en Contraseña nueva, el token va detrás de "#" (no llega a los logs)
  * y lo quito de la barra de direcciones nada más leerlo.
  */
@@ -49,9 +51,17 @@ export function pantallaConfirmarEmail() {
     zona.replaceChildren(crearCarga('Confirmando tu email…'));
     try {
       estado.resultado ??= api.post('/auth/confirmar-email', { token });
-      const { email } = await estado.resultado;
+      const { email, alta } = await estado.resultado;
       // Si después tienes que entrar, el email nuevo ya está puesto.
       recordarEmail(email);
+      if (alta) {
+        zona.replaceChildren(
+          crearAviso({ tipo: 'exito', mensaje: '✓ Email confirmado. Ya puedes entrar.' }),
+          el('a', { class: 'boton boton--primario', href: '/entrar?volver=%2Fbienvenida' }, 'Entrar'),
+          el('p', { class: 'tono--tenue' }, 'Si instalaste Stockpot en tu móvil, entra desde la app.')
+        );
+        return;
+      }
       zona.replaceChildren(
         crearAviso({ tipo: 'exito', mensaje: `✓ Tu email ahora es ${email}. Desde ahora entras con él.` }),
         el('a', { class: 'boton boton--primario', href: '/' }, 'Ir a Stockpot')
@@ -59,7 +69,7 @@ export function pantallaConfirmarEmail() {
     } catch (error) {
       estado.resultado = null;
       if (error.codigo === 'ENLACE_NO_VALIDO') {
-        verNoSirve('Este enlace ya no sirve: puede que ya lo hayas usado o que hayan pasado más de 24 horas. Vuelve a pedir el cambio desde Perfil › Datos personales.');
+        verNoSirve('Este enlace ya no sirve: puede que ya lo hayas usado o que hayan pasado más de 24 horas. Si acabas de crear la cuenta, prueba a entrar: si aún no está confirmada, podrás pedir otro. Si era un cambio de email, vuelve a pedirlo desde Perfil › Datos personales.');
       } else if (error.codigo === 'EMAIL_EN_USO') {
         verNoSirve('Ese email ya lo usa otra cuenta, así que no lo hemos cambiado.');
       } else {

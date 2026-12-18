@@ -537,6 +537,8 @@ export function pantallaAyudante() {
     const devuelto = error.reintentable && error.estado !== 0 ? ' No se ha gastado el mensaje.' : '';
     zonaAviso.replaceChildren(
       crearAviso({
+        // El tope de toda la app (D-85), en amarillo: no es un fallo tuyo.
+        tipo: error.codigo === 'TOPE_IA' ? 'aviso' : 'error',
         mensaje: `${error.message}${devuelto}`,
         accion:
           error.reintentable &&

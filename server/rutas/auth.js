@@ -20,21 +20,48 @@ import {
   limiteOlvideEmail,
   limiteOlvideIp,
   limiteRegistro,
+  limiteReenviarEmail,
+  limiteReenviarIp,
 } from '../middlewares/limite.js';
 
 export const rutasAuth = Router();
 
-// POST /api/auth/registro: cuenta + hogar "Casa de …" + sesión, todo de una vez.
+/**
+ * Envío el correo para confirmar el email; si falla, un 502 que se puede
+ * reintentar (la cuenta ya existe: volver a pulsar lo reenvía).
+ * @param {() => Promise<void>} enviar
+ * @param {string} idPeticion
+ */
+async function enviarOFallar(enviar, idPeticion) {
+  try {
+    await enviar();
+  } catch (error) {
+    logError('No se ha podido enviar el correo para confirmar el email', error, idPeticion);
+    throw new ErrorApi(502, 'CORREO_NO_ENVIADO', 'No se ha podido enviar el correo. Inténtalo dentro de un rato.', { reintentable: true });
+  }
+}
+
+// POST /api/auth/registro: cuenta + hogar "Casa de …", SIN sesión (D-85):
+// le llega un enlace para confirmar el email y luego entra. Si ya había una
+// cuenta con ese email sin confirmar, solo le reenvío el enlace.
 rutasAuth.post('/registro', limiteRegistro, async (req, res) => {
   const datos = leerRegistro(req.body);
-  const entrada = await usuarios.registrar(datos);
-  if (!entrada) {
+  const alta = await usuarios.registrar(datos);
+  if (!alta) {
     throw new ErrorApi(409, 'CONFLICTO', 'Ya existe una cuenta con ese email.', {
       campos: { email: 'Ya existe una cuenta con ese email.' },
     });
   }
-  ponerCookieSesion(res, entrada.sesion);
-  res.status(201).json({ usuario: entrada.usuario, hogar: entrada.hogar });
+  await enviarOFallar(() => recuperacion.enviarConfirmacion(alta), req.id);
+  res.status(201).json({ email: alta.email });
+});
+
+// POST /api/auth/reenviar-confirmacion: { email }. Contesto siempre lo mismo
+// (202), haya o no una cuenta pendiente con ese email.
+rutasAuth.post('/reenviar-confirmacion', limiteReenviarIp, limiteReenviarEmail, async (req, res) => {
+  const email = leerOlvide(req.body);
+  await enviarOFallar(() => recuperacion.reenviarConfirmacion(email), req.id);
+  res.status(202).json({ enviado: true });
 });
 
 // POST /api/auth/login: el mismo error si falla el email o la contraseña.
@@ -43,6 +70,9 @@ rutasAuth.post('/login', limiteLoginIp, limiteLoginEmail, async (req, res) => {
   const entrada = await usuarios.iniciarSesion(datos);
   if (!entrada) {
     throw new ErrorApi(401, 'CREDENCIALES', 'Email o contraseña incorrectos.');
+  }
+  if (entrada === 'sin confirmar') {
+    throw new ErrorApi(403, 'EMAIL_SIN_CONFIRMAR', 'Aún no has confirmado tu email.');
   }
   // Ha acertado: los intentos fallidos de este email ya no cuentan.
   limiteLoginEmail.olvidar(emailDelLogin(req));

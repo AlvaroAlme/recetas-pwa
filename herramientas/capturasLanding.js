@@ -158,7 +158,14 @@ async function crearCuenta(contrasena) {
   } catch (error) {
     // 409: ya existe. Entro con ella y sigo.
     if (!String(error).includes(': 409 ')) throw error;
+  }
+  // Crear la cuenta ya no entra (D-85): entro siempre. Si es nueva, antes hay
+  // que confirmar el email con el enlace que sale en la terminal del servidor.
+  try {
     await llamar('POST', '/api/auth/login', { email: 'demo@prueba.test', contrasena });
+  } catch (error) {
+    if (!String(error).includes(': 403 ')) throw error;
+    throw new Error('Confirma demo@prueba.test con el enlace de la terminal del servidor y vuelve a lanzarlo.');
   }
 
   for (const [nombre, cantidad, unidad, ubicacion, caduca] of PRODUCTOS) {
