@@ -52,8 +52,8 @@ Proyecto de portfolio de un estudiante de DAW.
 - Nunca subir `.env` ni secretos al repo.
 
 ## Estado actual
-**En producción:** `app-v87` (`c23fa6e` en `main`, migraciones hasta la
-016; 369 pruebas). Todo lo de abajo, aprobado por el autor en el iPhone.
+**En producción:** `app-v91` (`e7e9248` en `main`, migraciones hasta la
+018; 377 pruebas). Todo lo de abajo, aprobado por el autor en el iPhone.
 - **Versión 1 (fases 0 a 13): cerrada** el 2026-11-25 (`app-v57`; revisión
   de seguridad en ARQUITECTURA §9.11).
 - **Versión 2 (fases 14 a 21, D-60 y D-62): cerrada** el 2026-12-03
@@ -147,10 +147,12 @@ iPhone (`app-v90`, `a0efbe6`, migración 017): casilla obligatoria en el registr
 del autor; `MX` a `mx01.dondominio.com`; se contesta desde su correo, nunca
 como `hola@`, por el SPF `-all`). **Siguiente:** el paso 5 de la fase 26
 (confirmar el email antes de entrar y el tope global de IA; migración `018`):
-escrito el 2026-12-18 (D-85, `app-v91`), sin desplegar. Crear la cuenta ya
-no entra ("Mira tu correo"); el enlace confirma y pide entrar; las cuentas
-sin confirmar se borran a los 7 días; `TOPE_IA_DIARIO` (200 si falta) con
-`uso_ia_global`. **Siguiente:** desplegarlo y probarlo en el iPhone.
+**aprobado** el 2026-12-18 en el iPhone (D-85, `app-v91`, `e7e9248`). Crear
+la cuenta ya no entra ("Mira tu correo"); el enlace confirma y pide entrar;
+las cuentas sin confirmar se borran a los 7 días; `TOPE_IA_DIARIO` (200 si
+falta) con `uso_ia_global`. **Siguiente:** el paso 6 de la fase 26 (avisos
+de cron-job.org, la ventana de Neon, `npm audit` y la revisión de
+seguridad).
 
 **LCP de la landing (D-83): escrito el 2026-12-12, sin aprobar**
 (`app-v88`): las capas de la cocina después de la portada (`data-src`),

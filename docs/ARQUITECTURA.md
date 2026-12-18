@@ -2971,8 +2971,9 @@ Esta fase la deja lista para gente de fuera, sin funciones nuevas.
   enlace viejo no vale y el último sí, Entrar → Bienvenida), restablecer
   confirma, el tope (429 sin gastar la cuota de la persona) y la limpieza
   (se va la cuenta vieja con su casa); axe 0 a 375 px en claro y oscuro.
-  Cuentas de prueba borradas. **Falta:** desplegar y probarlo en el
-  iPhone (con Resend de verdad).
+  Cuentas de prueba borradas. Desplegado el mismo día (`e7e9248`, la
+  `018` aplicada al arrancar) y **aprobado por el autor en el iPhone**,
+  con un correo real de Resend: paso 5 hecho.
 
 **Hecho cuando:**
 - la app se abre en el dominio nuevo y la dirección vieja lleva a él;
