@@ -2928,9 +2928,11 @@ Esta fase la deja lista para gente de fuera, sin funciones nuevas.
   pruebas, la migración en desarrollo (las 5 cuentas con fecha), el 400
   sin casilla, el alta con ella (y la cuenta de prueba borrada) y axe 0 en
   `/registro`, `/condiciones` y `/privacidad` a 375 px, en claro y oscuro.
-  **Falta:** que el autor cree `hola@` (Alojamiento Mini y la redirección)
-  antes de desplegar, porque las páginas ya lo nombran, y probarlo en el
-  iPhone.
+  `hola@` hecho el 2026-12-18: Alojamiento Mini en DonDominio y una
+  redirección (sin buzón) al correo del autor; le llega el de prueba. `MX`
+  a `mx01.dondominio.com`; A, `www`, CAA, SPF `-all` y DMARC `reject`
+  siguen igual (se contesta desde el correo del autor, nunca como
+  `hola@`). **Falta:** desplegar y probarlo en el iPhone.
 
 **Hecho cuando:**
 - la app se abre en el dominio nuevo y la dirección vieja lleva a él;

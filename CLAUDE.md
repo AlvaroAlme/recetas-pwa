@@ -142,9 +142,11 @@ un partido y medir que `req.ip` es la IP real.
 desplegar** (`app-v90`, migración 017): casilla obligatoria en el registro
 ("Acepto las condiciones y la privacidad, y tengo 14 años o más", con
 `condiciones_aceptadas_en`), `/privacidad` completa (RGPD) y `/condiciones`
-(P-39, con el aviso legal), con `hola@stockpot.es`. **Antes de desplegar:**
-el autor contrata el Alojamiento Mini y crea `hola@`; luego, comprobar los
-`MX` y que A, CAA, SPF y DMARC siguen.
+(P-39, con el aviso legal), con `hola@stockpot.es`, que ya funciona
+(2026-12-18: Alojamiento Mini de DonDominio con una redirección al correo
+del autor; `MX` a `mx01.dondominio.com`; se contesta desde su correo, nunca
+como `hola@`, por el SPF `-all`). **Siguiente:** desplegar y probarlo en el
+iPhone.
 
 **LCP de la landing (D-83): escrito el 2026-12-12, sin aprobar**
 (`app-v88`): las capas de la cocina después de la portada (`data-src`),
