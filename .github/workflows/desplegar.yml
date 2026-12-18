@@ -14,6 +14,9 @@ on:
         options: [publicar, volver]
         default: publicar
 
+# Las acciones van fijadas por commit (§9.13), no por etiqueta: una etiqueta
+# se puede mover a otro código; el commit, no. Al subir de versión, cambiar
+# el commit y el comentario.
 # Solo leer el repositorio: este workflow no escribe nada en GitHub.
 permissions:
   contents: read
@@ -28,8 +31,8 @@ jobs:
     if: inputs.orden != 'volver'
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 22
           cache: npm
@@ -40,7 +43,7 @@ jobs:
     needs: pruebas
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       - name: Preparo SSH
         env:
           CLAVE: ${{ secrets.CLAVE_DESPLIEGUE }}
@@ -53,7 +56,7 @@ jobs:
     if: inputs.orden == 'volver'
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       - name: Preparo SSH
         env:
           CLAVE: ${{ secrets.CLAVE_DESPLIEGUE }}

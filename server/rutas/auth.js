@@ -43,8 +43,9 @@ async function enviarOFallar(enviar, idPeticion) {
 
 // POST /api/auth/registro: cuenta + hogar "Casa de …", SIN sesión (D-85):
 // le llega un enlace para confirmar el email y luego entra. Si ya había una
-// cuenta con ese email sin confirmar, solo le reenvío el enlace.
-rutasAuth.post('/registro', limiteRegistro, async (req, res) => {
+// cuenta con ese email sin confirmar, solo le reenvío el enlace. Cada alta
+// manda un correo, así que también cuenta por email (§9.13), con "Reenviar".
+rutasAuth.post('/registro', limiteRegistro, limiteReenviarEmail, async (req, res) => {
   const datos = leerRegistro(req.body);
   const alta = await usuarios.registrar(datos);
   if (!alta) {
