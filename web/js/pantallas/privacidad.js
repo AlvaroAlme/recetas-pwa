@@ -128,7 +128,7 @@ export function pantallaPrivacidad() {
           el('li', {}, 'Las fotos y los PDF de los tickets: no se guardan.'),
           el('li', {}, 'El registro técnico del servidor (dirección IP, hora y página pedida): se va borrando solo, lo más antiguo primero.'),
           el('li', {}, 'Las estadísticas de Google: 2 meses.'),
-          el('li', {}, 'Al borrar tu cuenta, puede quedar en las copias de seguridad de la base de datos hasta que caducan solas, en pocos días.')
+          el('li', {}, 'Al borrar tu cuenta, puede quedar hasta 6 horas en las copias de seguridad de la base de datos; después desaparece del todo.')
         )
       ),
 

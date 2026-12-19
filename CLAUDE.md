@@ -150,10 +150,12 @@ como `hola@`, por el SPF `-all`). **Siguiente:** el paso 5 de la fase 26
 **aprobado** el 2026-12-18 en el iPhone (D-85, `app-v91`, `e7e9248`). Crear
 la cuenta ya no entra ("Mira tu correo"); el enlace confirma y pide entrar;
 las cuentas sin confirmar se borran a los 7 días; `TOPE_IA_DIARIO` (200 si
-falta) con `uso_ia_global`. **Paso 6 (D-86), en marcha:** repaso de
-seguridad hecho (ARQUITECTURA §9.13: límite por email en Crear cuenta,
-`helmet` 8.3.1 y Actions por commit), sin desplegar. **Falta:** las alertas
-de cron-job.org y la ventana de Neon (el autor).
+falta) con `uso_ia_global`. **Paso 6 (D-86): hecho** el 2026-12-19: repaso
+de seguridad (ARQUITECTURA §9.13: límite por email en Crear cuenta,
+`helmet` 8.3.1 y Actions por commit; desplegado en `7c3eb2f`), alertas de
+cron-job.org puestas y la ventana de Neon, 6 horas (`/privacidad` lo dice,
+`app-v92`). **Siguiente:** el paso 7 (desplegar, iPhone y axe, y comprobar
+el "Hecho cuando" de la fase 26) y luego el 8, la beta.
 
 **LCP de la landing (D-83): escrito el 2026-12-12, sin aprobar**
 (`app-v88`): las capas de la cocina después de la portada (`data-src`),
