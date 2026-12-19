@@ -3033,6 +3033,10 @@ Esta fase la deja lista para gente de fuera, sin funciones nuevas.
   `/`, `/entrar`, `/registro`, `/recuperar`, `/privacidad`, `/condiciones` y
   `/confirmar-email`. Del "Hecho cuando" falta ver llegar el email de un
   fallo (una tarea temporal de cron-job.org sin el secreto, que da 401).
+  Probado por el autor el mismo día: la tarea temporal (POST sin
+  `Authorization`, cada minuto) dio 401 y el email llegó; iba al correo
+  antiguo de la cuenta de cron-job.org y el autor lo cambió por el
+  actual. Tarea temporal borrada. Paso 7 hecho.
 - **Paso 8, preguntas contestadas por el autor el 2026-12-19 (D-87):**
   1. **Los fallos, por email a `hola@stockpot.es`** (con capturas si
      hace falta); nada nuevo que mantener.
@@ -3081,6 +3085,13 @@ Esta fase la deja lista para gente de fuera, sin funciones nuevas.
   (`TOPE_IA_DIARIO`) la IA se para con un aviso claro y lo demás sigue;
 - un fallo de los avisos llega por email al autor;
 - axe 0 en lo nuevo, en claro y en oscuro.
+
+**Fase 26 cerrada el 2026-12-19** con el "ok" del autor (`app-v93`,
+`38eaad7`; migraciones hasta la 018; 377 pruebas): se cumplen los cinco
+puntos. Quedan fuera de la fase la beta en sí (empieza al mandar la
+invitación y acaba tras 2 semanas sin fallos graves, D-87), el tope de IA
+probado solo en desarrollo, lo que queda de D-80 (datos móviles en un
+partido y `req.ip`) y el LCP de la landing en el iPhone (D-83).
 
 ### Servidor propio con IP exclusiva (D-80, dentro de la fase 26)
 
