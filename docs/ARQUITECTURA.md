@@ -3068,6 +3068,11 @@ Esta fase la deja lista para gente de fuera, sin funciones nuevas.
   > La parte de IA (leer tickets y el Ayudante) tiene un límite diario.
   > ¡Gracias!
 
+  Desplegado el mismo día (`38eaad7`) y **aprobado por el autor en el
+  iPhone**: la fila abre Mail con el asunto y las preguntas puestos (el
+  envío falló por la cuenta de Gmail de su Mail, no por la app). Paso 8
+  hecho: la beta empieza cuando el autor mande la invitación.
+
 **Hecho cuando:**
 - la app se abre en el dominio nuevo y la dirección vieja lleva a él;
 - `/privacidad` y las condiciones dicen quién es el responsable, cómo

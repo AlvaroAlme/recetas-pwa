@@ -52,7 +52,7 @@ Proyecto de portfolio de un estudiante de DAW.
 - Nunca subir `.env` ni secretos al repo.
 
 ## Estado actual
-**En producción:** `app-v91` (`e7e9248` en `main`, migraciones hasta la
+**En producción:** `app-v93` (`38eaad7` en `main`, migraciones hasta la
 018; 377 pruebas). Todo lo de abajo, aprobado por el autor en el iPhone.
 - **Versión 1 (fases 0 a 13): cerrada** el 2026-11-25 (`app-v57`; revisión
   de seguridad en ARQUITECTURA §9.11).
@@ -157,9 +157,10 @@ cron-job.org puestas y la ventana de Neon, 6 horas (`/privacidad` lo dice,
 `app-v92`). Paso 7 comprobado el 2026-12-19 (axe 0 en producción y las
 redirecciones); falta ver llegar el email de un fallo de cron-job.org.
 **Paso 8, la beta (D-87):** fallos por email a `hola@`, "Contar un fallo"
-en Perfil (`app-v93`, escrito, sin desplegar), la invitación del autor en
-ARQUITECTURA §10 y fin tras 2 semanas sin fallos graves. **Siguiente:**
-desplegarlo, probarlo en el iPhone y mandar la invitación.
+en Perfil (`app-v93`, **aprobado** en el iPhone el 2026-12-19), la
+invitación del autor en ARQUITECTURA §10 y fin tras 2 semanas sin fallos
+graves. **Siguiente:** el autor manda la invitación (empieza la beta) y
+prueba el email de un fallo de cron-job.org; con eso, cerrar la fase 26.
 
 **LCP de la landing (D-83): escrito el 2026-12-12, sin aprobar**
 (`app-v88`): las capas de la cocina después de la portada (`data-src`),
