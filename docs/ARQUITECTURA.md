@@ -3027,6 +3027,46 @@ Esta fase la deja lista para gente de fuera, sin funciones nuevas.
   la tarea de los avisos (falla, vuelve a funcionar y se desactiva), al
   email de su cuenta. Paso 6 hecho. Aún no ha llegado ningún aviso de
   verdad: el primero se comprueba en el paso 7.
+- **Paso 7, comprobado por Claude el 2026-12-19:** `app-v92` publicada
+  (`351507c`); `www`, Render y `http://` llevan a `https://stockpot.es` con
+  la misma ruta; axe 0 en producción a 375 px, en claro y en oscuro, en
+  `/`, `/entrar`, `/registro`, `/recuperar`, `/privacidad`, `/condiciones` y
+  `/confirmar-email`. Del "Hecho cuando" falta ver llegar el email de un
+  fallo (una tarea temporal de cron-job.org sin el secreto, que da 401).
+- **Paso 8, preguntas contestadas por el autor el 2026-12-19 (D-87):**
+  1. **Los fallos, por email a `hola@stockpot.es`** (con capturas si
+     hace falta); nada nuevo que mantener.
+  2. **"Contar un fallo" en Perfil:** abre el correo a `hola@` con el
+     asunto y la versión de la app ya puestos (maqueta antes).
+  3. **El mensaje de invitación, borrador de Claude** con la forma de
+     escribir del autor: qué es, instalarla antes de crear la cuenta,
+     confirmar el email y dónde contar fallos; lo manda el autor.
+  4. **La beta termina tras 2 semanas sin fallos graves** desde que entra
+     la primera persona; un fallo grave (no se puede entrar, se pierden
+     datos) vuelve a empezar la cuenta cuando se arregla.
+- **Paso 8, escrito por Claude el 2026-12-19 (`app-v93`), sin desplegar:**
+  maqueta aprobada el mismo día. "Contar un fallo" al final de Perfil
+  (`correoFallo()` y `versionApp()` en `perfil.js`; la versión de abajo usa
+  la misma función). Probado: el enlace lleva el asunto con `app-v93` y las
+  tres preguntas; axe 0 a 375 px en claro y oscuro; 377 pruebas.
+  **Invitación de la beta**, escrita por el autor sobre el borrador de
+  Claude (la manda él cuando esto esté desplegado):
+
+  > ¡Hola! He terminado Stockpot, una app que he hecho para ayudarte con la
+  > cocina, llevar un control de lo que tienes en la nevera o la despensa,
+  > organizar las comidas y cenas de la semana y crear recetas nuevas. Me
+  > ayudarías mucho si la usas un par de semanas y me cuentas qué falla.
+  > 1. Instálala primero (antes de crear la cuenta): abre https://stockpot.es
+  >    - iPhone: en Safari, botón Compartir › «Añadir a pantalla de inicio».
+  >    - Android: en Chrome, menú ⋮ › «Instalar app».
+  > 2. Abre Stockpot desde el icono y crea tu cuenta.
+  > 3. Confirma tu email: te llega un enlace (mira en Spam si no lo ves).
+  >    Púlsalo, vuelve a la app y entra con tu email y tu contraseña.
+  >
+  > Si algo falla o no se entiende: en Perfil › «Contar un fallo», o
+  > escríbeme a hola@stockpot.es. Una captura ayuda mucho.
+  > La parte de IA (leer tickets y el Ayudante) tiene un límite diario.
+  > ¡Gracias!
 
 **Hecho cuando:**
 - la app se abre en el dominio nuevo y la dirección vieja lleva a él;
@@ -3524,6 +3564,7 @@ en el iPhone.
 | D-80 | 2026-12-09 | Servidor propio con IP exclusiva (dentro de la fase 26; sustituye a D-07 en el alojamiento y amplía D-78) | **Un VPS en clouding.io** (Ubuntu 24.04, España) con la app como servicio de systemd detrás de **Caddy** (HTTPS automático, HTTP/3, HSTS, streaming del chat). Todo como código en `infra/` (provisionado, DNS y comprobación, idempotentes); despliegue con **GitHub Actions** a `releases/<sha>` y enlace `current`, con rollback que no cruza migraciones; DNS de Cloudflare en "solo DNS" con CAA para Let's Encrypt. Neon, Resend y Anthropic no cambian. Secretos solo en Bitwarden, `/etc/stockpot/env` y los secretos de GitHub. Se hace junto con el dominio para cambiar de origen una vez. Quedan 4 preguntas para el paso 1 (§10) | Durante los partidos, las operadoras españolas bloquean IPs de Cloudflare por orden de LaLiga, y Render sale por Cloudflare (comprobado el 2026-12-09): la app no carga. Un dominio en Render no lo evita. Plan traído por el autor (pensado para una web estática) y ajustado por Claude a una app Node con base de datos externa, avisos y cron. |
 | D-81 | 2026-12-11 | Dominio y DNS sin Cloudflare (cambia D-78 en el dominio y `hola@`, y el paso 5 de D-80) | **`stockpot.es`** (`stockpot.app` es de otra persona) en un **registrador español con su propio DNS**: los registros (A/AAAA a `187.33.147.73`, `www`, CAA para Let's Encrypt) a mano en su panel, sin `infra/dns.sh` ni token; `hola@stockpot.es` con la redirección de correo del registrador. `alvaroalme.dev` y `correo.alvaroalme.dev` (Resend) siguen en Cloudflare | Con Cloudflare solo como DNS, la web ya no pasa por su proxy, pero un bloqueo amplio de LaLiga podría pillar también sus servidores DNS. Sin Cloudflare desaparece ese riesgo y sobra un script (son 3 o 4 registros que no cambian). Cloudflare no vende `.es`. Elegido por el autor entre `stockpot.es` y `getstockpot.app`. |
 | D-82 | 2026-12-11 | Analítica con Google Analytics 4 (propia; amplía SEC-04 y P-18) | **GA4 con Consent Mode v2 básico:** no se carga nada de Google hasta "Aceptar"; **ventana con velo** (como D-57) con la cara del gorro, "Rechazar" igual de visible y "Más información"; la decisión, en el dispositivo (24 meses). Se cambia con un **interruptor arriba de `/privacidad`**. **También la landing.** `page_view` a mano en cada pantalla con el patrón de la ruta y el nombre fijo de la pantalla; eventos `sign_up`, `login`, `ticket_escaneado`, `mensaje_ayudante` y `receta_cocinada`, y `modo_app` (instalada o navegador). Sin `user_id`, Signals ni publicidad. **ID de medición en el código** (es público). **Solo en `stockpot.es`.** La CSP se abre solo a lo que pide GA sin publicidad, sin nada en línea | El autor quiere ver usuarios en tiempo real, el tiempo medio y las pantallas en las que más tiempo se pasa, y eligió GA4 frente a métricas propias y Umami porque saberlo usar le ayudará a encontrar trabajo (sesión de D-80). La AEPD trata las cookies de GA como no esenciales: sin consentimiento previo no se carga. Elegido por el autor viendo la maqueta (2026-12-11): la ventana con el gorro entre una tarjeta abajo y el gorro asomando. La landing da el embudo de quien llega a quien crea la cuenta. Medir por patrón de ruta y no por la URL no manda a Google ni ids ni lo que se busca. |
+| D-87 | 2026-12-19 | La beta (fase 26, paso 8; concreta D-78) | **Fallos por email a `hola@stockpot.es`**; **"Contar un fallo" en Perfil** abre el correo con el asunto y la versión puestos; **mensaje de invitación** en borrador de Claude que manda el autor; **termina tras 2 semanas sin fallos graves** (no poder entrar o perder datos reinicia la cuenta) | Elección del autor (2026-12-19). `hola@` ya funciona y llega a su buzón: un formulario propio sería una tabla más de datos personales. La versión en el asunto dice si a esa persona le ha llegado lo último. Un plazo con criterio evita alargar la beta sin fin |
 | D-86 | 2026-12-18 | Fiabilidad antes de la beta (fase 26, paso 6; concreta D-78) | **Alertas por email de cron-job.org** en la tarea de los avisos: falla, vuelve a funcionar y se desactiva. **Fallo es lo que ve cron-job.org** (sin caer, sin 5xx, menos de 30 s), sin código nuevo. **Repaso de seguridad de la app y de `infra/`** desde §9.12, en §9.13, con los hallazgos enseñados antes de arreglarlos. **Copias: solo la ventana de Neon**: 6 horas en el plan gratis (2026-12-19) | Elección del autor (2026-12-18). La llamada de cada 5 min ya prueba que el VPS, la app y Neon responden: su alerta cubre la caída que más importa sin vigilancia nueva. Desde §9.12 cambió también dónde corre la app (VPS, Caddy, Actions), así que el repaso lo incluye. Para una beta de 5 a 10 personas, la ventana de Neon basta |
 | D-85 | 2026-12-18 | Confirmar el email y el tope global de IA (fase 26, paso 5; concreta D-78) | **Crear la cuenta no abre sesión**: "Mira tu correo" con "Reenviar el enlace"; **el enlace confirma y pide entrar** (no abre sesión); entrar sin confirmar da un aviso con "Reenviar el enlace". **Las cuentas sin confirmar se borran a los 7 días**; registrarse otra vez con ese email solo reenvía el enlace, y restablecer la contraseña también confirma. **Tope global con un contador propio** (una fila por día, hora de Madrid, tickets y mensajes juntos). **`TOPE_IA_DIARIO` vale 200 si falta** | Elección del autor (2026-12-18). El correo se abre a menudo en Safari, que no comparte la sesión con la app instalada: abrir sesión ahí la dejaría en el sitio equivocado. Sin borrar las cuentas sin confirmar, cualquiera podría dejar ocupado el email de otra persona; reenviar sin cambiar nada evita que alguien cambie la contraseña de una cuenta ajena pendiente. El contador propio no se pasa del tope con dos peticiones a la vez y no depende de la zona horaria de cada hogar. El valor por defecto evita tener que tocar el servidor antes del push |
 | D-84 | 2026-12-18 | Textos legales y la casilla del registro (fase 26, paso 4; amplía D-78 y cambia lo decidido el 2026-12-11 sobre `hola@`) | **`hola@stockpot.es` desde la beta** (Alojamiento Mini de DonDominio, alias al buzón del autor; con sus `MX`, el SPF `-all` y el DMARC `reject` se quedan). **Responsable: Alvaro Almecija.** **Dos páginas:** `/privacidad` completa (responsable y contacto, base legal de cada uso, cuánto se guarda, derechos y reclamación ante la AEPD, transferencias a EE. UU., 14 años) y `/condiciones` (aviso legal arriba y condiciones de uso: sin garantías, caducidades y recetas de la IA orientativas y sin tener en cuenta alergias). **Casilla obligatoria** al crear la cuenta, comprobada en el servidor y con su fecha en `condiciones_aceptadas_en` (migración `017`); las cuentas de antes, aceptadas | Elección del autor (2026-12-18). Un perfil de GitHub no vale como canal para ejercer los derechos: hace falta un email. Guardar la fecha prueba que se aceptó y deja volver a preguntar si cambian los textos. El aviso legal es corto (quién y cómo contactar) y cabe arriba de las condiciones. |

@@ -1214,9 +1214,16 @@ Desde la fase 20 (D-67), un hueco que vino del calendario dice "Del calendario" 
 │ │ mensajes hoy             │ │
 │ ├──────────────────────────┤ │
 │ │ Privacidad             › │ │
+│ ├──────────────────────────┤ │
+│ │ Condiciones            › │ │  D-84
+│ ├──────────────────────────┤ │
+│ │ Contar un fallo        › │ │  D-87: mailto a hola@
+│ │ Escríbeme a hola@stock…  │ │
 │ └──────────────────────────┘ │
+│  Stockpot app-v93 · Animac…  │  tenue
 └──────────────────────────────┘
 ```
+**D-87:** "Contar un fallo" es la última fila: un `mailto:` a `hola@stockpot.es` con el asunto "Fallo en Stockpot (app-vNN)" (la versión, de la caché del Service Worker; sin ella, solo "Fallo en Stockpot") y en el texto "Qué estabas haciendo / Qué ha pasado / Tu móvil (iPhone o Android)". El router no lo toca (otro origen) y lo abre la app de correo. Maqueta aprobada por el autor el 2026-12-19.
 Sin barra de pestañas (es una pantalla secundaria). El avatar grande es el **vivo**: parpadea y mira hacia donde toques en la pantalla (`mirarAlToque`). Cada fila lleva a su apartado; el resumen se calcula con lo que ya devuelve `GET /api/yo` y va en gris, no como etiqueta de estado (`crearFila({ tono: null })`). El resumen de Avisos depende de **este dispositivo** (§7.6): "Activados", "Desactivados", "Instala la app para recibir avisos"…
 
 #### P-37 · Alimentación — `/perfil/alimentacion` · E-2 (D-79)

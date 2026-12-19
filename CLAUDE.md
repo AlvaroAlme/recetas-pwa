@@ -154,8 +154,12 @@ falta) con `uso_ia_global`. **Paso 6 (D-86): hecho** el 2026-12-19: repaso
 de seguridad (ARQUITECTURA §9.13: límite por email en Crear cuenta,
 `helmet` 8.3.1 y Actions por commit; desplegado en `7c3eb2f`), alertas de
 cron-job.org puestas y la ventana de Neon, 6 horas (`/privacidad` lo dice,
-`app-v92`). **Siguiente:** el paso 7 (desplegar, iPhone y axe, y comprobar
-el "Hecho cuando" de la fase 26) y luego el 8, la beta.
+`app-v92`). Paso 7 comprobado el 2026-12-19 (axe 0 en producción y las
+redirecciones); falta ver llegar el email de un fallo de cron-job.org.
+**Paso 8, la beta (D-87):** fallos por email a `hola@`, "Contar un fallo"
+en Perfil (`app-v93`, escrito, sin desplegar), la invitación del autor en
+ARQUITECTURA §10 y fin tras 2 semanas sin fallos graves. **Siguiente:**
+desplegarlo, probarlo en el iPhone y mandar la invitación.
 
 **LCP de la landing (D-83): escrito el 2026-12-12, sin aprobar**
 (`app-v88`): las capas de la cocina después de la portada (`data-src`),

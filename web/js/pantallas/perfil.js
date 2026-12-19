@@ -10,6 +10,7 @@ import { crearFila } from '../componentes/ui/index.js';
 import { el } from '../dom.js';
 import { sinMovimiento } from '../movimiento.js';
 import { pantallaDePerfil, quedan } from './comunPerfil.js';
+import { CORREO_CONTACTO } from './privacidad.js';
 
 /** Cómo resumo el estado de los avisos de este dispositivo (§7.6). */
 const RESUMEN_AVISOS = Object.freeze({
@@ -30,6 +31,7 @@ export function pantallaPerfil() {
     mensajeError: 'No se ha podido cargar tu perfil.',
     async pintar({ usuario, hogar, cuotaIa, cuotaChat }) {
       const avisos = await estadoAvisos();
+      const version = await versionApp();
       const personas = hogar.miembros.length === 1 ? '1 persona' : `${hogar.miembros.length} personas`;
 
       const avatar = crearAvatarVivo({ semilla: usuario.avatarSemilla, tamano: 96 });
@@ -60,9 +62,10 @@ export function pantallaPerfil() {
           tono: null, subtitulo: `Te quedan ${quedan(cuotaIa)} tickets y ${quedan(cuotaChat)} mensajes hoy`,
         }),
         crearFila({ href: '/privacidad', titulo: 'Privacidad', tono: null, subtitulo: 'Qué datos guardamos y dónde' }),
-        crearFila({ href: '/condiciones', titulo: 'Condiciones', tono: null, subtitulo: 'Lo que aceptaste al crear la cuenta' })
+        crearFila({ href: '/condiciones', titulo: 'Condiciones', tono: null, subtitulo: 'Lo que aceptaste al crear la cuenta' }),
+        crearFila({ href: correoFallo(version), titulo: 'Contar un fallo', tono: null, subtitulo: `Escríbeme a ${CORREO_CONTACTO}` })
       );
-      const todo = el('div', { class: 'perfil' }, cabecera, apartados, crearVersion());
+      const todo = el('div', { class: 'perfil' }, cabecera, apartados, crearVersion(version));
       mirarAlToque(avatar, todo);
       return [todo];
     },
@@ -81,24 +84,39 @@ function resumirAlimentacion(alimentacion) {
 }
 
 /**
+ * Qué versión de la app tengo: el nombre de la caché del Service Worker
+ * (sw.js: VERSION, "app-v92"). Sin Service Worker (o si falla), null.
+ * @returns {Promise<string | null>}
+ */
+async function versionApp() {
+  if (!('caches' in window)) return null;
+  const nombres = await caches.keys().catch(() => []);
+  return nombres.find((nombre) => /^app-v\d+$/.test(nombre)) ?? null;
+}
+
+/**
+ * "Contar un fallo" (D-87): abre el correo a hola@ con el asunto y unas
+ * preguntas ya puestas. La versión en el asunto me dice si a esa persona
+ * le ha llegado lo último. encodeURIComponent porque en un mailto los
+ * espacios, los acentos y los saltos de línea tienen que ir codificados.
+ * @param {string | null} version
+ * @returns {string}
+ */
+function correoFallo(version) {
+  const asunto = version ? `Fallo en Stockpot (${version})` : 'Fallo en Stockpot';
+  const cuerpo = 'Qué estabas haciendo:\n\n\nQué ha pasado:\n\n\nTu móvil (iPhone o Android):\n';
+  return `mailto:${CORREO_CONTACTO}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+}
+
+/**
  * Abajo del todo, qué versión de la app tengo y si el sistema pide reducir
  * el movimiento. Sirve para saber, en el iPhone, si ya ha llegado lo último
- * (y por qué no se ven las animaciones, D-56). La versión es el nombre de
- * la caché del Service Worker (sw.js: VERSION, "app-v40").
+ * (y por qué no se ven las animaciones, D-56).
+ * @param {string | null} version
  * @returns {HTMLElement}
  */
-function crearVersion() {
-  const texto = el('p', { class: 'tono--tenue perfil__version' });
+function crearVersion(version) {
   const movimiento = sinMovimiento() ? 'Reducir movimiento: activado' : 'Animaciones: activadas';
-  texto.textContent = `Stockpot · ${movimiento}`;
-  if ('caches' in window) {
-    caches
-      .keys()
-      .then((nombres) => {
-        const version = nombres.find((nombre) => /^app-v\d+$/.test(nombre));
-        if (version) texto.textContent = `Stockpot ${version} · ${movimiento}`;
-      })
-      .catch(() => {});
-  }
-  return texto;
+  const nombre = version ? `Stockpot ${version}` : 'Stockpot';
+  return el('p', { class: 'tono--tenue perfil__version' }, `${nombre} · ${movimiento}`);
 }
